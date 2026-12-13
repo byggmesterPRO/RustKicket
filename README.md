@@ -4,7 +4,7 @@
 
 **A lightweight, fast and privacy-respecting Windows desktop client for Kick.**
 
-**English** · [Türkçe](README.tr.md)
+**English** · [Türkçe](README.tr.md) · [Español](README.es.md) · [Português](README.pt.md) · [Русский](README.ru.md) · [العربية](README.ar.md)
 
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D6?logo=windows)
 ![Language](https://img.shields.io/badge/language-Rust-B7410E?logo=rust)

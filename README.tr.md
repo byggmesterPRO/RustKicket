@@ -4,7 +4,7 @@
 
 **Kick için hafif, hızlı ve gizliliğe saygılı Windows masaüstü istemcisi.**
 
-[English](README.md) · **Türkçe**
+[English](README.md) · **Türkçe** · [Español](README.es.md) · [Português](README.pt.md) · [Русский](README.ru.md) · [العربية](README.ar.md)
 
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D6?logo=windows)
 ![Dil](https://img.shields.io/badge/dil-Rust-B7410E?logo=rust)
