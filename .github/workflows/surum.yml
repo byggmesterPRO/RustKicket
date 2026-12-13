@@ -63,7 +63,8 @@ jobs:
           $zip = Get-Item "dagitim\RustKicket-$env:SURUM-windows-x64.zip"
           $ozet = (Get-FileHash $zip.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
           [IO.File]::WriteAllText("$($zip.FullName).sha256", "$ozet  $($zip.Name)`n")
-          $ek = "`n---`n`n**Kurulum:** ``$($zip.Name)`` dosyasını indirip bir klasöre açın ve ``rustkicket.exe``'yi çalıştırın. Önceki sürüm kuruluysa uygulama içinden güncelleyebilirsiniz (Ayarlar → Hakkında → Güncellemeler).`n`nSHA-256: ``$ozet```n"
+          # Yalnızca ASCII: Windows PowerShell 5.1 bu betiği ANSI okuyor, Türkçe karakter ve ok işareti bozuluyordu
+          $ek = "`n---`n`n**Installation:** download ``$($zip.Name)``, extract it to a folder and run ``rustkicket.exe``. If an earlier version is installed, you can update from inside the app (Settings > About > Updates).`n`nSHA-256: ``$ozet```n"
           [IO.File]::AppendAllText("$env:RUNNER_TEMP\notlar.md", $ek, (New-Object System.Text.UTF8Encoding($false)))
 
       - name: GitHub Release
