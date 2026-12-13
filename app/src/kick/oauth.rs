@@ -49,16 +49,21 @@ pub enum OauthHata {
     Sunucu(u16),
 }
 
-fn rastgele_b64(n: usize) -> String {
+/// İşletim sisteminin güvenli rastgele kaynağından n bayt. Kaynak hata verirse değer ÜRETİLMEZ: tahmin
+/// edilebilir (sıfır dolu) bir PKCE doğrulayıcısı ya da `state` ile girişe devam edilmez, giriş iptal edilir.
+fn rastgele_b64(n: usize) -> Result<String, OauthHata> {
     let mut b = vec![0u8; n];
-    let _ = getrandom::fill(&mut b);
-    URL_SAFE_NO_PAD.encode(b)
+    getrandom::fill(&mut b).map_err(|e| {
+        tracing::error!("güvenli rastgele değer üretilemedi, giriş iptal edildi: {e}");
+        OauthHata::Reddedildi("rastgele".into())
+    })?;
+    Ok(URL_SAFE_NO_PAD.encode(b))
 }
 
-pub fn pkce() -> (String, String) {
-    let dogrulayici = rastgele_b64(32);
+pub fn pkce() -> Result<(String, String), OauthHata> {
+    let dogrulayici = rastgele_b64(32)?;
     let meydan = URL_SAFE_NO_PAD.encode(Sha256::digest(dogrulayici.as_bytes()));
-    (dogrulayici, meydan)
+    Ok((dogrulayici, meydan))
 }
 
 pub fn tarayicida_ac(url: &str) {
@@ -169,8 +174,8 @@ async fn kullanici_bilgisi(http: &reqwest::Client, erisim: &str) -> Option<(Stri
 
 /// Tarayıcıda giriş: kullanıcı Kick sayfasında izin verene kadar bekler (en fazla 4 dk).
 pub async fn giris(http: &reqwest::Client, client_id: &str, secret: &str) -> Result<Oturum, OauthHata> {
-    let (dogrulayici, meydan) = pkce();
-    let state = rastgele_b64(16);
+    let (dogrulayici, meydan) = pkce()?;
+    let state = rastgele_b64(16)?;
     let mut url = reqwest::Url::parse(&format!("{}/oauth/authorize", id_taban())).expect("geçerli adres");
     url.query_pairs_mut()
         .append_pair("response_type", "code")
@@ -243,8 +248,12 @@ mod testler {
     fn pkce_rfc7636() {
         let d = "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk";
         assert_eq!(URL_SAFE_NO_PAD.encode(Sha256::digest(d.as_bytes())), "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM");
-        let (d2, m2) = pkce();
+        let (d2, m2) = pkce().unwrap();
         assert_eq!((d2.len(), m2.len()), (43, 43));
+        // Her çağrıda farklı ve sıfır dolu değil (rastgele kaynak gerçekten kullanılıyor)
+        let (d3, _) = pkce().unwrap();
+        assert_ne!(d2, d3);
+        assert_ne!(d2, URL_SAFE_NO_PAD.encode([0u8; 32]));
     }
     #[test]
     fn sorgu_okuma() {
