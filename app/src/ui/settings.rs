@@ -88,8 +88,10 @@ fn olcek_karti(ui: &mut egui::Ui, app: &mut Uygulama) {
             ui.set_width(ui.available_width());
             let gosterilen = taslak(ui).unwrap_or(simdiki);
             let yuzde = (gosterilen * 100.0).round() as i32;
-            // Üst satır: yüzde + durum hapı | standarda dön, −, +
-            ui.horizontal(|ui| {
+            // Üst satır: yüzde + durum hapı | standarda dön, −, +  (hepsi 34 px'lik satırın dikey ortasında)
+            ui.allocate_ui_with_layout(egui::vec2(ui.available_width(), 34.0), egui::Layout::left_to_right(egui::Align::Center), |ui| {
+                ui.set_min_height(34.0);
+                ui.spacing_mut().item_spacing.x = 10.0;
                 ui.label(k(format!("%{yuzde}"), 26.0));
                 let ad = match yuzde {
                     100 => M::OlcekStandart,
@@ -98,6 +100,7 @@ fn olcek_karti(ui: &mut egui::Ui, app: &mut Uygulama) {
                 };
                 cip(ui, app.m(ad), yuzde == 100);
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    ui.spacing_mut().item_spacing.x = 8.0;
                     if yuvarlak_dugme(ui, "+", simdiki < OLCEK_EN_COK - 0.001).on_hover_text(app.m(M::Buyut)).clicked() {
                         yeni = Some(simdiki + 0.05);
                     }
@@ -163,7 +166,8 @@ fn olcek_karti(ui: &mut egui::Ui, app: &mut Uygulama) {
             p.circle_filled(egui::pos2(kx, cy), yaricap, egui::Color32::WHITE);
             p.circle_stroke(egui::pos2(kx, cy), yaricap - 1.5, egui::Stroke::new(3.0, VURGU()));
 
-            // Hazır değer etiketleri (tıklanabilir)
+            // Hazır değer etiketleri (tıklanabilir): her biri kaydırıcıdaki büyük noktanın tam altında, rayın yakınında
+            ui.spacing_mut().item_spacing.y = 2.0;
             let (lr, _) = ui.allocate_exact_size(egui::vec2(w, 18.0), egui::Sense::hover());
             for yz in (70..=130).step_by(10) {
                 let v = yz as f32 / 100.0;
@@ -413,7 +417,8 @@ fn guncelleme_bolumu(ui: &mut egui::Ui, app: &mut Uygulama) {
     let (mut denetle, mut indir, mut uygula, mut atla, mut sayfa) = (false, false, false, false, None::<String>);
     egui::Frame::new().fill(YUZEY()).stroke(egui::Stroke::new(1.0, CIZGI())).corner_radius(10).inner_margin(egui::Margin::same(14)).show(ui, |ui| {
         ui.set_width(ui.available_width());
-        ui.spacing_mut().item_spacing.y = 6.0;
+        // Durum satırı, düğme, onay kutusu ve not birbirine yapışmasın
+        ui.spacing_mut().item_spacing.y = 10.0;
         match &durum {
             Durum::Bos => aciklama(ui, &format!("{} v{}", app.m(M::Surum), env!("CARGO_PKG_VERSION"))),
             Durum::Denetleniyor => {
@@ -490,7 +495,7 @@ fn guncelleme_bolumu(ui: &mut egui::Ui, app: &mut Uygulama) {
                 }
             }
         }
-        ui.add_space(4.0);
+        ui.add_space(2.0);
         // İkincil düğme: kenarı yukarıdaki sürüm yazısı ve aşağıdaki onay kutusuyla aynı sol hizada
         ui.horizontal(|ui| {
             let etkin = !app.guncelleme.mesgul() && !matches!(durum, Durum::Hazir { .. });
@@ -568,7 +573,10 @@ pub fn goster(app: &mut Uygulama, ctx: &egui::Context) {
                     ui.set_width(SAG_GENISLIK);
                     ui.set_max_width(SAG_GENISLIK);
                     ui.set_min_height(yukseklik);
-                    crate::ui::tema::kaydirma(ui, egui::ScrollArea::vertical().max_height(yukseklik).auto_shrink([false, true]), |ui| match app.ayar_sekmesi {
+                    crate::ui::tema::kaydirma(ui, egui::ScrollArea::vertical().max_height(yukseklik).auto_shrink([false, true]), |ui| {
+                    // Sağda kaydırma çubuğundan, altta "Kapat" çubuğundan pay: kartlar çubuğa yapışmaz, en alttaki
+                    // içerik kaydırınca ayırıcı çizginin üstünde rahatça görünür
+                    egui::Frame::new().inner_margin(egui::Margin { left: 0, right: 10, top: 0, bottom: 24 }).show(ui, |ui| match app.ayar_sekmesi {
                         AyarSekmesi::Genel => {
                             bolum(ui, Ikon::Dunya, app.m(M::DilEtiketi));
                             let onceki = app.ayarlar.dil;
@@ -592,15 +600,19 @@ pub fn goster(app: &mut Uygulama, ctx: &egui::Context) {
                         }
                         AyarSekmesi::Gorunum => {
                             bolum(ui, Ikon::Palet, app.m(M::TemaBaslik));
+                            use crate::ui::tema::TemaTuru;
+                            let temalar = [
+                                (TemaTuru::Amoled, M::TemaAmoled, M::TemaAmoledAciklama),
+                                (TemaTuru::Siyah, M::TemaSiyah, M::TemaSiyahAciklama),
+                                (TemaTuru::Beyaz, M::TemaBeyaz, M::TemaBeyazAciklama),
+                            ];
+                            // Seçiciler: üçü de en uzun adın genişliğinde (dengeli sıra); seçili olan yeşil dolgulu
+                            let hap_w = temalar.iter().map(|(_, ad, _)| crate::ui::tema::hap_yazi_genisligi(ui, app.m(*ad))).fold(0.0_f32, f32::max) + 32.0;
                             let mut yeni_tema = None;
                             ui.horizontal(|ui| {
-                                for t in crate::ui::tema::TemaTuru::TUMU {
-                                    let ad = match t {
-                                        crate::ui::tema::TemaTuru::Amoled => app.m(M::TemaAmoled),
-                                        crate::ui::tema::TemaTuru::Siyah => app.m(M::TemaSiyah),
-                                        crate::ui::tema::TemaTuru::Beyaz => app.m(M::TemaBeyaz),
-                                    };
-                                    if crate::ui::tema::hap(ui, ad, app.ayarlar.tema == t).clicked() {
+                                ui.spacing_mut().item_spacing.x = 8.0;
+                                for (t, ad, _) in temalar {
+                                    if crate::ui::tema::hap_genislikli(ui, app.m(ad), app.ayarlar.tema == t, hap_w).clicked() {
                                         yeni_tema = Some(t);
                                     }
                                 }
@@ -608,20 +620,32 @@ pub fn goster(app: &mut Uygulama, ctx: &egui::Context) {
                             if let Some(t) = yeni_tema {
                                 app.tema_sec(ui.ctx(), t);
                             }
-                            // Seçili temanın açıklaması ve üç temanın kısa özeti
+                            // Üç temanın kısa özeti: kartta, ad sütunu sabit genişlikte → açıklamalar aynı hizadan başlar
                             ui.add_space(6.0);
-                            for (t, ad, acik) in [
-                                (crate::ui::tema::TemaTuru::Amoled, M::TemaAmoled, M::TemaAmoledAciklama),
-                                (crate::ui::tema::TemaTuru::Siyah, M::TemaSiyah, M::TemaSiyahAciklama),
-                                (crate::ui::tema::TemaTuru::Beyaz, M::TemaBeyaz, M::TemaBeyazAciklama),
-                            ] {
-                                let secili = app.ayarlar.tema == t;
-                                ui.horizontal_wrapped(|ui| {
-                                    ui.label(crate::ui::tema::y(app.m(ad), 12.5).color(if secili { VURGU() } else { crate::ui::tema::METIN() }));
-                                    ui.label(egui::RichText::new(app.m(acik)).color(SOLUK()).size(12.0));
-                                });
-                            }
-                            ui.add_space(4.0);
+                            let ad_w = temalar
+                                .iter()
+                                .map(|(_, ad, _)| ui.painter().layout_no_wrap(app.m(*ad).to_owned(), egui::FontId::new(12.5, yari()), METIN()).size().x)
+                                .fold(0.0_f32, f32::max)
+                                + 14.0;
+                            egui::Frame::new().fill(YUZEY()).stroke(egui::Stroke::new(1.0, CIZGI())).corner_radius(10).inner_margin(egui::Margin::symmetric(14, 12)).show(ui, |ui| {
+                                ui.set_width(ui.available_width());
+                                ui.spacing_mut().item_spacing.y = 8.0;
+                                for (t, ad, acik) in temalar {
+                                    let secili = app.ayarlar.tema == t;
+                                    ui.horizontal_top(|ui| {
+                                        ui.spacing_mut().item_spacing.x = 0.0;
+                                        ui.allocate_ui_with_layout(egui::vec2(ad_w, 0.0), egui::Layout::top_down(egui::Align::Min), |ui| {
+                                            ui.set_width(ad_w);
+                                            ui.label(y(app.m(ad), 12.5).color(if secili { VURGU() } else { METIN() }));
+                                        });
+                                        ui.vertical(|ui| {
+                                            ui.set_width(ui.available_width());
+                                            ui.add(egui::Label::new(egui::RichText::new(app.m(acik)).color(SOLUK()).size(12.0)).wrap());
+                                        });
+                                    });
+                                }
+                            });
+                            ui.add_space(6.0);
                             aciklama(ui, app.m(M::TemaAciklama));
                             // Arayüz boyutu: standart (%100 = eski %140) etrafında %70–%130
                             bolum(ui, Ikon::Buyut, app.m(M::ArayuzOlcegi));
@@ -747,6 +771,7 @@ pub fn goster(app: &mut Uygulama, ctx: &egui::Context) {
                                 }
                             });
                         }
+                    });
                     });
                 });
             });

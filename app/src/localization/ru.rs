@@ -19,7 +19,7 @@ pub fn ceviri(m: M) -> &'static str {
         M::TemaAmoled => "Чёрная AMOLED",
         M::TemaSiyah => "Тёмная",
         M::TemaBeyaz => "Светлая",
-        M::TemaAmoledAciklama => "Полностью чёрный фон; экономит энергию на экранах AMOLED/OLED и даёт меньше всего света в тёмной комнате.",
+        M::TemaAmoledAciklama => "Чисто чёрный фон; высокая контрастность и меньшее энергопотребление на экранах OLED/AMOLED.",
         M::TemaSiyahAciklama => "Сбалансированные тёмно-серые тона; тема по умолчанию, комфортна при долгом просмотре.",
         M::TemaBeyazAciklama => "Чистый светлый вид; легче читать в светлом помещении.",
         M::HesapKick => "Аккаунт Kick",

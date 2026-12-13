@@ -19,7 +19,7 @@ pub fn ceviri(m: M) -> &'static str {
         M::TemaAmoled => "أسود AMOLED",
         M::TemaSiyah => "داكن",
         M::TemaBeyaz => "فاتح",
-        M::TemaAmoledAciklama => "خلفية سوداء تمامًا؛ توفّر الطاقة في شاشات AMOLED/OLED وتصدر أقل ضوء في الغرفة المظلمة.",
+        M::TemaAmoledAciklama => "خلفية سوداء نقية؛ تباين عالٍ واستهلاك أقل للطاقة في شاشات OLED/AMOLED.",
         M::TemaSiyahAciklama => "درجات رمادية داكنة متوازنة؛ المظهر الافتراضي ومريح للمشاهدة الطويلة.",
         M::TemaBeyazAciklama => "مظهر فاتح ونظيف؛ أسهل للقراءة في الأماكن المضيئة.",
         M::HesapKick => "حساب Kick",

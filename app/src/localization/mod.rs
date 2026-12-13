@@ -118,7 +118,7 @@ metinler! {
     TemaAmoled => ("AMOLED Siyah", "AMOLED Black"),
     TemaSiyah => ("Siyah", "Dark"),
     TemaBeyaz => ("Beyaz", "Light"),
-    TemaAmoledAciklama => ("Tamamen siyah arka plan; AMOLED/OLED ekranlarda enerji tasarrufu sağlar ve karanlık odada en az ışığı verir.", "Pure black background; saves power on AMOLED/OLED screens and gives off the least light in a dark room."),
+    TemaAmoledAciklama => ("Saf siyah arka plan; OLED/AMOLED ekranlarda yüksek kontrast ve daha düşük güç tüketimi sağlar.", "Pure black background; high contrast and lower power use on OLED/AMOLED screens."),
     TemaSiyahAciklama => ("Dengeli koyu gri tonlar; uzun süre izlerken gözü yormayan varsayılan tema.", "Balanced dark grey tones; the default theme, easy on the eyes for long sessions."),
     TemaBeyazAciklama => ("Açık ve sade görünüm; aydınlık ortamlarda daha okunaklı.", "Clean light look; easier to read in bright rooms."),
     HesapKick => ("Kick hesabı", "Kick account"),

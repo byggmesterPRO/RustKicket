@@ -23,6 +23,14 @@ New changes go under `## [Unreleased]`, in the matching section: **Added**, **Ch
   heading reads "Overview", and the description is shorter and more factual.
 - The version number now appears only in the About header badge and the update card; it was removed from the
   Settings footer and the legal note.
+- Settings → Appearance is tidier: the three theme buttons have the same width, theme descriptions sit in a neat card
+  with aligned rows, the AMOLED Black description is clearer, and the interface scale card's value, badge and −/+
+  buttons line up.
+- The update card in Settings → About has more space between the status line, the button and the checkbox.
+
+### Fixed
+
+- The bottom of every Settings tab is no longer cut off by the Close bar, and cards no longer touch the scroll bar.
 
 ## [0.2.2] — 2026-12-13
 
