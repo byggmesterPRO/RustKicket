@@ -299,6 +299,8 @@ pub struct Uygulama {
     gecikme_olcum: Option<Instant>,
     ilk_kare_cizildi: bool,
     ilk_liste_geldi: bool,
+    /// Güncelleme denetimi ve indirme (`guncelleme.rs`)
+    pub guncelleme: crate::guncelleme::Guncelleyici,
 }
 
 impl Uygulama {
@@ -447,7 +449,9 @@ impl Uygulama {
             pencere_odakta: true,
             ilk_kare_cizildi: false,
             ilk_liste_geldi: false,
+            guncelleme: Default::default(),
         };
+        app.surum_degisti_mi();
         // Kayıtlı Kick oturumu olan hesabın listesi hemen gösterilir; oturum yoksa liste boş kalır
         // (önceden burada denetimsiz yükleniyordu: çıkıştan sonra eski hesabın listesi ekranda kalıyordu)
         app.web_oturum_durumunu_oku();
@@ -483,6 +487,119 @@ impl Uygulama {
 
     pub fn bildir(&mut self, metin: impl Into<String>) {
         self.durum = Some((metin.into(), Instant::now()));
+    }
+
+    // ------------------------------------------------------------ Güncelleme
+
+    /// Açılışta: sürüm değiştiyse (uygulama içinden ya da elle güncellendiyse) kısa bildirim
+    fn surum_degisti_mi(&mut self) {
+        let simdiki = env!("CARGO_PKG_VERSION");
+        if self.ayarlar.son_calisan_surum == simdiki {
+            return;
+        }
+        let onceki = crate::guncelleme::Surum::ayristir(&self.ayarlar.son_calisan_surum);
+        if onceki.is_some_and(|o| o < crate::guncelleme::Surum::calisan()) {
+            tracing::info!("sürüm değişti: {} → {simdiki}", self.ayarlar.son_calisan_surum);
+            self.bildir(format!("{} v{simdiki}", self.m(M::GuncellemeYapildi)));
+        }
+        self.ayarlar.son_calisan_surum = simdiki.to_string();
+        self.ayarlari_kaydet_sessiz();
+    }
+
+    /// Her karede: arka plandan gelen sonuçlar ve açılıştan ~8 sn sonra günde en çok bir kez otomatik denetim
+    fn guncelleme_yonet(&mut self, ctx: &egui::Context) {
+        let sonuc = self.guncelleme.isle(&self.ayarlar.atlanan_surum);
+        if sonuc.denetim_basarili {
+            self.ayarlar.guncelleme_son_denetim = unix_saniye();
+            self.ayarlari_kaydet_sessiz();
+        }
+        if self.guncelleme.otomatik_yapildi {
+            return;
+        }
+        if !self.ayarlar.guncelleme_denetle || !crate::guncelleme::otomatik_zamani(self.ayarlar.guncelleme_son_denetim, unix_saniye()) {
+            self.guncelleme.otomatik_yapildi = true;
+            return;
+        }
+        const GECIKME: Duration = Duration::from_secs(8);
+        let gecen = crate::BASLANGIC.get().map(|b| b.elapsed()).unwrap_or(GECIKME);
+        if gecen < GECIKME {
+            ctx.request_repaint_after(GECIKME - gecen);
+            return;
+        }
+        if self.guncelleme.denetle(ctx, false) {
+            self.guncelleme.otomatik_yapildi = true;
+        } else {
+            ctx.request_repaint_after(Duration::from_secs(1));
+        }
+    }
+
+    pub fn guncellemeyi_denetle(&mut self, ctx: &egui::Context) {
+        self.guncelleme.kart = false;
+        self.guncelleme.denetle(ctx, true);
+    }
+
+    /// "Bu sürümü atla": o sürüm için bir daha bildirim kartı çıkmaz (Hakkında'da yine görünür)
+    pub fn guncellemeyi_atla(&mut self) {
+        if let crate::guncelleme::Durum::Yeni(y) = &self.guncelleme.durum {
+            self.ayarlar.atlanan_surum = y.surum.to_string();
+            self.ayarlari_kaydet_sessiz();
+        }
+        self.guncelleme.kart = false;
+    }
+
+    /// İndirilen güncellemeyi kur: uygulama temiz kapanır, kurucu dosyaları yenileyip yeniden açar
+    pub fn guncellemeyi_uygula(&mut self, ctx: &egui::Context) {
+        if self.guncelleme.kurulumu_hazirla() {
+            tracing::info!("güncelleme için uygulama kapatılıyor");
+            ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+        }
+    }
+
+    /// Otomatik denetim yeni sürüm bulduysa sağ altta küçük kart (Ayrıntılar / Sonra)
+    fn guncelleme_karti_goster(&mut self, ctx: &egui::Context) {
+        if !self.guncelleme.kart || self.ayarlar_acik || self.tam_ekran {
+            return;
+        }
+        let crate::guncelleme::Durum::Yeni(y) = &self.guncelleme.durum else {
+            self.guncelleme.kart = false;
+            return;
+        };
+        let metin = format!("{} RustKicket {}", self.m(M::GuncellemeYeni), y.surum);
+        let (mut ayrinti, mut sonra) = (false, false);
+        egui::Area::new(egui::Id::unique("guncelleme_karti"))
+            .order(egui::Order::Foreground)
+            .anchor(egui::Align2::RIGHT_BOTTOM, egui::vec2(-20.0, -20.0))
+            .show(ctx, |ui| {
+                egui::Frame::new()
+                    .fill(ui::tema::YUZEY_UST())
+                    .corner_radius(12.0)
+                    .stroke(egui::Stroke::new(1.0, ui::tema::CIZGI()))
+                    .inner_margin(egui::Margin::symmetric(16, 14))
+                    .shadow(egui::epaint::Shadow { offset: [0, 4], blur: 18, spread: 0, color: egui::Color32::from_black_alpha(130) })
+                    .show(ui, |ui| {
+                        ui.set_width(300.0);
+                        ui.horizontal(|ui| {
+                            let (r, _) = ui.allocate_exact_size(egui::vec2(18.0, 18.0), egui::Sense::hover());
+                            ui::ikon::ciz(ui.painter(), r, ui::ikon::Ikon::Bilgi, ui::tema::VURGU());
+                            ui.label(ui::tema::k(self.m(M::GuncellemeKartBaslik), 14.0).color(ui::tema::METIN()));
+                        });
+                        ui.add_space(4.0);
+                        ui.add(egui::Label::new(egui::RichText::new(&metin).size(12.5).color(ui::tema::SOLUK())).wrap());
+                        ui.add_space(10.0);
+                        ui.horizontal(|ui| {
+                            ayrinti = ui::tema::birincil(ui, self.m(M::GuncellemeAyrinti)).clicked();
+                            sonra = kart_iptal_dugmesi(ui, self.m(M::GuncellemeSonra));
+                        });
+                    });
+            });
+        if ayrinti {
+            self.guncelleme.kart = false;
+            self.ayar_sekmesi = crate::ui::settings::AyarSekmesi::Hakkinda;
+            self.ayarlar_acik = true;
+        }
+        if sonra {
+            self.guncelleme.kart = false;
+        }
     }
 
     pub fn hata_metni(&self, h: &Hata) -> String {
@@ -2655,6 +2772,10 @@ fn kanal_adi_ayikla(metin: &str) -> Option<String> {
     })
 }
 
+fn unix_saniye() -> u64 {
+    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
+}
+
 /// 81712 -> "81.712" (Türkçe) / "81,712" (İngilizce)
 pub fn sayi_bicimle(n: u64) -> String {
     let ayrac = crate::localization::aktif_dil().binlik();
@@ -2725,6 +2846,7 @@ impl eframe::App for Uygulama {
             ctx.request_repaint_after(Duration::from_secs(121));
         }
 
+        self.guncelleme_yonet(&ctx);
         self.alt_cubuk(ui);
         if !self.tam_ekran {
             ui::baslik_cubugu::goster(self, ui);
@@ -2746,6 +2868,7 @@ impl eframe::App for Uygulama {
         ui::settings::goster(self, &ctx);
         self.web_giris_karti_goster(&ctx);
         self.takip_giris_karti_goster(&ctx);
+        self.guncelleme_karti_goster(&ctx);
         self.onizleme_yonet(&ctx);
         self.resimleri_buda();
         if let Some(b) = perf_bas {

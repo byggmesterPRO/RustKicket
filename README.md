@@ -29,7 +29,7 @@
 
 - **No account needed.** Open a stream and watch. Signing up, signing in or configuring anything is never required.
 - **Lightweight.** Written entirely in Rust; no browser engine runs inside the main app.
-- **No ads, no telemetry.** The app only talks to Kick's servers, and every test run checks this automatically.
+- **No ads, no telemetry.** The app only talks to Kick's servers (plus GitHub for the optional update check), and every test run checks this automatically.
 - **Your password never enters the app.** If you choose to sign in, you do it on Kick's own page, in a separate window.
 
 ## Features
@@ -129,7 +129,7 @@ account.
 
 - **No telemetry.** No analytics, crash reporting, ads or tracking code. Every `cargo test` run checks the
   dependencies and every network address in the source code ([app/tests/gizlilik.rs](app/tests/gizlilik.rs)).
-- **Kick only.** The app connects only to Kick's servers (including its video and image servers).
+- **Kick only.** The app connects only to Kick's servers (including its video and image servers). The one exception is the update check: it asks GitHub for the latest version number and notes, sends nothing about you, runs at most once a day and can be turned off in Settings → About.
 - **No passwords.** Sign-in happens on Kick's own page, in a separate process.
 - **Secrets stay protected.** Session keys and the Client Secret are stored only in Windows Credential Manager;
   they are never written to the settings file, logs or error messages.

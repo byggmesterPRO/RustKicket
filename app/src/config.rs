@@ -53,6 +53,14 @@ pub struct Ayarlar {
     pub son_izlenen_avatarlari: std::collections::HashMap<String, String>,
     /// Sol paneldeki "Önerilen Kanallar" bölümü kapalı mı (hatırlanır)
     pub onerilen_gizli: bool,
+    /// Açılışta (günde en çok bir kez) GitHub'da yeni sürüm var mı diye bakılsın (`guncelleme.rs`)
+    pub guncelleme_denetle: bool,
+    /// Son başarılı otomatik denetim (Unix saniyesi; 0 = hiç)
+    pub guncelleme_son_denetim: u64,
+    /// Kullanıcının "Bu sürümü atla" dediği sürüm (o sürüm için bildirim kartı çıkmaz)
+    pub atlanan_surum: String,
+    /// En son çalışan sürüm: değiştiyse açılışta "güncellendi" bildirimi gösterilir
+    pub son_calisan_surum: String,
 }
 
 impl Default for Ayarlar {
@@ -75,6 +83,10 @@ impl Default for Ayarlar {
             son_izlenenler: Vec::new(),
             son_izlenen_avatarlari: Default::default(),
             onerilen_gizli: false,
+            guncelleme_denetle: true,
+            guncelleme_son_denetim: 0,
+            atlanan_surum: String::new(),
+            son_calisan_surum: String::new(),
         }
     }
 }

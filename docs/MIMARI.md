@@ -11,6 +11,7 @@ app/src/
   main.rs, app.rs      giriş noktası, uygulama durumu, sayfa akışı
   arkaplan.rs          ağ/sohbet/resim işçisi (tokio; arayüzden ayrı iş parçacığı)
   config.rs            ayarlar (%APPDATA%\RustKicket\ayarlar.json), veri klasörü
+  guncelleme.rs        GitHub Releases ile güncelleme denetimi, doğrulanmış indirme ve kurulum
   logging.rs           günlük dosyası ve çökme kaydı
   onbellek.rs          disk resim önbelleği
   onizleme.rs          Gözat kartı canlı önizlemesi

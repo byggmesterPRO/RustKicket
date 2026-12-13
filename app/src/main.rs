@@ -7,6 +7,7 @@ mod app;
 mod arkaplan;
 mod config;
 mod database;
+mod guncelleme;
 mod kick;
 mod localization;
 mod logging;
@@ -41,8 +42,14 @@ fn main() -> eframe::Result {
     let _gunluk = logging::baslat();
     // TLS için tek kripto sağlayıcısı: ring
     let _ = rustls::crypto::ring::default_provider().install_default();
+    // Güncelleme kurucusu olarak açıldıysa (guncelleme.rs): yalnızca dosyaları yenile, uygulamayı aç ve çık
+    if let Some(kod) = guncelleme::uygulama_kipi() {
+        drop(_gunluk);
+        std::process::exit(kod);
+    }
     tracing::info!("RustKicket {} başlatılıyor", env!("CARGO_PKG_VERSION"));
     logging::oturum_baslat();
+    guncelleme::artiklari_temizle();
     // Test kancası: çökme kaydını doğrulamak için bilerek çök (panik | yerel). Yalnızca ortam değişkeniyle.
     if let Ok(tur) = std::env::var("RUSTKICKET_TEST_COKME") {
         let _ = std::thread::Builder::new().name("test-cokme".into()).spawn(move || {
@@ -81,6 +88,8 @@ fn main() -> eframe::Result {
     // Giriş penceresi açıkken uygulama kapatıldıysa onu da kapat (arkada WebView kalmasın)
     yardimci::iptal();
     logging::oturum_bitti();
+    // "Yeniden başlat ve güncelle" seçildiyse yeni sürümün kurucusu bu süreç kapanınca dosyaları yeniler
+    guncelleme::bekleyeni_baslat();
     tracing::info!("RustKicket kapandı");
     sonuc
 }

@@ -47,7 +47,8 @@ video = ["dep:gstreamer", "dep:gstreamer-app", "dep:gstreamer-video"]
 [target.'cfg(windows)'.dependencies]
 # Client Secret'ı Windows Kimlik Bilgisi Yöneticisi'nde saklamak için (zaten bağımlılık ağacında var)
 # Diagnostics_Debug + LibraryLoader: yerel çökme kaydı (logging.rs — işlenmemiş özel durum süzgeci, modül+uzaklık)
-windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security_Credentials", "Win32_System_JobObjects", "Win32_System_Diagnostics_Debug", "Win32_System_LibraryLoader", "Win32_System_Kernel"] }
+# Threading: güncelleme kurucusu eski sürecin kapanmasını bekler (guncelleme.rs)
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security_Credentials", "Win32_System_JobObjects", "Win32_System_Diagnostics_Debug", "Win32_System_LibraryLoader", "Win32_System_Kernel", "Win32_System_Threading"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 # Yalnızca geliştirme ortamında (Linux) derleme için; Windows'ta kullanılmaz

@@ -29,7 +29,7 @@
 
 - **Não precisa de conta.** Abra uma live e assista. Criar conta, entrar ou configurar qualquer coisa nunca é obrigatório.
 - **Leve.** Escrito inteiramente em Rust; nenhum motor de navegador roda dentro do app principal.
-- **Sem anúncios e sem telemetria.** O app só se comunica com os servidores do Kick, e cada execução dos testes verifica isso automaticamente.
+- **Sem anúncios e sem telemetria.** O app só se comunica com os servidores do Kick (e com o GitHub para a verificação opcional de atualizações), e cada execução dos testes verifica isso automaticamente.
 - **Sua senha nunca entra no app.** Se você decidir entrar, faz isso na própria página do Kick, numa janela separada.
 
 ## Recursos
@@ -130,7 +130,7 @@ Você pode remover esses dados a qualquer momento em **Configurações → Conta
 - **Sem telemetria.** Sem análises, relatórios de falhas, anúncios ou código de rastreamento. Cada execução de
   `cargo test` verifica as dependências e todos os endereços de rede do código-fonte
   ([app/tests/gizlilik.rs](app/tests/gizlilik.rs)).
-- **Só o Kick.** O app só se conecta aos servidores do Kick (incluindo os servidores de vídeo e de imagens).
+- **Só o Kick.** O app só se conecta aos servidores do Kick (incluindo os servidores de vídeo e de imagens). A única exceção é a verificação de atualizações: ela pede ao GitHub o número e as notas da versão mais recente, não envia nada sobre você, roda no máximo uma vez por dia e pode ser desativada em Configurações → Sobre.
 - **Sem senhas.** O login acontece na própria página do Kick, num processo separado.
 - **Segredos protegidos.** As chaves de sessão e o Client Secret ficam guardados apenas no Gerenciador de Credenciais
   do Windows; nunca são gravados no arquivo de configurações, nos logs ou em mensagens de erro.

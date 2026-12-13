@@ -1,0 +1,78 @@
+# Sürüm yayımlama: vX.Y.Z etiketi gönderilince (araclar/surum.ps1) Windows paketini derler ve GitHub Release'i
+# CHANGELOG.md'deki o sürümün notlarıyla yayımlar. Uygulamadaki güncelleme denetimi (app/src/guncelleme.rs) bu
+# Release'in paketini (RustKicket-X.Y.Z-windows-x64.zip) ve GitHub'ın verdiği SHA-256 özetini kullanır.
+name: Sürüm
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+*']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: surum-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  GST_SURUM: '1.28.9'
+  # gstreamer.freedesktop.org'daki kurucunun özeti (winget gstreamerproject.gstreamer 1.28.9 ile aynı)
+  GST_SHA256: 'ce4008705e8c6fe92803535b82fb3d6551e183f438e6ef26682ac4d0aca61076'
+
+jobs:
+  yayimla:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Etiket, Cargo.toml ve CHANGELOG uyumu
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $surum = '${{ github.ref_name }}'.TrimStart('v')
+          $cargo = [regex]::Match((Get-Content Cargo.toml -Raw), '(?ms)^\[workspace\.package\].*?^version = "([^"]+)"').Groups[1].Value
+          if ($cargo -ne $surum) { throw "Etiket v$surum ama Cargo.toml sürümü $cargo" }
+          .\araclar\surum.ps1 -Notlar $surum -Cikti "$env:RUNNER_TEMP\notlar.md"
+          "SURUM=$surum" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+
+      - name: Rust
+        run: rustup update stable && rustup default stable
+
+      - name: GStreamer (sabit sürüm, özet doğrulanır)
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $kurucu = "$env:RUNNER_TEMP\gstreamer.exe"
+          Invoke-WebRequest "https://gstreamer.freedesktop.org/data/pkg/windows/$env:GST_SURUM/msvc/gstreamer-1.0-msvc-x86_64-$env:GST_SURUM.exe" -OutFile $kurucu -UseBasicParsing
+          if ((Get-FileHash $kurucu -Algorithm SHA256).Hash -ne $env:GST_SHA256) { throw 'GStreamer kurucusunun özeti tutmadı' }
+          Start-Process $kurucu -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CURRENTUSER', '/TYPE=devel' -Wait
+          $pc = Get-ChildItem "$env:LOCALAPPDATA\Programs\gstreamer", "$env:ProgramFiles\gstreamer", 'C:\gstreamer' -Recurse -Filter gstreamer-1.0.pc -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $pc) { throw 'GStreamer geliştirme dosyaları bulunamadı' }
+          $kok = $pc.Directory.Parent.Parent.FullName
+          "GSTREAMER_1_0_ROOT_MSVC_X86_64=$kok" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+
+      - name: Test, derleme ve paket
+        shell: powershell
+        run: .\araclar\derle.ps1 -Test -Paket
+
+      - name: SHA-256 dosyası
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $zip = Get-Item "dagitim\RustKicket-$env:SURUM-windows-x64.zip"
+          $ozet = (Get-FileHash $zip.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          [IO.File]::WriteAllText("$($zip.FullName).sha256", "$ozet  $($zip.Name)`n")
+          $ek = "`n---`n`n**Kurulum:** ``$($zip.Name)`` dosyasını indirip bir klasöre açın ve ``rustkicket.exe``'yi çalıştırın. Önceki sürüm kuruluysa uygulama içinden güncelleyebilirsiniz (Ayarlar → Hakkında → Güncellemeler).`n`nSHA-256: ``$ozet```n"
+          [IO.File]::AppendAllText("$env:RUNNER_TEMP\notlar.md", $ek, (New-Object System.Text.UTF8Encoding($false)))
+
+      - name: GitHub Release
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $zip = "dagitim\RustKicket-$env:SURUM-windows-x64.zip"
+          $on = if ($env:SURUM -match '-') { '--prerelease' } else { '--latest' }
+          gh release create '${{ github.ref_name }}' $zip "$zip.sha256" --title "RustKicket $env:SURUM" --notes-file "$env:RUNNER_TEMP\notlar.md" --verify-tag $on
+          if ($LASTEXITCODE -ne 0) { throw 'Release oluşturulamadı' }

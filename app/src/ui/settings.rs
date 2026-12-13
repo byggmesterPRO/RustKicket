@@ -277,6 +277,8 @@ fn hakkinda(ui: &mut egui::Ui, app: &mut Uygulama) {
         VURGU(),
     );
 
+    guncelleme_bolumu(ui, app);
+
     // İlkeler: eşit genişlikte üç kutu
     ui.add_space(10.0);
     let bosluk = 8.0;
@@ -365,6 +367,126 @@ fn hakkinda(ui: &mut egui::Ui, app: &mut Uygulama) {
             });
         });
     ui.add_space(6.0);
+}
+
+/// Hakkında → Güncellemeler: durum, sürüm notları, indir/kur, otomatik denetim seçeneği
+fn guncelleme_bolumu(ui: &mut egui::Ui, app: &mut Uygulama) {
+    use crate::guncelleme::{Durum, Hata};
+    let ctx = ui.ctx().clone();
+    ust_baslik(ui, app.m(M::GuncellemeBaslik));
+    let durum = app.guncelleme.durum.clone();
+    let kurulabilir = app.guncelleme.kurulum.is_some();
+    let (mut denetle, mut indir, mut uygula, mut atla, mut sayfa) = (false, false, false, false, None::<String>);
+    egui::Frame::new().fill(YUZEY()).stroke(egui::Stroke::new(1.0, CIZGI())).corner_radius(10).inner_margin(egui::Margin::same(14)).show(ui, |ui| {
+        ui.set_width(ui.available_width());
+        ui.spacing_mut().item_spacing.y = 6.0;
+        match &durum {
+            Durum::Bos => aciklama(ui, &format!("{} v{}", app.m(M::Surum), env!("CARGO_PKG_VERSION"))),
+            Durum::Denetleniyor => {
+                ui.horizontal(|ui| {
+                    ui.spinner();
+                    ui.label(app.m(M::GuncellemeDenetleniyor));
+                });
+            }
+            Durum::Guncel => {
+                ui.horizontal(|ui| {
+                    let (r, _) = ui.allocate_exact_size(egui::vec2(16.0, 16.0), egui::Sense::hover());
+                    ikon::ciz(ui.painter(), r, Ikon::Onay, VURGU());
+                    ui.label(app.m(M::GuncellemeGuncel));
+                });
+            }
+            Durum::Hata(h) => {
+                let m = match h {
+                    Hata::Ag => M::GuncellemeHataAg,
+                    Hata::Sunucu(_) | Hata::Bozuk => M::GuncellemeHataSunucu,
+                    Hata::PaketYok => M::GuncellemePaketYok,
+                    Hata::Dogrulama => M::GuncellemeHataDogrulama,
+                    Hata::Kurulum(_) => M::GuncellemeHataKurulum,
+                };
+                ui.add(egui::Label::new(egui::RichText::new(app.m(m)).color(UYARI()).size(12.5)).wrap());
+            }
+            Durum::Yeni(ys) | Durum::Indiriliyor { yeni: ys, .. } | Durum::Hazir { yeni: ys, .. } => {
+                ui.horizontal(|ui| {
+                    ui.label(y(app.m(M::GuncellemeYeni), 13.5));
+                    cip(ui, &format!("v{}", ys.surum), true);
+                });
+                let satirlar = crate::guncelleme::notlari_sadele(&ys.notlar);
+                if !satirlar.is_empty() {
+                    egui::CollapsingHeader::new(egui::RichText::new(app.m(M::GuncellemeNotlar)).size(12.5)).id_salt("guncelleme_notlari").default_open(true).show(ui, |ui| {
+                        crate::ui::tema::kaydirma(ui, egui::ScrollArea::vertical().max_height(150.0).auto_shrink([false, true]), |ui| {
+                            for (baslik, metin) in &satirlar {
+                                if *baslik {
+                                    ui.label(y(metin, 12.5));
+                                } else {
+                                    aciklama(ui, metin);
+                                }
+                            }
+                        });
+                    });
+                }
+                match &durum {
+                    Durum::Indiriliyor { alinan, toplam, .. } => {
+                        let oran = if *toplam > 0 { *alinan as f32 / *toplam as f32 } else { 0.0 };
+                        ui.add(egui::ProgressBar::new(oran.clamp(0.0, 1.0)).show_percentage().text(app.m(M::GuncellemeIndiriliyor)));
+                    }
+                    Durum::Hazir { .. } => {
+                        aciklama(ui, app.m(M::GuncellemeHazir));
+                        if crate::ui::tema::birincil(ui, app.m(M::GuncellemeYenidenBaslat)).clicked() {
+                            uygula = true;
+                        }
+                    }
+                    _ => {
+                        if !kurulabilir {
+                            aciklama(ui, app.m(M::GuncellemeElle));
+                        } else if ys.paket.is_none() {
+                            aciklama(ui, app.m(M::GuncellemePaketYok));
+                        }
+                        ui.horizontal_wrapped(|ui| {
+                            if kurulabilir && ys.paket.is_some() && crate::ui::tema::birincil(ui, app.m(M::GuncellemeSimdi)).clicked() {
+                                indir = true;
+                            }
+                            if ui.button(app.m(M::GuncellemeSayfa)).clicked() {
+                                sayfa = Some(ys.sayfa.clone());
+                            }
+                            if app.ayarlar.atlanan_surum != ys.surum.to_string() && ui.button(app.m(M::GuncellemeAtla)).clicked() {
+                                atla = true;
+                            }
+                        });
+                    }
+                }
+            }
+        }
+        ui.add_space(4.0);
+        ui.horizontal(|ui| {
+            if ui.add_enabled(!app.guncelleme.mesgul() && !matches!(durum, Durum::Hazir { .. }), egui::Button::new(app.m(M::GuncellemeDenetle))).clicked() {
+                denetle = true;
+            }
+            if matches!(durum, Durum::Hata(_)) && ui.link(egui::RichText::new(app.m(M::GuncellemeSayfa)).size(12.0)).clicked() {
+                sayfa = Some(crate::guncelleme::SURUMLER_SAYFASI.to_string());
+            }
+        });
+        let mut otomatik = app.ayarlar.guncelleme_denetle;
+        if ui.checkbox(&mut otomatik, app.m(M::GuncellemeOtomatik)).changed() {
+            app.ayarlar.guncelleme_denetle = otomatik;
+            app.ayarlari_kaydet_sessiz();
+        }
+        aciklama(ui, app.m(M::GuncellemeGizlilik));
+    });
+    if denetle {
+        app.guncellemeyi_denetle(&ctx);
+    }
+    if indir {
+        app.guncelleme.indir(&ctx);
+    }
+    if uygula {
+        app.guncellemeyi_uygula(&ctx);
+    }
+    if atla {
+        app.guncellemeyi_atla();
+    }
+    if let Some(s) = sayfa {
+        crate::kick::oauth::tarayicida_ac(&s);
+    }
 }
 
 /// Ayarlar penceresinin sabit iç genişliği: sol menü + ayırıcı + sağ içerik

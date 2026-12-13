@@ -31,9 +31,50 @@ Derleyici çıktıları `raporlar\derleme\`, ölçümler `raporlar\olcumler\` kl
 
 ## Sürüm çıkarma
 
-1. Kök `Cargo.toml` içindeki `version` ve `CHANGELOG.md` güncellenir.
-2. `.\araclar\derle.ps1 -Test -Paket` çalıştırılır.
-3. Zip, GitHub Releases'e yüklenir.
+Sürüm numaraları [SemVer](https://semver.org/lang/tr/) kurallarına uyar: `BÜYÜK.KÜÇÜK.YAMA`. Tek kaynak kök
+`Cargo.toml` → `[workspace.package] version`; uygulama bunu `env!("CARGO_PKG_VERSION")` ile okur.
+
+**Her değişiklikte:** kullanıcının fark edeceği her değişiklik aynı commit'te `CHANGELOG.md` → `## [Yayımlanmamış]`
+altına, sade bir cümleyle yazılır (Eklenenler / Değişenler / Düzeltilenler / Kaldırılanlar / Güvenlik). Eski davranışı
+bozan satır `**BOZUCU:**` ile başlar. Sürümü elle değiştirmeyin; betik değiştirir.
+
+**Sürüm çıkarırken:**
+
+```powershell
+.\araclar\surum.ps1 -Kuru      # ne olacağını gösterir
+.\araclar\surum.ps1 -Gonder    # sürümü yükseltir, commit + vX.Y.Z etiketi, GitHub'a gönderir
+```
+
+| CHANGELOG'daki madde | Otomatik düzey |
+|---|---|
+| `**BOZUCU:**` | BÜYÜK (1.0.0 öncesinde KÜÇÜK) |
+| Eklenenler, Değişenler, Kaldırılanlar | KÜÇÜK |
+| Yalnızca Düzeltilenler, Güvenlik | YAMA |
+
+Düzey `-Tur yama|kucuk|buyuk`, sürüm `-Surum 1.0.0-rc.1` ile elle verilebilir. Hiç etiket yokken ilk sürüm
+`Cargo.toml`'daki sürümdür. Betik `main` dışında ve commit edilmemiş değişiklik varken çalışmaz.
+
+**GitHub tarafı (`.github/workflows/surum.yml`):** `vX.Y.Z` etiketi gelince etiket ile `Cargo.toml` sürümünün aynı
+olduğunu denetler, sabit sürümlü GStreamer'ı (özeti doğrulanarak) kurar, `derle.ps1 -Test -Paket` çalıştırır ve
+GitHub Release'i oluşturur: başlık `RustKicket X.Y.Z`, notlar `CHANGELOG.md`'deki o sürümün bölümü, ekler
+`RustKicket-X.Y.Z-windows-x64.zip` ve `.sha256`. Tireli sürümler (`-rc.1`) ön sürüm olarak yayımlanır; uygulama
+bunları önermez. İlerleme: GitHub → Actions → Sürüm.
+
+## Güncelleme denetimi
+
+`app/src/guncelleme.rs`. Uygulama açıldıktan ~8 sn sonra, günde en çok bir kez (Ayarlar → Hakkında'dan kapatılabilir)
+`api.github.com/repos/nightbluees/RustKicket/releases/latest` sorulur; etiket SemVer'e göre çalışan sürümle
+karşılaştırılır. Yeni sürüm varsa sağ altta kart çıkar; Hakkında'da notlar, "İndir ve kur", sürüm sayfası ve "Bu
+sürümü atla" vardır.
+
+Kurulum: paket `%LOCALAPPDATA%\RustKicket\guncelleme`'ye iner, GitHub'ın SHA-256 özetiyle doğrulanır (özet yoksa
+kurulmaz) ve `tar.exe` ile açılır. "Yeniden başlat" uygulamayı temiz kapatır; yeni sürümün exe'si
+`--guncelleme-uygula <pid> <klasör>` ile eski süreci bekler, dosyaları değiştirir (hata olursa geri alır) ve uygulamayı
+yeniden açar. Bu bağımsız değişkenler eski sürümlerce çağrıldığı için **değiştirilmez**. Kendini güncelleme yalnızca
+paketten kurulmuş ve yazılabilir klasörde çalışır; `cargo run` ile açılan sürüm yalnızca sürüm sayfasını önerir.
+
+Denetim GitHub'a oturumsuz sorar: depo **herkese açık değilse** GitHub 404 döner ve uygulama "güncel" der (hata
+göstermez). Uygulama içi güncellemenin çalışması için depo ve Release'ler herkese açık olmalıdır.
 
 ## Test kancaları
 
