@@ -31,6 +31,8 @@ use std::time::Duration;
 /// Sürümlerin listelendiği sayfa (paket indirilemiyorsa kullanıcı buraya yönlendirilir)
 pub const SURUMLER_SAYFASI: &str = "https://github.com/nightbluees/RustKicket/releases";
 const SON_SURUM_API: &str = "https://api.github.com/repos/nightbluees/RustKicket/releases/latest";
+/// API istek sınırına takılınca: bu sayfa son sürümün etiket sayfasına yönlenir
+const SON_SURUM_SAYFASI: &str = "https://github.com/nightbluees/RustKicket/releases/latest";
 /// İndirme ve sayfa adresleri yalnızca bu öneklerle kabul edilir (yanıttaki başka bir adrese gidilmez)
 const INDIRME_ONEKI: &str = "https://github.com/nightbluees/RustKicket/releases/download/";
 const SAYFA_ONEKI: &str = "https://github.com/nightbluees/RustKicket/releases/tag/";
@@ -264,11 +266,48 @@ async fn son_surumu_al(http: &reqwest::Client) -> Result<Option<YeniSurum>, Hata
     if kod == 404 {
         return Ok(None);
     }
+    // İstek sınırı (GitHub API'si IP başına saatte 60 istek verir; aynı IP'yi paylaşan bağlantılarda çabuk dolar)
+    if kod == 403 || kod == 429 {
+        tracing::info!("güncelleme denetimi: GitHub API sınırı ({kod}), sürüm sayfasından denetleniyor");
+        return api_siz_al(http).await;
+    }
     if !yanit.status().is_success() {
         return Err(Hata::Sunucu(kod));
     }
     let metin = yanit.text().await.map_err(|_| Hata::Ag)?;
     yaniti_coz(&metin, &Surum::calisan())
+}
+
+/// API'siz yol: `releases/latest` sayfası son sürümün `releases/tag/vX.Y.Z` adresine yönlenir. Paket ve yanındaki
+/// `.sha256` dosyası bilinen adlarıyla indirilir (özet yine zorunlu). Sürüm notları bu yolda gelmez.
+async fn api_siz_al(http: &reqwest::Client) -> Result<Option<YeniSurum>, Hata> {
+    let yanit = http.get(SON_SURUM_SAYFASI).send().await.map_err(|_| Hata::Ag)?;
+    if !yanit.status().is_success() {
+        return Err(Hata::Sunucu(yanit.status().as_u16()));
+    }
+    yonlendirmeyi_coz(yanit.url().as_str(), &Surum::calisan())
+}
+
+/// `releases/latest` sayfasının yönlendiği adres → çalışandan yeniyse bilgisi. Saf fonksiyon (testlerde ağsız denenir).
+pub fn yonlendirmeyi_coz(adres: &str, calisan: &Surum) -> Result<Option<YeniSurum>, Hata> {
+    // Hiç sürüm yoksa `releases` sayfasında kalınır
+    let Some(kalan) = adres.strip_prefix(SAYFA_ONEKI) else { return Ok(None) };
+    let etiket = kalan.split(['?', '#', '/']).next().unwrap_or_default();
+    let surum = Surum::ayristir(etiket).ok_or(Hata::Bozuk)?;
+    // Adrese yalnızca "vX.Y.Z[-ön]" biçimindeki etiket girer
+    if etiket != format!("v{surum}") {
+        return Err(Hata::Bozuk);
+    }
+    if !surum.on.is_empty() || surum <= *calisan {
+        return Ok(None);
+    }
+    let adres = format!("{INDIRME_ONEKI}{etiket}/{}", paket_adi(&surum));
+    Ok(Some(YeniSurum {
+        sayfa: format!("{SAYFA_ONEKI}{etiket}"),
+        notlar: String::new(),
+        paket: Some(Paket { sha256_adresi: Some(format!("{adres}.sha256")), adres, boyut: 0, sha256: None }),
+        surum,
+    }))
 }
 
 // ------------------------------------------------------------------ İndirme ve açma
@@ -885,6 +924,24 @@ mod testler {
         assert!(otomatik_zamani(1_000_000, 1_000_000 + OTOMATIK_ARALIK_SN));
         // Saat geri alınmışsa beklemeden denetlenir
         assert!(otomatik_zamani(2_000_000, 1_000_000));
+    }
+
+    #[test]
+    fn api_siz_yol() {
+        let k = "https://github.com/nightbluees/RustKicket/releases/tag/";
+        let y = yonlendirmeyi_coz(&format!("{k}v0.2.0"), &s("0.1.0")).unwrap().unwrap();
+        assert_eq!(y.surum, s("0.2.0"));
+        assert_eq!(y.sayfa, format!("{k}v0.2.0"));
+        let p = y.paket.unwrap();
+        assert_eq!(p.adres, "https://github.com/nightbluees/RustKicket/releases/download/v0.2.0/RustKicket-0.2.0-windows-x64.zip");
+        assert_eq!(p.sha256_adresi.as_deref(), Some("https://github.com/nightbluees/RustKicket/releases/download/v0.2.0/RustKicket-0.2.0-windows-x64.zip.sha256"));
+        assert!(p.sha256.is_none());
+        // Güncel, sürüm yok, ön sürüm, başka adres, garip etiket
+        assert_eq!(yonlendirmeyi_coz(&format!("{k}v0.2.0"), &s("0.2.0")), Ok(None));
+        assert_eq!(yonlendirmeyi_coz("https://github.com/nightbluees/RustKicket/releases", &s("0.1.0")), Ok(None));
+        assert_eq!(yonlendirmeyi_coz(&format!("{k}v0.3.0-rc.1"), &s("0.1.0")), Ok(None));
+        assert_eq!(yonlendirmeyi_coz("https://x/releases/tag/v9.0.0", &s("0.1.0")), Ok(None));
+        assert_eq!(yonlendirmeyi_coz(&format!("{k}v0.2.0+x%2F..%2F"), &s("0.1.0")), Err(Hata::Bozuk));
     }
 
     #[test]

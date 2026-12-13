@@ -10,6 +10,11 @@ Yeni değişiklik `## [Yayımlanmamış]` altına, uygun başlığa yazılır: *
 
 ## [Yayımlanmamış]
 
+### Düzeltilenler
+
+- Güncelleme denetimi GitHub'ın saatlik istek sınırına takılınca ("Sunucu 403") artık durmuyor: son sürüm GitHub'daki
+  sürüm sayfasından öğrenilip paket yine SHA-256 ile doğrulanarak kurulur. Bu yolda sürüm notları gösterilmez.
+
 ## [0.2.0] — 2026-12-13
 
 ### Değişenler
