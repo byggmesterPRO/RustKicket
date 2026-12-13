@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RustKicket · Account options</title>
+<link rel="stylesheet" href="ortak.css">
+<style>
+  .sahne { --parilti-x: 22%; --parilti-y: -40%; }
+  .ust { position: absolute; left: 112px; right: 112px; top: 84px; display: flex; align-items: flex-end; justify-content: space-between; }
+  .ust .baslik { margin: 16px 0 16px; }
+  .ust .aciklama { max-width: 1060px; }
+  .ust .marka { display: flex; align-items: center; gap: 14px; font-size: 26px; font-weight: 700; letter-spacing: -.02em; padding-bottom: 8px; }
+  .ust .marka .logo { --boy: 48px; }
+
+  .duzeyler { position: absolute; left: 112px; right: 112px; top: 330px; display: grid; grid-template-columns: 1fr 56px 1fr 56px 1fr; align-items: stretch; }
+  .duzey { padding: 30px 32px 26px; display: flex; flex-direction: column; height: 390px; }
+  .duzey.ana { border: 2px solid var(--vurgu); box-shadow: 0 0 0 6px var(--vurgu-zemin), var(--golge); }
+  .duzey .ust-satir { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+  .duzey .no { font-size: 15px; font-weight: 700; letter-spacing: .12em; color: var(--soluk); }
+  .duzey h3 { font-size: 30px; font-weight: 700; letter-spacing: -.02em; }
+  .duzey .kisa { font-size: 17px; color: var(--soluk); margin: 6px 0 20px; }
+  .duzey ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 11px; }
+  .duzey li { display: flex; align-items: center; gap: 12px; font-size: 19px; font-weight: 500; }
+  .duzey li svg { width: 20px; height: 20px; flex: none; color: var(--vurgu-metin); stroke-width: 2.6; }
+  .duzey li.arti svg { color: var(--uyari); }
+  .duzey li code { font: 600 15px/1 "Cascadia Mono", Consolas, monospace; padding: 5px 8px; border-radius: 7px; background: var(--kart-ust); border: 1px solid var(--cizgi); }
+  .duzey .dip { margin-top: auto; padding-top: 16px; border-top: 1px solid var(--cizgi); display: flex; gap: 10px; align-items: center; font-size: 16px; color: var(--soluk); }
+  .duzey .dip svg { width: 18px; height: 18px; flex: none; color: var(--vurgu-metin); }
+  .gecis { display: grid; place-items: center; color: var(--soluk); }
+  .gecis svg { width: 30px; height: 30px; }
+
+  .akis { position: absolute; left: 112px; right: 112px; top: 768px; height: 214px; padding: 28px 36px; }
+  .akis h4 { font-size: 16px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--soluk); margin: 0 0 22px; display: flex; align-items: center; gap: 12px; }
+  .akis h4 .etiket { letter-spacing: 0; text-transform: none; }
+  .adimlar { display: grid; grid-template-columns: 1fr 40px 1fr 40px 1fr 40px 1fr; align-items: start; }
+  .adim { display: flex; gap: 18px; }
+  .adim .ikon-kutu { width: 56px; height: 56px; }
+  .adim b { display: block; font-size: 20px; font-weight: 700; margin: 2px 0 6px; }
+  .adim div span { display: block; font-size: 16px; line-height: 1.45; color: var(--soluk); }
+  .adimlar .ok { color: var(--vurgu-metin); padding-top: 14px; }
+  .adimlar .ok svg { width: 26px; height: 26px; }
+</style>
+</head>
+<body>
+<div class="sahne"><div class="icerik">
+  <header class="ust">
+    <div>
+      <span class="ust-etiket">Account options</span>
+      <h2 class="baslik">Sign-in is <em>optional.</em> Always.</h2>
+      <p class="aciklama">RustKicket works fully as a guest. Two extra levels add more, and you can switch them on or off at any time.</p>
+    </div>
+    <div class="marka"><span class="logo">R</span>RustKicket</div>
+  </header>
+
+  <section class="duzeyler">
+    <article class="kart duzey ana">
+      <div class="ust-satir"><span class="no">LEVEL 1</span><span class="etiket yesil" data-ikon="tik">Default</span></div>
+      <h3>Guest</h3>
+      <p class="kisa">Nothing to set up. Just open and watch.</p>
+      <ul>
+        <li data-ikon="tik">Browse, search and filter</li>
+        <li data-ikon="tik">Watch in any quality</li>
+        <li data-ikon="tik">Read chat with emotes</li>
+        <li data-ikon="tik">Local favorites and all settings</li>
+      </ul>
+      <div class="dip" data-ikon="kalkanTik">No session data stored on your PC</div>
+    </article>
+    <div class="gecis" data-ikon="ok"></div>
+    <article class="kart duzey">
+      <div class="ust-satir"><span class="no">LEVEL 2</span><span class="etiket sari" data-ikon="kilitAcik">Optional</span></div>
+      <h3>Kick account</h3>
+      <p class="kisa">Everything in Guest, plus:</p>
+      <ul>
+        <li class="arti" data-ikon="gonder">Send chat messages</li>
+        <li class="arti" data-ikon="kalp">Your Kick follow list, live status</li>
+        <li class="arti" data-ikon="yildiz">Follow / unfollow on Kick</li>
+      </ul>
+      <div class="dip" data-ikon="kilit">Your password goes to Kick only</div>
+    </article>
+    <div class="gecis" data-ikon="ok"></div>
+    <article class="kart duzey">
+      <div class="ust-satir"><span class="no">LEVEL 3</span><span class="etiket gri" data-ikon="kod">Advanced</span></div>
+      <h3>Your own developer app</h3>
+      <p class="kisa">For people with a Kick developer app.</p>
+      <ul>
+        <li class="arti" data-ikon="sunucu">Lists from Kick’s official API</li>
+        <li class="arti" data-ikon="kalkan">OAuth 2.1 with PKCE</li>
+        <li class="arti" data-ikon="anahtar">Scopes <code>user:read</code> <code>chat:write</code></li>
+      </ul>
+      <div class="dip" data-ikon="anahtar">Client Secret stays in Windows Credential Manager</div>
+    </article>
+  </section>
+
+  <section class="kart akis">
+    <h4>How Kick sign-in works <span class="etiket gri" data-ikon="pencere">Separate helper process</span></h4>
+    <div class="adimlar">
+      <div class="adim"><span class="ikon-kutu" data-ikon="kullanici"></span><div><b>Click “Sign in”</b><span>Kick’s real sign-in page opens in its own window.</span></div></div>
+      <div class="ok" data-ikon="ok"></div>
+      <div class="adim"><span class="ikon-kutu" data-ikon="kilit"></span><div><b>Sign in on Kick</b><span>Password and 2FA code go straight to Kick, never to RustKicket.</span></div></div>
+      <div class="ok" data-ikon="ok"></div>
+      <div class="adim"><span class="ikon-kutu" data-ikon="carpi"></span><div><b>Window closes</b><span>The helper and its browser process exit completely.</span></div></div>
+      <div class="ok" data-ikon="ok"></div>
+      <div class="adim"><span class="ikon-kutu" data-ikon="anahtar"></span><div><b>Only a session key</b><span>Kept encrypted in Windows Credential Manager. “Sign out” deletes it.</span></div></div>
+    </div>
+  </section>
+</div></div>
+<script src="ortak.js"></script>
+<script>simgeleriYerlestir();</script>
+</body>
+</html>

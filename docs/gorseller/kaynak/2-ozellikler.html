@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RustKicket · Features</title>
+<link rel="stylesheet" href="ortak.css">
+<style>
+  .sahne { --parilti-x: 50%; --parilti-y: -45%; }
+  .ust { position: absolute; left: 112px; right: 112px; top: 96px; display: flex; align-items: flex-end; justify-content: space-between; gap: 60px; }
+  .ust .sol { max-width: 1340px; }
+  .ust .baslik { margin: 18px 0 20px; }
+  .ust .marka { display: flex; align-items: center; gap: 14px; font-size: 26px; font-weight: 700; letter-spacing: -.02em; padding-bottom: 8px; }
+  .ust .marka .logo { --boy: 48px; }
+
+  .izgara { position: absolute; left: 112px; right: 112px; top: 384px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+  .ozellik { height: 268px; padding: 30px 30px 28px; display: flex; flex-direction: column; }
+  .ozellik .ust-satir { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 26px; }
+  .ozellik h3 { font-size: 27px; font-weight: 700; letter-spacing: -.015em; margin-bottom: 10px; }
+  .ozellik p { font-size: 17.5px; line-height: 1.5; color: var(--soluk); }
+  .ozellik.hesap { border-color: var(--uyari-kenar); }
+  .ozellik.hesap .ikon-kutu { background: var(--uyari-zemin); border-color: var(--uyari-kenar); color: var(--uyari); }
+  .diller { direction: ltr; }
+  .diller span { white-space: nowrap; }
+
+  .alt { position: absolute; left: 112px; right: 112px; bottom: 58px; display: flex; align-items: center; gap: 18px; font-size: 17px; color: var(--soluk); }
+  .alt .bosluk { flex: 1; }
+  .alt b { color: var(--metin); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="sahne"><div class="icerik">
+  <header class="ust">
+    <div class="sol">
+      <span class="ust-etiket">Features</span>
+      <h2 class="baslik">Everything you need to watch,<br><em>no account required.</em></h2>
+      <p class="aciklama">Six of the eight feature areas work without signing in. The other two are there when you want them.</p>
+    </div>
+    <div class="marka"><span class="logo">R</span>RustKicket</div>
+  </header>
+
+  <section class="izgara">
+    <article class="kart ozellik">
+      <div class="ust-satir"><span class="ikon-kutu" data-ikon="izgara"></span><span class="etiket yesil" data-ikon="tik">No account</span></div>
+      <h3>Browse</h3>
+      <p>Live channels and categories, channel search, language filter, sorting and live previews right on the cards.</p>
+    </article>
+    <article class="kart ozellik">
+      <div class="ust-satir"><span class="ikon-kutu" data-ikon="oynat"></span><span class="etiket yesil" data-ikon="tik">No account</span></div>
+      <h3>Watch</h3>
+      <p>Quality picker, theater mode and full screen, Stable or Low latency playback, and an audio-only mode.</p>
+    </article>
+    <article class="kart ozellik">
+      <div class="ust-satir"><span class="ikon-kutu" data-ikon="sohbet"></span><span class="etiket yesil" data-ikon="tik">No account</span></div>
+      <h3>Read chat</h3>
+      <p>Badges, emotes and chat rules. Hide the chat and its connection is closed completely.</p>
+    </article>
+    <article class="kart ozellik">
+      <div class="ust-satir"><span class="ikon-kutu" data-ikon="yildiz"></span><span class="etiket yesil" data-ikon="tik">No account</span></div>
+      <h3>Local favorites</h3>
+      <p>Star a channel to keep it close. The list is stored only on this computer.</p>
+    </article>
+    <article class="kart ozellik hesap">
+      <div class="ust-satir"><span class="ikon-kutu" data-ikon="gonder"></span><span class="etiket sari" data-ikon="kilitAcik">Optional sign-in</span></div>
+      <h3>Send messages</h3>
+      <p>Join the conversation with your own Kick account, signed in on Kick’s own page.</p>
+    </article>
+    <article class="kart ozellik hesap">
+      <div class="ust-satir"><span class="ikon-kutu" data-ikon="kalp"></span><span class="etiket sari" data-ikon="kilitAcik">Optional sign-in</span></div>
+      <h3>Kick follow list</h3>
+      <p>The channels you follow on Kick and who is live. Follow or unfollow with Kick’s own button.</p>
+    </article>
+    <article class="kart ozellik">
+      <div class="ust-satir"><span class="ikon-kutu" data-ikon="kontrast"></span><span class="etiket yesil" data-ikon="tik">No account</span></div>
+      <h3>Themes &amp; scaling</h3>
+      <p>AMOLED Black, Dark and Light themes, with an interface size from 70% to 130%.</p>
+    </article>
+    <article class="kart ozellik">
+      <div class="ust-satir"><span class="ikon-kutu" data-ikon="dunya"></span><span class="etiket yesil" data-ikon="tik">No account</span></div>
+      <h3>Six languages</h3>
+      <p class="diller"><span>English</span> · <span>Türkçe</span> · <span>Español</span> · <span>Português</span> · <span>Русский</span> · <span>العربية</span></p>
+    </article>
+  </section>
+
+  <footer class="alt">
+    <span class="etiket yesil" data-ikon="tik">No account</span> works for everyone
+    <span class="etiket sari" data-ikon="kilitAcik" style="margin-left:14px">Optional sign-in</span> only if you choose
+    <span class="bosluk"></span>
+    Built with <b>Rust</b> · <b>egui</b> · <b>GStreamer</b>
+  </footer>
+</div></div>
+<script src="ortak.js"></script>
+<script>simgeleriYerlestir();</script>
+</body>
+</html>

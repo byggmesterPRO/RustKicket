@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RustKicket · Showcase</title>
+<link rel="stylesheet" href="ortak.css">
+<link rel="stylesheet" href="pencere.css">
+<style>
+  .sahne { --parilti-x: 72%; --parilti-y: -5%; }
+  .sol { position: absolute; left: 112px; top: 0; bottom: 0; width: 620px; display: flex; flex-direction: column; justify-content: center; }
+  .marka { display: flex; align-items: center; gap: 22px; margin-bottom: 40px; }
+  .marka .logo { --boy: 92px; }
+  .marka h1 { font-size: 84px; font-weight: 700; letter-spacing: -.035em; line-height: 1; }
+  .marka h1 span { color: var(--vurgu-metin); }
+  .slogan { font-size: 48px; font-weight: 700; letter-spacing: -.025em; line-height: 1.12; margin-bottom: 26px; }
+  .slogan em { font-style: normal; color: var(--vurgu-metin); }
+  .alt-slogan { font-size: 23px; line-height: 1.55; color: var(--ikincil); margin-bottom: 44px; max-width: 590px; }
+  .cipler { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 14px 14px; }
+  .platform { margin-top: 44px; display: flex; align-items: center; gap: 14px; font-size: 18px; color: var(--soluk); }
+  .platform b { color: var(--metin); font-weight: 600; }
+  .platform .nokta { width: 5px; height: 5px; border-radius: 50%; background: var(--cizgi); }
+
+  .sag { position: absolute; left: 772px; top: 190px; }
+  .sag .pencere { transform: perspective(3200px) rotateY(-6deg) rotateX(1.5deg) scale(.95); transform-origin: left center; }
+
+  .yuzen {
+    position: absolute; display: flex; align-items: center; gap: 16px; padding: 18px 24px 18px 18px;
+    border-radius: 18px; background: var(--kart); border: 1px solid var(--cizgi); box-shadow: var(--golge);
+  }
+  .yuzen .ikon-kutu { width: 52px; height: 52px; border-radius: 14px; }
+  .yuzen .ikon-kutu svg { width: 26px; height: 26px; }
+  .yuzen b { display: block; font-size: 19px; font-weight: 700; }
+  .yuzen div span { display: block; font-size: 15px; color: var(--soluk); margin-top: 3px; }
+  .y1 { left: 600px; top: 846px; }
+  .y2 { left: 1470px; top: 86px; }
+
+  .dipnot { position: absolute; left: 112px; bottom: 44px; font-size: 15px; color: var(--soluk); }
+</style>
+</head>
+<body>
+<div class="sahne"><div class="icerik">
+  <section class="sol">
+    <div class="marka"><span class="logo">R</span><h1>Rust<span>Kicket</span></h1></div>
+    <p class="slogan">A <em>lightweight, fast</em> and privacy-respecting desktop client for Kick.</p>
+    <p class="alt-slogan">Browse, watch and read chat without an account. Sign in only if you want to — on Kick’s own page.</p>
+    <div class="cipler">
+      <span class="cip" data-ikon="kullaniciYok">No account needed</span>
+      <span class="cip" data-ikon="gozKapali">Zero telemetry</span>
+      <span class="cip" data-ikon="simsek">100% Rust</span>
+      <span class="cip" data-ikon="kod">Open source · MIT</span>
+    </div>
+    <div class="platform"><b>Windows 10 · 11</b><span class="nokta"></span>64-bit<span class="nokta"></span>No installer</div>
+  </section>
+
+  <section class="sag" id="sag"></section>
+
+  <div class="yuzen y1"><span class="ikon-kutu" data-ikon="kalkanTik"></span><div><b>Talks to Kick only</b><span>No analytics, ads or tracking code</span></div></div>
+  <div class="yuzen y2"><span class="ikon-kutu" data-ikon="paket"></span><div><b>No WebView</b><span>egui interface, GStreamer video</span></div></div>
+
+  <p class="dipnot">Independent open-source project, not affiliated with Kick. Channels and content shown are illustrative.</p>
+</div></div>
+<script src="ortak.js"></script>
+<script>
+  document.getElementById('sag').innerHTML = uygulamaPenceresi(ACIK ? 'beyaz' : 'siyah', 'v');
+  simgeleriYerlestir();
+</script>
+</body>
+</html>

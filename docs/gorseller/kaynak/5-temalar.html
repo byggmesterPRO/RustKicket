@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RustKicket · Themes &amp; languages</title>
+<link rel="stylesheet" href="ortak.css">
+<link rel="stylesheet" href="pencere.css">
+<style>
+  .sahne { --parilti-x: 50%; --parilti-y: -30%; }
+  .ust { position: absolute; left: 112px; right: 112px; top: 84px; display: flex; align-items: flex-end; justify-content: space-between; }
+  .ust .baslik { margin: 16px 0 16px; }
+  .ust .marka { display: flex; align-items: center; gap: 14px; font-size: 26px; font-weight: 700; letter-spacing: -.02em; padding-bottom: 8px; }
+  .ust .marka .logo { --boy: 48px; }
+
+  .temalar { position: absolute; left: 112px; right: 112px; top: 318px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; }
+  .tema-kutu { display: flex; flex-direction: column; gap: 20px; }
+  .kucult { width: 539px; height: 343px; }
+  .kucult .pencere { zoom: .49; }
+  .tema-ad { display: flex; align-items: center; gap: 14px; }
+  .tema-ad .ornek { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--cizgi); flex: none; }
+  .tema-ad b { font-size: 22px; font-weight: 700; }
+  .tema-ad span { font-size: 16.5px; color: var(--soluk); display: block; margin-top: 2px; }
+
+  .alt-bolum { position: absolute; left: 112px; right: 112px; top: 800px; display: grid; grid-template-columns: 1.8fr 1fr; gap: 24px; }
+  .alt-bolum .kart { padding: 28px 32px; height: 172px; }
+  .alt-bolum h4 { margin: 0 0 20px; display: flex; align-items: center; gap: 12px; font-size: 16px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--soluk); }
+  .alt-bolum h4 svg { width: 22px; height: 22px; color: var(--vurgu-metin); }
+  .dil-cipleri { display: flex; flex-wrap: wrap; gap: 12px; }
+  .dil-cipleri .cip { height: 50px; padding: 0 18px; font-size: 19px; gap: 8px; }
+  .dil-cipleri .cip small { font-size: 13px; color: var(--soluk); font-weight: 600; letter-spacing: .06em; }
+  .dil-cipleri .rtl { direction: rtl; }
+
+  .olcek { display: flex; align-items: center; gap: 20px; margin-top: 8px; }
+  .olcek .a { font-weight: 700; color: var(--soluk); }
+  .ray { position: relative; flex: 1; height: 8px; border-radius: 8px; background: var(--kart-ust); border: 1px solid var(--cizgi); }
+  .ray::before { content: ""; position: absolute; left: 0; top: -1px; bottom: -1px; width: 50%; border-radius: 8px; background: var(--vurgu); }
+  .ray i { position: absolute; left: 50%; top: 50%; width: 28px; height: 28px; transform: translate(-50%, -50%); border-radius: 50%; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.35), 0 0 0 4px var(--vurgu); }
+  .olcek-etiket { display: flex; justify-content: space-between; margin-top: 18px; font-size: 16px; color: var(--soluk); }
+  .olcek-etiket b { color: var(--metin); font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="sahne"><div class="icerik">
+  <header class="ust">
+    <div>
+      <span class="ust-etiket">Themes &amp; languages</span>
+      <h2 class="baslik">Made to fit <em>your screen</em> and your language.</h2>
+      <p class="aciklama">Three themes, adjustable interface size and six languages. Changes apply instantly and are remembered.</p>
+    </div>
+    <div class="marka"><span class="logo">R</span>RustKicket</div>
+  </header>
+
+  <section class="temalar">
+    <div class="tema-kutu">
+      <div class="kucult" id="t-amoled"></div>
+      <div class="tema-ad"><span class="ornek" style="background:#000"></span><div><b>AMOLED Black</b><span>Pure black — saves power on OLED screens</span></div></div>
+    </div>
+    <div class="tema-kutu">
+      <div class="kucult" id="t-siyah"></div>
+      <div class="tema-ad"><span class="ornek" style="background:#171A1E"></span><div><b>Dark</b><span>Balanced dark greys — the default</span></div></div>
+    </div>
+    <div class="tema-kutu">
+      <div class="kucult" id="t-beyaz"></div>
+      <div class="tema-ad"><span class="ornek" style="background:#F3F4F6"></span><div><b>Light</b><span>Clean and easy to read in bright rooms</span></div></div>
+    </div>
+  </section>
+
+  <section class="alt-bolum">
+    <div class="kart">
+      <h4 data-ikon="dunya">Six languages</h4>
+      <div class="dil-cipleri">
+        <span class="cip">English <small>EN</small></span>
+        <span class="cip">Türkçe <small>TR</small></span>
+        <span class="cip">Español <small>ES</small></span>
+        <span class="cip">Português <small>PT</small></span>
+        <span class="cip">Русский <small>RU</small></span>
+        <span class="cip"><span class="rtl">العربية</span> <small>AR · RTL</small></span>
+      </div>
+    </div>
+    <div class="kart">
+      <h4 data-ikon="tip">Interface size</h4>
+      <div class="olcek"><span class="a" style="font-size:16px">A</span><div class="ray"><i></i></div><span class="a" style="font-size:28px">A</span></div>
+      <div class="olcek-etiket"><span>70%</span><b>100% · Standard</b><span>130%</span></div>
+    </div>
+  </section>
+</div></div>
+<script src="ortak.js"></script>
+<script>
+  document.getElementById('t-amoled').innerHTML = uygulamaPenceresi('amoled', 'a');
+  document.getElementById('t-siyah').innerHTML = uygulamaPenceresi('siyah', 's');
+  document.getElementById('t-beyaz').innerHTML = uygulamaPenceresi('beyaz', 'b');
+  simgeleriYerlestir();
+</script>
+</body>
+</html>

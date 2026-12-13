@@ -16,6 +16,12 @@
 
 </div>
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/gorseller/vitrin-koyu.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/gorseller/vitrin-acik.png">
+  <img alt="RustKicket: Kick için hafif, hızlı ve gizliliğe saygılı masaüstü istemcisi. Hesap gerekmez, telemetri yok, tamamen Rust, açık kaynak." src="docs/gorseller/vitrin-koyu.png" width="100%">
+</picture>
+
 > [!NOTE]
 > RustKicket bağımsız bir projedir; resmî bir Kick ürünü değildir ve Kick ile bağlantısı yoktur.
 
@@ -28,6 +34,12 @@
 
 ## Özellikler
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/gorseller/ozellikler-koyu.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/gorseller/ozellikler-acik.png">
+  <img alt="Özellikler: gözat, izle, sohbet okuma, yerel favoriler, temalar ve altı dil hesap gerektirmez; sohbete yazma ve Kick takip listesi isteğe bağlı giriş ister." src="docs/gorseller/ozellikler-koyu.png" width="100%">
+</picture>
+
 | Alan | Neler var | Hesap gerekir mi? |
 |---|---|---|
 | **Gözat** | Canlı yayınlar ve kategoriler, kanal arama, dil filtresi, sıralama, kart üzerinde canlı önizleme | Hayır |
@@ -38,6 +50,12 @@
 | **Kick takip listesi** | Kick'te takip ettiğiniz kanallar ve canlı durumları; Kick'in kendi düğmesiyle takip et / bırak | Evet ([isteğe bağlı](#hesap-seçenekleri-isteğe-bağlı)) |
 | **Görünüm** | Üç tema (AMOLED Siyah, Siyah, Beyaz), %70–%130 arayüz boyutu | Hayır |
 | **Diller** | English, Türkçe, Español, Português, Русский, العربية | Hayır |
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/gorseller/temalar-koyu.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/gorseller/temalar-acik.png">
+  <img alt="Temalar ve diller: AMOLED Siyah, Siyah ve Beyaz tema, %70–%130 arayüz boyutu, altı dil." src="docs/gorseller/temalar-koyu.png" width="100%">
+</picture>
 
 ## Kurulum
 
@@ -56,6 +74,12 @@ bölümüne bakın.
 
 RustKicket'in üç kullanım düzeyi vardır. Varsayılan düzey hesapsızdır; diğer ikisi tamamen isteğe bağlıdır ve
 istediğiniz zaman açılıp kapatılabilir.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/gorseller/hesap-koyu.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/gorseller/hesap-acik.png">
+  <img alt="Hesap seçenekleri: misafir (varsayılan), Kick hesabı (isteğe bağlı) ve kendi geliştirici uygulamanız (gelişmiş); ayrıca Kick girişinin ayrı pencerede nasıl yapıldığı." src="docs/gorseller/hesap-koyu.png" width="100%">
+</picture>
 
 ### 1. Hesapsız kullanım (varsayılan)
 
@@ -94,6 +118,12 @@ girerek listeleri Kick'in resmî API'sinden alabilir ve resmî OAuth yoluyla gir
 Bu bilgileri **Ayarlar → Hesap** sekmesinden istediğiniz zaman silebilirsiniz; uygulama hesapsız kullanıma döner.
 
 ## Gizlilik ve güvenlik
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/gorseller/gizlilik-koyu.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/gorseller/gizlilik-acik.png">
+  <img alt="Gizlilik ve güvenlik: RustKicket yalnızca Kick'in sunucularına bağlanır; analitik, reklam, hata raporlama ve izleme yoktur, gizlilik testleri bunu her çalıştırmada denetler." src="docs/gorseller/gizlilik-koyu.png" width="100%">
+</picture>
 
 - **Telemetri yok.** Analitik, hata raporlama, reklam ya da izleme kodu yoktur. `cargo test` her çalıştığında
   bağımlılıkları ve kaynak koddaki tüm ağ adreslerini denetler ([app/tests/gizlilik.rs](app/tests/gizlilik.rs)).

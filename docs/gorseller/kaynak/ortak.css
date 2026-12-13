@@ -1,0 +1,143 @@
+/* RustKicket tanıtım görselleri: ortak tasarım dili.
+   Tuval 1920×1080 CSS pikseli; araclar\gorselleri-uret.ps1 2× ölçekle 3840×2160 (4K) PNG üretir.
+   Renkler app/src/ui/tema.rs paletinden alınmıştır. */
+
+@font-face { font-family: "Inter"; font-weight: 400; src: url("../../../app/assets/fonts/Inter-Regular.ttf"); }
+@font-face { font-family: "Inter"; font-weight: 600; src: url("../../../app/assets/fonts/Inter-SemiBold.ttf"); }
+@font-face { font-family: "Inter"; font-weight: 700; src: url("../../../app/assets/fonts/Inter-Bold.ttf"); }
+@font-face { font-family: "DejaVu Arabic"; font-weight: 400; src: url("../../../app/assets/fonts/DejaVuSans-Arabic.ttf"); }
+@font-face { font-family: "DejaVu Arabic"; font-weight: 700; src: url("../../../app/assets/fonts/DejaVuSans-Bold-Arabic.ttf"); }
+
+/* ---------- Sayfa teması (koyu varsayılan, ?tema=acik ile açık) ---------- */
+:root {
+  --bg: #0B0D0F;
+  --bg2: #101215;
+  --kart: #15181C;
+  --kart-ust: #1C2025;
+  --cizgi: #252A30;
+  --metin: #EEF0F2;
+  --ikincil: #B4BBC3;
+  --soluk: #8B939C;
+  --vurgu: #53FC18;
+  --vurgu-metin: #53FC18;
+  --vurgu-zemin: rgba(83, 252, 24, .10);
+  --vurgu-kenar: rgba(83, 252, 24, .35);
+  --uyari: #E8B33A;
+  --uyari-zemin: rgba(232, 179, 58, .12);
+  --uyari-kenar: rgba(232, 179, 58, .38);
+  --kirmizi: #FF5A4F;
+  --golge: 0 40px 120px rgba(0, 0, 0, .55), 0 8px 30px rgba(0, 0, 0, .35);
+  --izgara: rgba(255, 255, 255, .035);
+  --parilti: rgba(83, 252, 24, .16);
+}
+body.acik {
+  --bg: #F3F4F6;
+  --bg2: #FFFFFF;
+  --kart: #FFFFFF;
+  --kart-ust: #F1F3F5;
+  --cizgi: #DADDE2;
+  --metin: #14171A;
+  --ikincil: #3D444D;
+  --soluk: #5C6470;
+  --vurgu: #1FA80A;
+  --vurgu-metin: #177D08;
+  --vurgu-zemin: rgba(31, 168, 10, .09);
+  --vurgu-kenar: rgba(31, 168, 10, .35);
+  --uyari: #9A6200;
+  --uyari-zemin: rgba(232, 160, 20, .12);
+  --uyari-kenar: rgba(154, 98, 0, .35);
+  --kirmizi: #D2342A;
+  --golge: 0 40px 100px rgba(20, 30, 40, .16), 0 6px 24px rgba(20, 30, 40, .08);
+  --izgara: rgba(20, 23, 26, .045);
+  --parilti: rgba(31, 168, 10, .14);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; }
+body {
+  font-family: "Inter", "DejaVu Arabic", "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--metin);
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "cv11", "ss01";
+}
+
+.sahne { position: relative; width: 1920px; height: 1080px; overflow: hidden; }
+/* Hafif ızgara + vurgu parıltısı */
+.sahne::before {
+  content: ""; position: absolute; inset: 0;
+  background-image:
+    linear-gradient(var(--izgara) 1px, transparent 1px),
+    linear-gradient(90deg, var(--izgara) 1px, transparent 1px);
+  background-size: 48px 48px;
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 30%, transparent 85%);
+}
+.sahne::after {
+  content: ""; position: absolute; pointer-events: none;
+  width: 1400px; height: 1000px; left: var(--parilti-x, 55%); top: var(--parilti-y, -20%);
+  transform: translateX(-50%);
+  background: radial-gradient(closest-side, var(--parilti), transparent);
+  filter: blur(20px);
+}
+.icerik { position: relative; z-index: 1; width: 100%; height: 100%; }
+
+/* ---------- Ortak parçalar ---------- */
+.logo {
+  --boy: 64px;
+  width: var(--boy); height: var(--boy); border-radius: calc(var(--boy) * .22);
+  background: #53FC18; color: #0B0D0F;
+  display: inline-grid; place-items: center;
+  font-weight: 700; font-size: calc(var(--boy) * .66); line-height: 1;
+  letter-spacing: -.02em;
+  box-shadow: 0 0 0 1px rgba(0,0,0,.08), 0 10px 40px rgba(83, 252, 24, .30);
+  flex: none;
+}
+body.acik .logo { box-shadow: 0 0 0 1px rgba(0,0,0,.06), 0 10px 30px rgba(31, 168, 10, .25); }
+
+.ust-etiket {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-size: 18px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--vurgu-metin);
+}
+.ust-etiket::before { content: ""; width: 28px; height: 2px; background: var(--vurgu); border-radius: 2px; }
+
+h1, h2, h3, p { margin: 0; }
+.baslik { font-size: 64px; font-weight: 700; letter-spacing: -.025em; line-height: 1.08; }
+.baslik em { font-style: normal; color: var(--vurgu-metin); }
+.aciklama { font-size: 24px; line-height: 1.5; color: var(--ikincil); }
+
+.cip {
+  display: inline-flex; align-items: center; gap: 10px;
+  height: 46px; padding: 0 20px; border-radius: 999px;
+  border: 1px solid var(--cizgi); background: var(--kart);
+  font-size: 19px; font-weight: 600; color: var(--metin); white-space: nowrap;
+}
+.cip svg { width: 20px; height: 20px; color: var(--vurgu-metin); }
+
+.etiket {
+  display: inline-flex; align-items: center; gap: 8px;
+  height: 32px; padding: 0 14px; border-radius: 999px;
+  font-size: 15px; font-weight: 600; white-space: nowrap;
+}
+.etiket.yesil { background: var(--vurgu-zemin); color: var(--vurgu-metin); border: 1px solid var(--vurgu-kenar); }
+.etiket.sari { background: var(--uyari-zemin); color: var(--uyari); border: 1px solid var(--uyari-kenar); }
+.etiket.gri { background: var(--kart-ust); color: var(--soluk); border: 1px solid var(--cizgi); }
+.etiket svg { width: 15px; height: 15px; }
+
+.kart {
+  background: var(--kart); border: 1px solid var(--cizgi); border-radius: 22px;
+  box-shadow: 0 1px 0 rgba(255,255,255,.03) inset;
+}
+body.acik .kart { box-shadow: 0 1px 2px rgba(20,30,40,.04), 0 8px 24px rgba(20,30,40,.05); }
+
+.ikon-kutu {
+  width: 60px; height: 60px; border-radius: 16px; flex: none;
+  display: grid; place-items: center;
+  background: var(--vurgu-zemin); border: 1px solid var(--vurgu-kenar); color: var(--vurgu-metin);
+}
+.ikon-kutu svg { width: 30px; height: 30px; }
+
+.alt-not { font-size: 15px; color: var(--soluk); }
+
+/* Simgeler: tek çizgi kalınlığı */
+svg.i { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }

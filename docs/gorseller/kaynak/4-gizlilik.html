@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RustKicket · Privacy &amp; security</title>
+<link rel="stylesheet" href="ortak.css">
+<style>
+  .sahne { --parilti-x: 28%; --parilti-y: 10%; }
+  .ust { position: absolute; left: 112px; right: 112px; top: 84px; display: flex; align-items: flex-end; justify-content: space-between; }
+  .ust .baslik { margin: 16px 0 16px; }
+  .ust .aciklama { max-width: 1000px; }
+  .ust .marka { display: flex; align-items: center; gap: 14px; font-size: 26px; font-weight: 700; letter-spacing: -.02em; padding-bottom: 8px; }
+  .ust .marka .logo { --boy: 48px; }
+
+  .sema { position: absolute; left: 112px; top: 330px; width: 800px; height: 668px; padding: 26px 30px; display: flex; flex-direction: column; }
+  .sema h4 { font-size: 15px; font-weight: 700; letter-spacing: .12em; color: var(--soluk); margin: 0; }
+  .ag { position: relative; height: 290px; margin: 14px 0 18px; }
+  .ag svg.cizgiler { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .dugum { position: absolute; display: flex; align-items: center; gap: 12px; padding: 12px 18px 12px 12px; border-radius: 14px;
+    background: var(--kart-ust); border: 1px solid var(--cizgi); font-size: 17px; font-weight: 600; white-space: nowrap; }
+  .dugum .mini { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; }
+  .dugum .mini svg { width: 20px; height: 20px; }
+  .dugum.engel { color: var(--soluk); text-decoration: line-through; text-decoration-color: var(--kirmizi); text-decoration-thickness: 2px; opacity: .9; }
+  .dugum.engel .mini { background: rgba(255, 90, 79, .12); color: var(--kirmizi); }
+  .dugum.kick { border: 1px solid var(--vurgu-kenar); background: var(--vurgu-zemin); }
+  .dugum.kick .mini { background: var(--vurgu); color: #0B0D0F; }
+  .dugum.kick small { display: block; font-size: 13.5px; font-weight: 400; color: var(--soluk); margin-top: 2px; }
+  .merkez { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 10px; font-size: 18px; font-weight: 700; }
+  .merkez .logo { --boy: 92px; }
+
+  .terminal { margin-top: auto; border-radius: 16px; background: #0A0C0E; border: 1px solid #22262B; padding: 18px 22px; color: #C9D1D9;
+    font: 400 16.5px/1.6 "Cascadia Mono", Consolas, monospace; }
+  .terminal .bas { display: flex; gap: 8px; margin-bottom: 10px; }
+  .terminal .bas i { width: 11px; height: 11px; border-radius: 50%; background: #2C3137; }
+  .terminal .p { color: #53FC18; }
+  .terminal .s { color: #8B939C; }
+  .terminal .ok { color: #53FC18; font-weight: 700; }
+
+  .maddeler { position: absolute; left: 948px; right: 112px; top: 330px; height: 668px; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, 1fr); gap: 20px; }
+  .madde { padding: 24px 26px; display: flex; flex-direction: column; gap: 14px; }
+  .madde .ikon-kutu { width: 52px; height: 52px; border-radius: 14px; }
+  .madde .ikon-kutu svg { width: 26px; height: 26px; }
+  .madde b { font-size: 21px; font-weight: 700; letter-spacing: -.01em; }
+  .madde p { font-size: 16px; line-height: 1.5; color: var(--soluk); margin-top: -6px; }
+</style>
+</head>
+<body>
+<div class="sahne"><div class="icerik">
+  <header class="ust">
+    <div>
+      <span class="ust-etiket">Privacy &amp; security</span>
+      <h2 class="baslik">Private by default. <em>Secure by design.</em></h2>
+      <p class="aciklama">RustKicket talks to Kick and nothing else. No telemetry, no ads, no tracking — and the tests prove it on every run.</p>
+    </div>
+    <div class="marka"><span class="logo">R</span>RustKicket</div>
+  </header>
+
+  <section class="kart sema">
+    <h4>WHERE YOUR APP CONNECTS</h4>
+    <div class="ag">
+      <svg class="cizgiler" viewBox="0 0 740 290" preserveAspectRatio="none">
+        <g fill="none" stroke-width="2.5" stroke-linecap="round">
+          <path d="M370 145 C 440 145, 470 145, 495 145" stroke="var(--vurgu)" />
+          <path d="M370 145 C 290 120, 230 44, 165 44" stroke="var(--kirmizi)" stroke-opacity=".55" stroke-dasharray="6 8" />
+          <path d="M370 145 C 290 135, 200 114, 120 114" stroke="var(--kirmizi)" stroke-opacity=".55" stroke-dasharray="6 8" />
+          <path d="M370 145 C 290 155, 250 184, 200 184" stroke="var(--kirmizi)" stroke-opacity=".55" stroke-dasharray="6 8" />
+          <path d="M370 145 C 290 170, 230 254, 160 254" stroke="var(--kirmizi)" stroke-opacity=".55" stroke-dasharray="6 8" />
+        </g>
+      </svg>
+      <div class="dugum engel" style="left:0;top:14px"><span class="mini" data-ikon="grafik"></span>Analytics</div>
+      <div class="dugum engel" style="left:0;top:84px"><span class="mini" data-ikon="reklam"></span>Ads</div>
+      <div class="dugum engel" style="left:0;top:154px"><span class="mini" data-ikon="bocek"></span>Crash reports</div>
+      <div class="dugum engel" style="left:0;top:224px"><span class="mini" data-ikon="hedef"></span>Trackers</div>
+      <div class="merkez"><span class="logo">R</span>RustKicket</div>
+      <div class="dugum kick" style="right:0;top:110px"><span class="mini" data-ikon="sunucu"></span><div>Kick servers<small>API · chat · video · images</small></div></div>
+    </div>
+    <div class="terminal">
+      <div class="bas"><i></i><i></i><i></i></div>
+      <div><span class="p">❯</span> cargo test --test gizlilik</div>
+      <div class="s">running 4 tests</div>
+      <div>test ayristirici_dogru ... <span class="ok">ok</span></div>
+      <div>test bagimliliklarda_telemetri_yok ... <span class="ok">ok</span></div>
+      <div>test kaynakta_izleme_sunucusu_yok ... <span class="ok">ok</span></div>
+      <div>test sabit_adresler_yalnizca_izinli_sunuculara ... <span class="ok">ok</span></div>
+      <div>test result: <span class="ok">ok</span>. <span class="s">4 passed; 0 failed</span></div>
+    </div>
+  </section>
+
+  <section class="maddeler">
+    <article class="kart madde"><span class="ikon-kutu" data-ikon="gozKapali"></span><b>Zero telemetry</b>
+      <p>No analytics, crash reporting, ads or tracking code. Every test run audits dependencies and network addresses.</p></article>
+    <article class="kart madde"><span class="ikon-kutu" data-ikon="sunucu"></span><b>Kick is the only endpoint</b>
+      <p>The app connects only to Kick’s own servers, including its video and image hosts.</p></article>
+    <article class="kart madde"><span class="ikon-kutu" data-ikon="kilit"></span><b>Your password stays out</b>
+      <p>Sign-in happens on Kick’s own page, in a separate process that fully exits afterwards.</p></article>
+    <article class="kart madde"><span class="ikon-kutu" data-ikon="anahtar"></span><b>Secrets in the OS vault</b>
+      <p>Session keys and Client Secret live only in Windows Credential Manager — never in settings or logs.</p></article>
+    <article class="kart madde"><span class="ikon-kutu" data-ikon="kalkanTik"></span><b>Protections respected</b>
+      <p>No attempts to bypass Cloudflare or Kasada. Protected actions happen on Kick’s own page.</p></article>
+    <article class="kart madde"><span class="ikon-kutu" data-ikon="kod"></span><b>Open source · MIT</b>
+      <p>No keys embedded in the source. Read it, audit it and build it yourself.</p></article>
+  </section>
+</div></div>
+<script src="ortak.js"></script>
+<script>simgeleriYerlestir();</script>
+</body>
+</html>

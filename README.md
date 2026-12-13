@@ -16,6 +16,12 @@
 
 </div>
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/gorseller/vitrin-koyu.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/gorseller/vitrin-acik.png">
+  <img alt="RustKicket: a lightweight, fast and privacy-respecting desktop client for Kick. No account needed, zero telemetry, 100% Rust, open source." src="docs/gorseller/vitrin-koyu.png" width="100%">
+</picture>
+
 > [!NOTE]
 > RustKicket is an independent project. It is not an official Kick product and is not affiliated with Kick.
 
@@ -28,6 +34,12 @@
 
 ## Features
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/gorseller/ozellikler-koyu.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/gorseller/ozellikler-acik.png">
+  <img alt="Features: browse, watch, read chat, local favorites, themes and six languages work without an account; sending messages and the Kick follow list need an optional sign-in." src="docs/gorseller/ozellikler-koyu.png" width="100%">
+</picture>
+
 | Area | What you get | Account needed? |
 |---|---|---|
 | **Browse** | Live streams and categories, channel search, language filter, sorting, live preview on cards | No |
@@ -38,6 +50,12 @@
 | **Kick follow list** | Channels you follow on Kick and their live status; follow / unfollow with Kick's own button | Yes ([optional](#account-options-optional)) |
 | **Appearance** | Three themes (AMOLED Black, Dark, Light), 70–130% interface scale | No |
 | **Languages** | English, Türkçe, Español, Português, Русский, العربية | No |
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/gorseller/temalar-koyu.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/gorseller/temalar-acik.png">
+  <img alt="Themes and languages: AMOLED Black, Dark and Light themes, 70–130% interface size, six languages." src="docs/gorseller/temalar-koyu.png" width="100%">
+</picture>
 
 ## Installation
 
@@ -55,6 +73,12 @@ delete the folder. To remove your personal data as well, see [Where is data stor
 
 RustKicket has three levels of use. The default needs no account; the other two are entirely optional and can be
 turned on or off at any time.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/gorseller/hesap-koyu.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/gorseller/hesap-acik.png">
+  <img alt="Account options: Guest (default), Kick account (optional) and your own developer app (advanced), plus how Kick sign-in works in a separate window." src="docs/gorseller/hesap-koyu.png" width="100%">
+</picture>
 
 ### 1. Without an account (default)
 
@@ -96,6 +120,12 @@ You can remove these details at any time from **Settings → Account**; the app 
 account.
 
 ## Privacy & security
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/gorseller/gizlilik-koyu.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/gorseller/gizlilik-acik.png">
+  <img alt="Privacy and security: RustKicket connects only to Kick's servers, with no analytics, ads, crash reports or trackers, and the privacy tests check this on every run." src="docs/gorseller/gizlilik-koyu.png" width="100%">
+</picture>
 
 - **No telemetry.** No analytics, crash reporting, ads or tracking code. Every `cargo test` run checks the
   dependencies and every network address in the source code ([app/tests/gizlilik.rs](app/tests/gizlilik.rs)).
