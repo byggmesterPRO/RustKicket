@@ -321,7 +321,12 @@ fn ikonlu_dugme(ui: &mut egui::Ui, simge: Ikon, metin: &str, dis: bool, etkin: b
     let yazi_w = galley.size().x;
     p.galley(egui::pos2(x, r.center().y - galley.size().y / 2.0), galley, renk);
     if dis {
-        ikon::ciz(p, egui::Rect::from_center_size(egui::pos2(x + yazi_w + 10.0, r.center().y), egui::vec2(10.0, 10.0)), Ikon::Baglanti, simge_renk);
+        // Küçük çapraz ok (↗): "tarayıcıda açılır"
+        let m = egui::pos2(x + yazi_w + 10.0, r.center().y);
+        let st = egui::Stroke::new(1.3, simge_renk);
+        let d = 3.2;
+        p.line_segment([m + egui::vec2(-d, d), m + egui::vec2(d, -d)], st);
+        p.add(egui::Shape::line(vec![m + egui::vec2(-d * 0.6, -d), m + egui::vec2(d, -d), m + egui::vec2(d, d * 0.6)], st));
     }
     if ustte {
         ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
