@@ -3834,7 +3834,7 @@ dependencies = [
 
 [[package]]
 name = "rustkicket"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "ar-reshaper",
  "base64",
@@ -3863,7 +3863,7 @@ dependencies = [
 
 [[package]]
 name = "rustkicket-giris"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "tao",
  "webview2-com",

@@ -10,6 +10,8 @@ Yeni değişiklik `## [Yayımlanmamış]` altına, uygun başlığa yazılır: *
 
 ## [Yayımlanmamış]
 
+## [0.2.2] — 2026-12-13
+
 ### Düzeltilenler
 
 - İnternetten yeni indirilen pakette ilk açılışta yayın seçilince pencere donuyordu: Windows yeni video dosyalarını
