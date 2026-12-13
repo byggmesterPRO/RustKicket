@@ -10,6 +10,8 @@ Yeni değişiklik `## [Yayımlanmamış]` altına, uygun başlığa yazılır: *
 
 ## [Yayımlanmamış]
 
+## [0.1.0] — 2026-12-13
+
 İlk sürüm: Gözat, yayın izleme, sohbet, Kick hesabıyla giriş, takip edilenler, 3 tema, 6 dil.
 
 ### Eklenenler
