@@ -361,7 +361,6 @@ metinler! {
     SistemBilgisiAciklama => ("Sorun bildirirken eklemeniz için uygulama sürümünü, Windows sürümünü ve video bileşeni bilgisini panoya kopyalar. Hesap ya da kişisel bilgi içermez.", "Copies the app version, Windows version and video component details to the clipboard, to include when reporting an issue. Contains no account or personal information."),
     SistemBilgisiKopyalandi => ("Sistem bilgisi panoya kopyalandı", "System info copied to clipboard"),
     HakkindaBagimsiz => ("RustKicket bağımsız bir projedir; Kick ile bağlantılı değildir ve Kick tarafından onaylanmamıştır. Kick, sahibinin ticari markasıdır.", "RustKicket is an independent project; it is not affiliated with or endorsed by Kick. Kick is a trademark of its owner."),
-    TemaAciklama => ("Seçim hemen uygulanır ve hatırlanır.", "Applied immediately and remembered."),
     Kaynak => ("Kaynak", "Source"),
     Sabitle => ("Başa sabitle", "Pin to top"),
     SabitlemeyiKaldir => ("Sabitlemeyi kaldır", "Unpin"),

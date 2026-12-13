@@ -24,8 +24,12 @@ New changes go under `## [Unreleased]`, in the matching section: **Added**, **Ch
 - The version number now appears only in the About header badge and the update card; it was removed from the
   Settings footer and the legal note.
 - Settings → Appearance is tidier: the three theme buttons have the same width, theme descriptions sit in a neat card
-  with aligned rows, the AMOLED Black description is clearer, and the interface scale card's value, badge and −/+
-  buttons line up.
+  with aligned rows, the AMOLED Black description is clearer, the redundant "Applied immediately and remembered" note
+  is gone, and the interface scale card's value, badge and −/+ buttons line up.
+- The Settings window is more polished and consistent: a narrower side menu gives the content more room, the title bar
+  is more compact, every tab uses the same card style, corner radius and section spacing, description text is easier
+  to read, unselected choice buttons have a subtle outline, the interface scale slider is slimmer with a solid green
+  handle, the scroll bar is thinner, and the window shrinks to fit small screens and large interface scales.
 - The update card in Settings → About has more space between the status line, the button and the checkbox.
 
 ### Removed

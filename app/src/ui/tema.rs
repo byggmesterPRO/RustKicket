@@ -288,22 +288,6 @@ pub fn ikincil(ui: &mut egui::Ui, metin: &str) -> egui::Response {
     c
 }
 
-/// Hap biçimli seçim düğmesi (filtreler)
-pub fn hap(ui: &mut egui::Ui, metin: &str, secili: bool) -> egui::Response {
-    hap_genislikli(ui, metin, secili, 0.0)
-}
-
-/// `hap`, en az `genislik` genişliğinde (bir sıradaki seçenekler eşit boyda dursun diye)
-pub fn hap_genislikli(ui: &mut egui::Ui, metin: &str, secili: bool, genislik: f32) -> egui::Response {
-    let yazi = y(metin, 13.0).color(if secili { Color32::BLACK } else { METIN() });
-    ui.add(egui::Button::new(yazi).fill(if secili { VURGU() } else { YUZEY() }).corner_radius(16.0).min_size(egui::vec2(genislik, 30.0)))
-}
-
-/// `hap` yazısının genişliği (çizmeden; eşit genişlikli hap sırası için)
-pub fn hap_yazi_genisligi(ui: &egui::Ui, metin: &str) -> f32 {
-    ui.painter().layout_no_wrap(metin.to_owned(), FontId::new(13.0, yari()), Color32::WHITE).size().x
-}
-
 /// Rozetin boyutu (çizmeden)
 pub fn rozet_boyutu(painter: &egui::Painter, metin: &str) -> egui::Vec2 {
     painter.layout_no_wrap(metin.to_string(), FontId::new(11.0, kalin()), Color32::WHITE).size() + egui::vec2(10.0, 4.0)

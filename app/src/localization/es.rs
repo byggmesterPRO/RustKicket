@@ -173,7 +173,6 @@ pub fn ceviri(m: M) -> &'static str {
         M::ArayuzOlcegiAciklama => "100% es el tamaño estándar. Textos, botones, iconos, tarjetas de canales, chat y menús crecen o se reducen juntos. Se aplica al instante y se recuerda; los tamaños demasiado grandes para la pantalla se detienen en su límite.",
         M::Kucult => "Más pequeño",
         M::Buyut => "Más grande",
-        M::TemaAciklama => "Se aplica al instante y se recuerda.",
         M::Kaynak => "Original",
         M::Sabitle => "Fijar arriba",
         M::SabitlemeyiKaldir => "Desfijar",
