@@ -10,6 +10,8 @@ Yeni değişiklik `## [Yayımlanmamış]` altına, uygun başlığa yazılır: *
 
 ## [Yayımlanmamış]
 
+## [0.2.0] — 2026-12-13
+
 ### Değişenler
 
 - **BOZUCU:** Uygulama klasörü sadeleşti: giriş penceresinin programı `lib` klasörüne taşındı, ana klasörde açılacak
