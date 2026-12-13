@@ -539,7 +539,7 @@ pub fn goster(app: &mut Uygulama, ctx: &egui::Context) {
         return;
     }
     let mut acik = true;
-    let (mut kaydet, mut kapat, mut sil, mut giris, mut cikis, mut oauth) = (false, false, false, false, false, false);
+    let (mut kaydet, mut sil, mut giris, mut cikis, mut oauth) = (false, false, false, false, false);
     egui::Window::new(app.m(M::AyarlarBaslik))
         .open(&mut acik)
         .collapsible(false)
@@ -547,7 +547,8 @@ pub fn goster(app: &mut Uygulama, ctx: &egui::Context) {
         .anchor(egui::Align2::CENTER_CENTER, egui::Vec2::ZERO)
         .frame(egui::Frame::window(&ctx.global_style()).inner_margin(egui::Margin::same(16)))
         .show(ctx, |ui| {
-            let yukseklik = (ctx.content_rect().height() - 190.0).clamp(220.0, 460.0);
+            // Alt çubuk kaldırıldı: onun yeri (~45 px) içeriğe verildi
+            let yukseklik = (ctx.content_rect().height() - 145.0).clamp(220.0, 505.0);
             ui.horizontal_top(|ui| {
                 // Sol: kategoriler
                 ui.vertical(|ui| {
@@ -574,9 +575,9 @@ pub fn goster(app: &mut Uygulama, ctx: &egui::Context) {
                     ui.set_max_width(SAG_GENISLIK);
                     ui.set_min_height(yukseklik);
                     crate::ui::tema::kaydirma(ui, egui::ScrollArea::vertical().max_height(yukseklik).auto_shrink([false, true]), |ui| {
-                    // Sağda kaydırma çubuğundan, altta "Kapat" çubuğundan pay: kartlar çubuğa yapışmaz, en alttaki
-                    // içerik kaydırınca ayırıcı çizginin üstünde rahatça görünür
-                    egui::Frame::new().inner_margin(egui::Margin { left: 0, right: 10, top: 0, bottom: 24 }).show(ui, |ui| match app.ayar_sekmesi {
+                    // Sağda kaydırma çubuğundan, altta pencere kenarından pay: kartlar çubuğa yapışmaz, en alttaki
+                    // içerik kaydırınca pencere kenarına dayanmadan rahatça görünür
+                    egui::Frame::new().inner_margin(egui::Margin { left: 0, right: 10, top: 0, bottom: 16 }).show(ui, |ui| match app.ayar_sekmesi {
                         AyarSekmesi::Genel => {
                             bolum(ui, Ikon::Dunya, app.m(M::DilEtiketi));
                             let onceki = app.ayarlar.dil;
@@ -775,15 +776,7 @@ pub fn goster(app: &mut Uygulama, ctx: &egui::Context) {
                     });
                 });
             });
-            ui.separator();
-            // Alt çubuk: yalnızca Kapat (sürüm Hakkında'daki rozette ve güncelleme kartında gösterilir)
-            ui.horizontal(|ui| {
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    if ui.button(app.m(M::Kapat)).clicked() {
-                        kapat = true;
-                    }
-                });
-            });
+            // Alt çubuk yok: pencere sağ üstteki çarpıyla kapanır (ayrı "Kapat" düğmesi aynı işi yapıyordu)
         });
     if sil {
         app.secret_sil();
@@ -800,7 +793,7 @@ pub fn goster(app: &mut Uygulama, ctx: &egui::Context) {
     if kaydet {
         app.kimlik_kaydet();
     }
-    if !acik || kapat {
+    if !acik {
         app.secret_girdisi.clear();
         app.ayarlar_acik = false;
     }

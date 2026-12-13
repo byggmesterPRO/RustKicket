@@ -28,9 +28,14 @@ New changes go under `## [Unreleased]`, in the matching section: **Added**, **Ch
   buttons line up.
 - The update card in Settings → About has more space between the status line, the button and the checkbox.
 
+### Removed
+
+- The Close bar at the bottom of the Settings window; close it with the × button in the top-right corner. The freed
+  space goes to the settings content.
+
 ### Fixed
 
-- The bottom of every Settings tab is no longer cut off by the Close bar, and cards no longer touch the scroll bar.
+- The bottom of every Settings tab is no longer cut off, and cards no longer touch the scroll bar.
 
 ## [0.2.2] — 2026-12-13
 
