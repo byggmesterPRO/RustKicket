@@ -65,6 +65,7 @@ Name: "tr"; MessagesFile: "compiler:Languages\Turkish.isl"
 Name: "es"; MessagesFile: "compiler:Languages\Spanish.isl"
 Name: "pt"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"
 Name: "ru"; MessagesFile: "compiler:Languages\Russian.isl"
+Name: "ar"; MessagesFile: "compiler:Languages\Arabic.isl"
 
 [CustomMessages]
 en.VeriSil=Also delete RustKicket settings, favorites and sign-in data from this computer?%n%nChoose No to keep them for a later installation.
@@ -72,11 +73,13 @@ tr.VeriSil=RustKicket ayarları, favorileri ve giriş verileri de bu bilgisayard
 es.VeriSil=¿Eliminar también de este equipo los ajustes, favoritos y datos de inicio de sesión de RustKicket?%n%nElija No para conservarlos para una instalación posterior.
 pt.VeriSil=Excluir também deste computador as configurações, favoritos e dados de login do RustKicket?%n%nEscolha Não para mantê-los para uma instalação futura.
 ru.VeriSil=Удалить с этого компьютера также настройки, избранное и данные входа RustKicket?%n%nВыберите «Нет», чтобы сохранить их для последующей установки.
+ar.VeriSil=هل تريد أيضًا حذف إعدادات RustKicket ومفضلاته وبيانات تسجيل الدخول من هذا الجهاز؟%n%nاختر "لا" للاحتفاظ بها لتثبيت لاحق.
 en.Acik=RustKicket is running. Close it, then click OK.
 tr.Acik=RustKicket şu an açık. Kapatıp Tamam'a basın.
 es.Acik=RustKicket está abierto. Ciérrelo y pulse Aceptar.
 pt.Acik=O RustKicket está aberto. Feche-o e clique em OK.
 ru.Acik=RustKicket запущен. Закройте его и нажмите «ОК».
+ar.Acik=RustKicket قيد التشغيل. أغلقه ثم انقر "موافق".
 
 [Tasks]
 Name: "masaustu"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
