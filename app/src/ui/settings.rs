@@ -638,7 +638,12 @@ pub fn goster(app: &mut Uygulama, ctx: &egui::Context) {
                     crate::ui::tema::kaydirma(ui, egui::ScrollArea::vertical().max_height(yukseklik).auto_shrink([false, true]), |ui| {
                     // Sağda kaydırma çubuğundan, altta pencere kenarından pay: kartlar çubuğa yapışmaz, en alttaki
                     // içerik kaydırınca pencere kenarına dayanmadan rahatça görünür
-                    egui::Frame::new().inner_margin(egui::Margin { left: 0, right: 4, top: 4, bottom: 16 }).show(ui, |ui| match app.ayar_sekmesi {
+                    egui::Frame::new().inner_margin(egui::Margin { left: 0, right: 4, top: 4, bottom: 16 }).show(ui, |ui| {
+                    // Onay kutusu, açılır liste ve metin alanları kart zemininde kaybolmasın: ince kenarlık
+                    let kenar = egui::Stroke::new(1.0, CIZGI().lerp_to_gamma(SOLUK(), 0.35));
+                    ui.visuals_mut().widgets.inactive.bg_stroke = kenar;
+                    ui.visuals_mut().widgets.hovered.bg_stroke = egui::Stroke::new(1.0, SOLUK());
+                    match app.ayar_sekmesi {
                         AyarSekmesi::Genel => {
                             bolum(ui, Ikon::Dunya, app.m(M::DilEtiketi));
                             let onceki = app.ayarlar.dil;
@@ -815,6 +820,7 @@ pub fn goster(app: &mut Uygulama, ctx: &egui::Context) {
                                 }
                             });
                         }
+                    }
                     });
                     });
                 });
