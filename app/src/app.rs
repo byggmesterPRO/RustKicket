@@ -295,6 +295,8 @@ pub struct Uygulama {
     son_kare: Instant,
     /// Bu oynatıcıdan en az bir görüntü karesi geldi mi
     kare_geldi: bool,
+    /// Oynatıcı, video bileşeninin hazırlanmasını bekliyor (ne zamandan beri)
+    pub video_bekliyor: Option<Instant>,
     /// Canlı gecikmenin son ölçüldüğü an (her karede değil, yarım saniyede bir ölçülür)
     gecikme_olcum: Option<Instant>,
     ilk_kare_cizildi: bool,
@@ -362,6 +364,7 @@ impl Uygulama {
             pencere_gizli: false,
             son_kare: Instant::now(),
             kare_geldi: false,
+            video_bekliyor: None,
             gecikme_olcum: None,
             secili: None,
             arama: String::new(),
@@ -1666,6 +1669,15 @@ impl Uygulama {
     }
 
     fn oynaticiyi_ac(&mut self, ctx: &egui::Context, uri: &str) {
+        // GStreamer hâlâ hazırlanıyorsa arayüz BEKLEMEZ (ilk açılışta ~60 sn sürüp pencereyi dondurabiliyordu):
+        // hazırlık bitince `video_isle` oynatıcıyı açar
+        if !crate::video::hazirlik_bitti() {
+            self.video_bekliyor.get_or_insert_with(Instant::now);
+            self.video_durumu = VideoDurumu::Hazirlaniyor;
+            ctx.request_repaint_after(Duration::from_millis(250));
+            return;
+        }
+        self.video_bekliyor = None;
         let genislik = self.istenen_genislik.map(|(w, _)| w).unwrap_or(1280).min(self.kaynak_genisligi());
         // RUSTKICKET_TEST_KADEME: yalnızca ölçüm testleri için başlangıç kademesi
         let kademe = std::env::var("RUSTKICKET_TEST_KADEME").ok().and_then(|k| k.parse().ok()).unwrap_or(self.canli_kademe);
@@ -1809,6 +1821,16 @@ impl Uygulama {
     }
 
     fn video_isle(&mut self, ctx: &egui::Context) {
+        // Video bileşeni hazırlanırken bekleyen oynatıcı: hazırlık bitince aç (izleme sayfasından çıkıldıysa vazgeç)
+        if self.video_bekliyor.is_some() {
+            if self.sayfa != Sayfa::Izle || self.video.is_some() || self.video_durumu != VideoDurumu::Hazirlaniyor {
+                self.video_bekliyor = None;
+            } else if crate::video::hazirlik_bitti() {
+                self.videoyu_baslat(ctx);
+            } else {
+                ctx.request_repaint_after(Duration::from_millis(250));
+            }
+        }
         // Yalnızca test: her saniye oynatma konumunu günlüğe yaz (takılma ölçümü)
         if test_kancasi::konum_acik() {
             static SON: std::sync::Mutex<Option<Instant>> = std::sync::Mutex::new(None);
@@ -2815,11 +2837,7 @@ impl eframe::App for Uygulama {
             self.ilk_kare_cizildi = true;
             tracing::info!("açılış: ilk kare ({} ms)", crate::BASLANGIC.get().map(|b| b.elapsed().as_millis()).unwrap_or(0));
             // Video bileşenini (GStreamer eklenti taraması) arka planda hazırla: ilk yayın açılışı beklemesin
-            let _ = std::thread::Builder::new().name("gst-hazirlik".into()).spawn(|| {
-                let t = Instant::now();
-                let r = crate::video::hazir_mi();
-                tracing::info!("video bileşeni hazırlandı ({} ms, {})", t.elapsed().as_millis(), if r.is_ok() { "tamam" } else { "yok" });
-            });
+            crate::video::hazirla_arkada();
         }
         if !self.olcek_ekrana_gore && ctx.input(|i| i.viewport().monitor_size.is_some()) {
             self.olcek_ekrana_gore = true;

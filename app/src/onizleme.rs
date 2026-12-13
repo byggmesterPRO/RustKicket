@@ -193,6 +193,12 @@ impl Onizleme {
                 }
                 // İlk önizleme: eklenti ısınması sürüyorsa bitmesi beklenir (yoksa kurulum arayüzde ~80–210 ms takılır);
                 // ısınma takılırsa en çok ISINMA_BEKLEME sonra yine açılır
+                // Video bileşeni hâlâ hazırlanıyorsa (ilk açılış) süre sınırı olmadan beklenir: hat kurulumu onu bekler
+                // ve arayüzü dondururdu
+                if !crate::video::hazirlik_bitti() {
+                    ctx.request_repaint_after(Duration::from_millis(250));
+                    return;
+                }
                 if !crate::video::isindi() && bekleme < ACILIS_BEKLEME + ISINMA_BEKLEME {
                     ctx.request_repaint_after(Duration::from_millis(30));
                     return;

@@ -10,6 +10,12 @@ Yeni değişiklik `## [Yayımlanmamış]` altına, uygun başlığa yazılır: *
 
 ## [Yayımlanmamış]
 
+### Düzeltilenler
+
+- İnternetten yeni indirilen pakette ilk açılışta yayın seçilince pencere donuyordu: Windows yeni video dosyalarını
+  tararken video bileşeninin hazırlanması bir dakika kadar sürebiliyor, arayüz de bu sırada bekliyordu. Artık pencere
+  donmaz; "Video bileşeni hazırlanıyor…" yazar ve yayın hazır olunca kendiliğinden başlar.
+
 ## [0.2.1] — 2026-12-13
 
 ### Düzeltilenler

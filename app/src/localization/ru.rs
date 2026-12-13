@@ -204,6 +204,8 @@ pub fn ceviri(m: M) -> &'static str {
         M::GecikmeIpucu => "Отставание от эфира: измеряется по времени трансляции кадра на экране.",
         M::DusukGecikmeYukleniyor => "В режиме низкой задержки загрузка может занять немного больше времени.",
         M::DusukGecikmeYukleniyorAciklama => "Это можно изменить в Настройки → Видео → Задержка эфира.",
+        M::VideoBileseniHazirlaniyor => "Подготовка видеокомпонента…",
+        M::VideoBileseniHazirlaniyorAciklama => "При первом запуске это может занять до минуты, пока Windows проверяет новые файлы. Трансляция начнётся сама, когда всё будет готово.",
         M::KickteTakipEdildi => "Вы подписались на Kick",
         M::KickteTakipEdilemedi => "Не удалось подписаться на Kick, попробуйте кнопкой на странице Kick",
         M::KickteTakipBirakildi => "Вы отписались на Kick",

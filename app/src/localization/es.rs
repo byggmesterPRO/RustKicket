@@ -204,6 +204,8 @@ pub fn ceviri(m: M) -> &'static str {
         M::GecikmeIpucu => "Retraso respecto al directo: medido con la hora de emisión del fotograma en pantalla.",
         M::DusukGecikmeYukleniyor => "En modo de baja latencia la carga puede tardar un poco más.",
         M::DusukGecikmeYukleniyorAciklama => "Puedes cambiarlo en Ajustes → Vídeo → Latencia en directo.",
+        M::VideoBileseniHazirlaniyor => "Preparando el componente de vídeo…",
+        M::VideoBileseniHazirlaniyorAciklama => "La primera vez puede tardar hasta un minuto mientras Windows analiza los archivos nuevos. La emisión empezará sola cuando esté lista.",
         M::KickteTakipEdildi => "Siguiendo en Kick",
         M::KickteTakipEdilemedi => "No se pudo seguir en Kick, inténtalo con el botón de seguir en la página de Kick",
         M::KickteTakipBirakildi => "Dejaste de seguir en Kick",

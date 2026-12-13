@@ -154,11 +154,39 @@ mod gst_oynatici {
         tracing::info!("GStreamer: paketteki eklentiler kullanılıyor");
     }
 
+    /// GStreamer hazırlığı (eklenti taraması) bitti mi — BEKLEMEZ; bitmediyse arka planda başlatır. Hazırlık genelde
+    /// <1 sn, ama internetten yeni indirilmiş pakette ilk açılışta Windows'un virüs taraması yüzünden ~60 sn sürdü
+    /// (ölçüldü, 0.2.0). Arayüz iş parçacığı hat kurmadan önce buna bakar; `hazir_mi` hazırlık bitene kadar BEKLER.
+    pub fn hazirlik_bitti() -> bool {
+        if BASLATILDI.get().is_some() {
+            return true;
+        }
+        hazirla_arkada();
+        false
+    }
+
+    /// `hazir_mi`'yi bir kez, arka plan iş parçacığında çalıştır (açılışın ilk karesinde çağrılır)
+    pub fn hazirla_arkada() {
+        static BASLADI: AtomicBool = AtomicBool::new(false);
+        if BASLADI.swap(true, Ordering::Relaxed) {
+            return;
+        }
+        let _ = std::thread::Builder::new().name("gst-hazirlik".into()).spawn(|| {
+            let t = std::time::Instant::now();
+            let r = hazir_mi();
+            tracing::info!("video bileşeni hazırlandı ({} ms, {})", t.elapsed().as_millis(), if r.is_ok() { "tamam" } else { "yok" });
+        });
+    }
+
     pub fn hazir_mi() -> Result<(), String> {
         BASLATILDI
             .get_or_init(|| {
                 #[cfg(windows)]
                 paketteki_gstreameri_kullan();
+                // Yalnızca test: ilk açılıştaki yavaş hazırlığı (yeni indirilmiş paket) taklit et
+                if let Some(ms) = std::env::var("RUSTKICKET_TEST_GST_GECIKME").ok().and_then(|m| m.parse::<u64>().ok()) {
+                    std::thread::sleep(std::time::Duration::from_millis(ms));
+                }
                 gst::init().map_err(|e| e.to_string())?;
                 for gerekli in ["playbin3", "appsink", "videoconvertscale"] {
                     if gst::ElementFactory::find(gerekli).is_none() {
@@ -756,6 +784,10 @@ mod gst_oynatici {
     pub fn isindi() -> bool {
         true
     }
+    pub fn hazirlik_bitti() -> bool {
+        true
+    }
+    pub fn hazirla_arkada() {}
     pub struct Oynatici {
         pub kare: Arc<Mutex<Option<egui::ColorImage>>>,
         pub olaylar: mpsc::Receiver<VideoOlayi>,
@@ -796,7 +828,7 @@ mod gst_oynatici {
     }
 }
 
-pub use gst_oynatici::{canli_hat_sayisi, hazir_mi, isindi, isit_arkada, Oynatici};
+pub use gst_oynatici::{canli_hat_sayisi, hazir_mi, hazirla_arkada, hazirlik_bitti, isindi, isit_arkada, Oynatici};
 
 /// GERÇEK yayında arayüzsüz ölçüm (yalnızca elle çalıştırılır):
 /// `RUSTKICKET_OLCUM_URL=<kick master adresi> RUSTKICKET_OLCUM_DUSUK=1 cargo test --release olcum -- --ignored --nocapture`

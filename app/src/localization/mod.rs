@@ -175,6 +175,8 @@ metinler! {
     GecikmeIpucu => ("Canlıdan gecikme: oynayan karenin yayın saatine göre ölçülür (Kick'in kendi oynatıcısıyla karşılaştırılabilir).", "Delay from live: measured from the broadcast time of the frame on screen (comparable with Kick's own player)."),
     DusukGecikmeYukleniyor => ("Düşük gecikme modunda yayının yüklenmesi biraz zaman alabilir.", "Loading may take a little longer in low latency mode."),
     DusukGecikmeYukleniyorAciklama => ("Bu tercihi Ayarlar → Video → Canlı gecikme bölümünden değiştirebilirsiniz.", "You can change this in Settings → Video → Live latency."),
+    VideoBileseniHazirlaniyor => ("Video bileşeni hazırlanıyor…", "Preparing the video component…"),
+    VideoBileseniHazirlaniyorAciklama => ("İlk açılışta Windows yeni dosyaları taradığı için bu bir dakika kadar sürebilir. Yayın hazır olunca kendiliğinden başlar.", "On first launch this can take up to a minute while Windows scans the new files. The stream will start on its own when ready."),
     KickteTakipEdildi => ("Kick'te takip edildi", "Followed on Kick"),
     KickteTakipEdilemedi => ("Kick'te takip edilemedi, Kick sayfasındaki takip düğmesiyle tekrar deneyin", "Could not follow on Kick, try again with the follow button on the Kick page"),
     KickteTakipBirakildi => ("Kick'te takipten çıkıldı", "Unfollowed on Kick"),

@@ -83,6 +83,10 @@ fn video_alani(app: &mut Uygulama, ui: &mut egui::Ui, ctx: &egui::Context, video
     let dusuk_yukleme = !cizildi && app.ayarlar.dusuk_gecikme && !app.dusuk_gecici_kapali && !app.ayarlar.ses_modu;
     let (b, a, donen) = match (&app.secili, &app.video_durumu) {
         (None, _) => (app.m(M::YayinSecilmedi).to_string(), app.m(M::YayinSecilmediAciklama).to_string(), false),
+        // Video bileşeni (ilk açılışta) uzun hazırlanıyor: kullanıcı donma sanmasın
+        (_, VideoDurumu::Hazirlaniyor) if app.video_bekliyor.is_some_and(|t| t.elapsed() > std::time::Duration::from_secs(2)) => {
+            (app.m(M::VideoBileseniHazirlaniyor).to_string(), app.m(M::VideoBileseniHazirlaniyorAciklama).to_string(), true)
+        }
         (_, VideoDurumu::Hazirlaniyor | VideoDurumu::Yok | VideoDurumu::Tampon(_)) if dusuk_yukleme => {
             (app.m(M::DusukGecikmeYukleniyor).to_string(), app.m(M::DusukGecikmeYukleniyorAciklama).to_string(), true)
         }

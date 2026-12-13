@@ -205,6 +205,8 @@ pub fn ceviri(m: M) -> &'static str {
         M::GecikmeIpucu => "التأخر عن البث: يُقاس بوقت بث الإطار المعروض.",
         M::DusukGecikmeYukleniyor => "قد يستغرق تحميل البث بعض الوقت في وضع التأخير المنخفض.",
         M::DusukGecikmeYukleniyorAciklama => "يمكنك تغيير ذلك من الإعدادات ← الفيديو ← تأخير البث المباشر.",
+        M::VideoBileseniHazirlaniyor => "جارٍ تجهيز مكوّن الفيديو…",
+        M::VideoBileseniHazirlaniyorAciklama => "في أول تشغيل قد يستغرق ذلك حتى دقيقة بينما يفحص Windows الملفات الجديدة. سيبدأ البث تلقائيًا عند الجاهزية.",
         M::KickteTakipEdildi => "تمت المتابعة على Kick",
         M::KickteTakipEdilemedi => "تعذرت المتابعة على Kick، حاول مرة أخرى بزر المتابعة في صفحة Kick",
         M::KickteTakipBirakildi => "تم إلغاء المتابعة على Kick",

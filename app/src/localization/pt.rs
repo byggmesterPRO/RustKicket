@@ -204,6 +204,8 @@ pub fn ceviri(m: M) -> &'static str {
         M::GecikmeIpucu => "Atraso em relação ao vivo: medido pela hora de transmissão do quadro na tela.",
         M::DusukGecikmeYukleniyor => "No modo de baixa latência o carregamento pode demorar um pouco mais.",
         M::DusukGecikmeYukleniyorAciklama => "Você pode mudar isso em Configurações → Vídeo → Latência ao vivo.",
+        M::VideoBileseniHazirlaniyor => "Preparando o componente de vídeo…",
+        M::VideoBileseniHazirlaniyorAciklama => "Na primeira vez isso pode levar até um minuto enquanto o Windows verifica os arquivos novos. A transmissão começa sozinha quando estiver pronta.",
         M::KickteTakipEdildi => "Seguindo no Kick",
         M::KickteTakipEdilemedi => "Não foi possível seguir no Kick, tente com o botão de seguir na página do Kick",
         M::KickteTakipBirakildi => "Você deixou de seguir no Kick",
