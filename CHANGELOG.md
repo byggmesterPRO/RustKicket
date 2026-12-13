@@ -10,6 +10,8 @@ New changes go under `## [Unreleased]`, in the matching section: **Added**, **Ch
 
 ## [Unreleased]
 
+## [0.3.0] — 2026-12-13
+
 ### Added
 
 - Windows installer: each release now also ships `RustKicket-X.Y.Z-setup.exe`. It needs no administrator rights,
