@@ -1,69 +1,164 @@
+<div align="center">
+
 # RustKicket
 
-Kick için tamamen Rust ile yazılmış, hafif, **reklamsız** ve **telemetrisiz** Windows masaüstü istemcisi.
+**Kick için hafif, hızlı ve gizliliğe saygılı Windows masaüstü istemcisi.**
 
-> RustKicket resmî bir Kick ürünü değildir; Kick ile bağlantısı yoktur.
+![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D6?logo=windows)
+![Dil](https://img.shields.io/badge/dil-Rust-B7410E?logo=rust)
+![Lisans](https://img.shields.io/badge/lisans-MIT-green)
+![Telemetri](https://img.shields.io/badge/telemetri-yok-brightgreen)
+
+[Özellikler](#özellikler) · [Kurulum](#kurulum) · [Hesap seçenekleri](#hesap-seçenekleri-isteğe-bağlı) ·
+[Gizlilik ve güvenlik](#gizlilik-ve-güvenlik) · [Derleme](#kaynaktan-derleme)
+
+</div>
+
+> [!NOTE]
+> RustKicket bağımsız bir projedir; resmî bir Kick ürünü değildir ve Kick ile bağlantısı yoktur.
+
+## Neden RustKicket?
+
+- **Hesap gerekmez.** Yayınları açın ve izleyin; kayıt, giriş ya da ayar zorunlu değildir.
+- **Hafif.** Tamamen Rust ile yazıldı; tarayıcı motoru ana uygulamada çalışmaz.
+- **Reklamsız ve telemetrisiz.** Uygulama yalnızca Kick'in sunucularıyla konuşur. Bunu her test çalıştırması otomatik denetler.
+- **Şifreniz uygulamaya girmez.** İsterseniz giriş, Kick'in kendi sayfasında, ayrı bir pencerede yapılır.
 
 ## Özellikler
 
-- **Gözat:** canlı yayınlar ve kategoriler, dil filtresi, sıralama, kartın üstünde canlı önizleme. Hesap gerekmez.
-- **İzle:** kalite seçimi, tiyatro modu, tam ekran, düşük gecikme seçeneği, yalnızca ses modu.
-- **Sohbet:** rozetler, emoteler, sohbet kuralları; giriş yapınca mesaj gönderme. Kapatılınca bağlantı tamamen kesilir.
-- **Takip edilenler:** Kick hesabıyla girişte takip listesi ve canlı durumları.
-- **Görünüm:** üç tema (AMOLED Siyah, Siyah, Beyaz), %70–%130 arayüz boyutu.
-- **Diller:** English, Türkçe, Español, Português, Русский, العربية.
+| Alan | Neler var | Hesap gerekir mi? |
+|---|---|---|
+| **Gözat** | Canlı yayınlar ve kategoriler, kanal arama, dil filtresi, sıralama, kart üzerinde canlı önizleme | Hayır |
+| **İzle** | Kalite seçimi, tiyatro modu, tam ekran, Kararlı / Düşük gecikme modu, yalnızca ses modu | Hayır |
+| **Sohbet okuma** | Rozetler, emote'lar, sohbet kuralları; sohbet kapatılınca bağlantı tamamen kesilir | Hayır |
+| **Yerel favoriler** | Kanalları yıldızla kaydedin; liste yalnızca bu bilgisayarda tutulur | Hayır |
+| **Sohbete yazma** | Kick hesabınızla mesaj gönderme | Evet ([isteğe bağlı](#hesap-seçenekleri-isteğe-bağlı)) |
+| **Kick takip listesi** | Kick'te takip ettiğiniz kanallar ve canlı durumları; Kick'in kendi düğmesiyle takip et / bırak | Evet ([isteğe bağlı](#hesap-seçenekleri-isteğe-bağlı)) |
+| **Görünüm** | Üç tema (AMOLED Siyah, Siyah, Beyaz), %70–%130 arayüz boyutu | Hayır |
+| **Diller** | English, Türkçe, Español, Português, Русский, العربية | Hayır |
 
-## Kullanım
+## Kurulum
 
-Windows 10/11 (64 bit) gerekir. Kurulum yoktur:
+**Gereksinimler:** Windows 10 veya 11 (64 bit). Kick hesabıyla giriş için ayrıca Microsoft Edge WebView2 gerekir;
+Windows 11'de hazır gelir.
 
-1. `RustKicket-<sürüm>-windows-x64.zip` dosyasını bir klasöre çıkarın.
-2. `rustkicket.exe` dosyasına çift tıklayın.
+1. [Releases](../../releases) sayfasından `RustKicket-<sürüm>-windows-x64.zip` dosyasını indirin.
+2. Zip'i istediğiniz bir klasöre çıkarın.
+3. `rustkicket.exe` dosyasını çalıştırın.
 
-Video için gereken GStreamer dosyaları paketin içindedir. Kick hesabıyla giriş için Microsoft Edge WebView2
-gerekir (Windows 11'de hazır gelir).
+Kurulum sihirbazı yoktur. Video için gereken GStreamer bileşenleri paketin içindedir. Kaldırmak için klasörü
+silmeniz yeterlidir. Kişisel verilerinizi de silmek isterseniz [Veriler nerede saklanır?](#veriler-nerede-saklanır)
+bölümüne bakın.
 
-## Gizlilik
+## Hesap seçenekleri (isteğe bağlı)
 
-- Telemetri, analitik, reklam veya izleme kodu yoktur; `cargo test` bunu her seferinde denetler
-  ([app/tests/gizlilik.rs](app/tests/gizlilik.rs)).
-- Uygulama yalnızca Kick'in sunucularıyla (görsel ve video sunucuları dahil) konuşur.
-- Şifre uygulamaya girilmez: giriş, Kick'in kendi sayfasında ayrı bir pencerede yapılır. Oturum anahtarı
-  Windows Kimlik Bilgisi Yöneticisi'nde saklanır; ayar dosyasına ve günlüklere yazılmaz.
+RustKicket'in üç kullanım düzeyi vardır. Varsayılan düzey hesapsızdır; diğer ikisi tamamen isteğe bağlıdır ve
+istediğiniz zaman açılıp kapatılabilir.
+
+### 1. Hesapsız kullanım (varsayılan)
+
+Hiçbir şey yapmanız gerekmez. Gözat, arama, izleme, sohbet okuma, yerel favoriler ve tüm ayarlar hesap olmadan
+çalışır. Bu düzeyde bilgisayarınızda hiçbir oturum bilgisi saklanmaz.
+
+### 2. Kick hesabıyla giriş
+
+**Ne kazandırır:** sohbete yazma, Kick'teki takip listeniz, Kick'te takip etme / takibi bırakma.
+
+**Nasıl çalışır:**
+
+- **Giriş Yap**'a bastığınızda Kick'in gerçek giriş sayfası ayrı bir pencerede açılır. Şifrenizi ve iki adımlı
+  doğrulama kodunuzu doğrudan Kick'e yazarsınız.
+- Giriş bitince bu pencere ve arkasında çalışan tarayıcı süreci tamamen kapanır.
+- Uygulama yalnızca Kick'in verdiği oturum anahtarını alır. Anahtar Windows Kimlik Bilgisi Yöneticisi'nde şifreli
+  olarak saklanır.
+- **Çıkış Yap** dediğinizde oturum anahtarı, giriş penceresinin çerezleri ve takip listesinin yerel kopyası silinir.
+
+### 3. Kendi geliştirici uygulamanız (gelişmiş)
+
+Çoğu kullanıcı için gerekli değildir. Kick'te kendi geliştirici uygulamanızı oluşturduysanız, onun bilgilerini
+girerek listeleri Kick'in resmî API'sinden alabilir ve resmî OAuth yoluyla giriş yapabilirsiniz.
+
+1. Kick'te bir geliştirici uygulaması oluşturun ve yönlendirme adresi olarak şunu girin:
+   `http://localhost:53682/callback`
+2. RustKicket'te **Ayarlar → Hesap** sekmesindeki **Gelişmiş** bölümüne **Client ID** ve **Client Secret** değerlerini girin.
+
+| Ayrıntı | Değer |
+|---|---|
+| Giriş yöntemi | OAuth 2.1 (Authorization Code + PKCE) |
+| İstenen izinler | `user:read`, `chat:write` |
+| Client Secret | Windows Kimlik Bilgisi Yöneticisi'nde; ayar dosyasına ve günlüklere yazılmaz |
+| Erişim anahtarı | Yalnızca bellekte; yenileme anahtarı Kimlik Bilgisi Yöneticisi'nde |
+
+Bu bilgileri **Ayarlar → Hesap** sekmesinden istediğiniz zaman silebilirsiniz; uygulama hesapsız kullanıma döner.
+
+## Gizlilik ve güvenlik
+
+- **Telemetri yok.** Analitik, hata raporlama, reklam ya da izleme kodu yoktur. `cargo test` her çalıştığında
+  bağımlılıkları ve kaynak koddaki tüm ağ adreslerini denetler ([app/tests/gizlilik.rs](app/tests/gizlilik.rs)).
+- **Tek muhatap Kick.** Uygulama yalnızca Kick'in sunucularına (video ve görsel sunucuları dahil) bağlanır.
+- **Şifre alınmaz.** Giriş, Kick'in kendi sayfasında ve ayrı bir süreçte yapılır.
+- **Gizli bilgiler korunur.** Oturum anahtarları ve Client Secret yalnızca Windows Kimlik Bilgisi Yöneticisi'nde
+  saklanır; ayar dosyasına, günlüklere ve hata iletilerine yazılmaz.
+- **Erişim korumalarına dokunulmaz.** Kick'in bot ve erişim korumaları (Cloudflare, Kasada) aşılmaya çalışılmaz.
+  Korumalı işlemler, Kick'in kendi sayfasında yapılır.
+- **Kaynak kodda gömülü anahtar yoktur.** Kendi geliştirici uygulamanızın bilgileri de yalnızca sizin bilgisayarınızda
+  kalır.
+
+Bir güvenlik açığı bulursanız lütfen herkese açık bir konu (issue) açmak yerine depo sahibine özel olarak bildirin.
+
+### Veriler nerede saklanır?
 
 | Konum | İçerik |
 |---|---|
-| `%APPDATA%\RustKicket` | ayarlar ve yerel veritabanı |
-| `%APPDATA%\RustKicket\gunlukler` | günlükler (son 7 gün) ve `cokme.log` |
-| `%LOCALAPPDATA%\RustKicket` | resim önbelleği (en çok 40 MB) |
+| `%APPDATA%\RustKicket` | Ayarlar ve yerel veritabanı (favoriler, takip listesinin yerel kopyası) |
+| `%APPDATA%\RustKicket\gunlukler` | Günlükler (son 7 gün) ve `cokme.log` |
+| `%LOCALAPPDATA%\RustKicket` | Resim önbelleği (en fazla 40 MB) |
+| Windows Kimlik Bilgisi Yöneticisi | `RustKicket/…` adlı kayıtlar: oturum anahtarı, Client Secret (yalnızca kullanıldıysa) |
 
-## Derleme
+> [!TIP]
+> Hata bildirirken günlük dosyasını ekleyebilirsiniz. Paylaşmadan önce göz atın: izlediğiniz kanalların adları
+> günlükte yazılıdır.
 
-Rust (MSVC), Visual Studio Build Tools (C++) ve GStreamer geliştirme dosyaları gerekir;
-`araclar\gelistirme-ortami-kur.ps1` eksik olanları kurar.
+### Gelişmiş yapılandırma
+
+Kick'in web sitesindeki bazı iç adresler haber verilmeden değişebilir. Böyle bir durumda uygulamayı yeniden
+derlemeden `%APPDATA%\RustKicket\uclar.json` dosyasıyla bu adresler güncellenebilir. Dosya isteğe bağlıdır;
+yalnızca değişen alanlar yazılır, Kick dışındaki adresler yok sayılır:
+
+```json
+{ "mesaj_gonder": "/api/v3/messages/send/{oda}" }
+```
+
+## Kaynaktan derleme
+
+**Gerekenler:** Rust (MSVC), Visual Studio Build Tools (C++) ve GStreamer geliştirme dosyaları.
+Eksik olanları şu betik kurar:
 
 ```powershell
-cargo build --release              # target\release\rustkicket.exe
-cargo test                         # testler
-.\araclar\derle.ps1 -Test -Paket   # son kullanıcı paketi: dagitim\*.zip
+.\araclar\gelistirme-ortami-kur.ps1
 ```
+
+| Komut | Ne yapar |
+|---|---|
+| `cargo run` | Geliştirme sürümünü çalıştırır |
+| `cargo test` | Birim testleri ve gizlilik denetimi |
+| `cargo build --release` | `target\release\rustkicket.exe` |
+| `cargo build --release --no-default-features` | Videosuz sürüm (GStreamer gerekmez) |
+| `.\araclar\derle.ps1 -Test -Paket` | Test + derleme + dağıtım paketi (`dagitim\*.zip`) |
 
 Ayrıntılar: [docs/GELISTIRME.md](docs/GELISTIRME.md) · Kod yapısı: [docs/MIMARI.md](docs/MIMARI.md) ·
-Değişiklikler: [CHANGELOG.md](CHANGELOG.md)
+Katkı: [CONTRIBUTING.md](CONTRIBUTING.md) · Değişiklikler: [CHANGELOG.md](CHANGELOG.md)
 
-## Klasörler
+### Proje yapısı
 
 ```
-app/        ana uygulama (kaynak: src, testler: tests, yazı tipleri ve simge: assets)
-giris/      giriş penceresi yardımcısı (ayrı program, yalnızca giriş sırasında çalışır)
-araclar/    derleme, paketleme ve ölçüm betikleri
-docs/       belgeler ve test sonuçları
+app/        Ana uygulama (src: kaynak, tests: testler, assets: yazı tipleri ve simge)
+giris/      Giriş penceresi yardımcısı (ayrı program; yalnızca giriş sırasında çalışır)
+araclar/    Derleme, paketleme ve ölçüm betikleri
+docs/       Belgeler ve test sonuçları
 ```
-
-`target/` (derleme), `dagitim/` (paket), `uygulama/` (bu bilgisayarda çalışan sürüm) ve `raporlar/` (derleme günlükleri, ölçümler) kendiliğinden oluşur ve
-depoya eklenmez.
 
 ## Lisans
 
-Kaynak kod: [MIT](LICENSE). Birlikte dağıtılan bileşenler (GStreamer, FFmpeg, yazı tipleri…) kendi lisanslarına
-tabidir: [docs/UCUNCU-TARAF-LISANSLAR.md](docs/UCUNCU-TARAF-LISANSLAR.md).
+Kaynak kod [MIT](LICENSE) lisanslıdır. Birlikte dağıtılan bileşenler (GStreamer, FFmpeg, yazı tipleri ve diğerleri)
+kendi lisanslarına tabidir: [docs/UCUNCU-TARAF-LISANSLAR.md](docs/UCUNCU-TARAF-LISANSLAR.md).
