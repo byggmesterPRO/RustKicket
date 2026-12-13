@@ -297,25 +297,36 @@ fn ozellik(ui: &mut egui::Ui, genislik: f32, hedef_h: f32, simge: Ikon, baslik: 
         .inner
 }
 
-/// Hakkında → bağlantılar: dış sayfa simgesi + vurgu renginde yazı; tıklanınca varsayılan tarayıcıda açılır
-fn dis_baglanti(ui: &mut egui::Ui, metin: &str, adres: &str) {
-    let galley = ui.painter().layout_no_wrap(metin.to_owned(), egui::FontId::new(12.5, yari()), VURGU());
-    let boyut = egui::vec2(20.0 + galley.size().x, galley.size().y.max(16.0) + 8.0);
-    let (r, cevap) = ui.allocate_exact_size(boyut, egui::Sense::click());
-    let renk = if cevap.hovered() { METIN() } else { VURGU() };
+/// Simgeli hap düğme (Hakkında eylemleri, güncelleme denetimi): ince kenarlık, solda simge, yanında yazı.
+/// `dis`: dış sayfa açar → yazının sağında küçük "dışarı" oku. Devre dışıyken soluk çizilir, tıklanmaz.
+fn ikonlu_dugme(ui: &mut egui::Ui, simge: Ikon, metin: &str, dis: bool, etkin: bool) -> egui::Response {
+    const H: f32 = 30.0;
+    let galley = ui.painter().layout_no_wrap(metin.to_owned(), egui::FontId::new(12.5, yari()), METIN());
+    let ek = if dis { 16.0 } else { 0.0 };
+    let boyut = egui::vec2(12.0 + 15.0 + 7.0 + galley.size().x + ek + 13.0, H);
+    let (r, cevap) = ui.allocate_exact_size(boyut, if etkin { egui::Sense::click() } else { egui::Sense::hover() });
+    let ustte = etkin && cevap.hovered();
+    let renk = if !etkin { SOLUK() } else { METIN() };
+    let simge_renk = if !etkin { SOLUK() } else if ustte { VURGU() } else { ikincil_renk().lerp_to_gamma(METIN(), 0.4) };
     let p = ui.painter();
-    ikon::ciz(p, egui::Rect::from_center_size(egui::pos2(r.left() + 7.0, r.center().y), egui::vec2(14.0, 14.0)), Ikon::Baglanti, renk);
-    let yazi_ust = egui::pos2(r.left() + 20.0, r.center().y - galley.size().y / 2.0);
-    let yazi_alt = yazi_ust.y + galley.size().y;
+    p.rect(
+        r,
+        H / 2.0,
+        if ustte { YUZEY_UST().lerp_to_gamma(CIZGI(), 0.35) } else { YUZEY_UST() },
+        egui::Stroke::new(1.0, if ustte { CIZGI().lerp_to_gamma(SOLUK(), 0.5) } else { CIZGI() }),
+        egui::StrokeKind::Inside,
+    );
+    ikon::ciz(p, egui::Rect::from_center_size(egui::pos2(r.left() + 12.0 + 7.5, r.center().y), egui::vec2(15.0, 15.0)), simge, simge_renk);
+    let x = r.left() + 12.0 + 15.0 + 7.0;
     let yazi_w = galley.size().x;
-    p.galley(yazi_ust, galley, renk);
-    if cevap.hovered() {
+    p.galley(egui::pos2(x, r.center().y - galley.size().y / 2.0), galley, renk);
+    if dis {
+        ikon::ciz(p, egui::Rect::from_center_size(egui::pos2(x + yazi_w + 10.0, r.center().y), egui::vec2(10.0, 10.0)), Ikon::Baglanti, simge_renk);
+    }
+    if ustte {
         ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
-        p.hline(yazi_ust.x..=yazi_ust.x + yazi_w, yazi_alt, egui::Stroke::new(1.0, renk));
     }
-    if cevap.on_hover_text(adres).clicked() {
-        crate::kick::oauth::tarayicida_ac(adres);
-    }
+    cevap
 }
 
 /// Ayarlar → Hakkında: kimlik kartı, güncellemeler, ilkeler, genel bakış, özellik ızgarası, teknoloji,
@@ -343,6 +354,31 @@ fn hakkinda(ui: &mut egui::Ui, app: &mut Uygulama) {
                     });
                     ui.add(egui::Label::new(egui::RichText::new(app.m(M::HakkindaSlogan)).color(ikincil_renk()).size(12.5)).wrap());
                 });
+            });
+            // Eylemler: kaynak kodu, sürüm notları, sorun bildirme (tarayıcıda açılır) ve tanılama raporu.
+            // Dar pencerede alt satıra geçer; pencereyi yana genişletmez.
+            ui.add_space(14.0);
+            let surum_notlari = format!("{}/tag/v{}", crate::guncelleme::SURUMLER_SAYFASI, env!("CARGO_PKG_VERSION"));
+            let sorun = format!("{}/issues/new", crate::guncelleme::DEPO_SAYFASI);
+            ui.horizontal_wrapped(|ui| {
+                ui.spacing_mut().item_spacing = egui::vec2(8.0, 8.0);
+                for (simge, ad, adres) in [
+                    (Ikon::Belge, M::BaglantiSurumNotlari, surum_notlari.as_str()),
+                    (Ikon::Kod, M::BaglantiDepo, crate::guncelleme::DEPO_SAYFASI),
+                    (Ikon::Bayrak, M::BaglantiSorunBildir, sorun.as_str()),
+                ] {
+                    if ikonlu_dugme(ui, simge, app.m(ad), true, true).on_hover_text(adres).clicked() {
+                        crate::kick::oauth::tarayicida_ac(adres);
+                    }
+                }
+                if ikonlu_dugme(ui, Ikon::Kopyala, app.m(M::SistemBilgisiKopyala), false, true)
+                    .on_hover_text(app.m(M::SistemBilgisiAciklama))
+                    .clicked()
+                {
+                    let rapor = crate::sistem_bilgisi::metin(app, ui.ctx());
+                    ui.ctx().copy_text(rapor);
+                    app.bildir(app.m(M::SistemBilgisiKopyalandi));
+                }
             });
         });
 
@@ -416,23 +452,6 @@ fn hakkinda(ui: &mut egui::Ui, app: &mut Uygulama) {
     });
     ui.add_space(6.0);
     aciklama(ui, app.m(M::HakkindaTeknolojiAciklama));
-
-    // Bağlantılar ve destek: dış sayfalar (varsayılan tarayıcıda) + tanılama bilgisini panoya kopyalama
-    ust_baslik(ui, app.m(M::HakkindaBaglantilar));
-    let surum_notlari = format!("{}/tag/v{}", crate::guncelleme::SURUMLER_SAYFASI, env!("CARGO_PKG_VERSION"));
-    ui.horizontal_wrapped(|ui| {
-        ui.spacing_mut().item_spacing = egui::vec2(16.0, 4.0);
-        dis_baglanti(ui, app.m(M::BaglantiDepo), crate::guncelleme::DEPO_SAYFASI);
-        dis_baglanti(ui, app.m(M::BaglantiSurumNotlari), &surum_notlari);
-        dis_baglanti(ui, app.m(M::BaglantiSorunBildir), &format!("{}/issues/new", crate::guncelleme::DEPO_SAYFASI));
-    });
-    ui.add_space(8.0);
-    if crate::ui::tema::ikincil(ui, app.m(M::SistemBilgisiKopyala)).clicked() {
-        ui.ctx().copy_text(crate::sistem_bilgisi::metin(&app.ayarlar));
-        app.bildir(app.m(M::SistemBilgisiKopyalandi));
-    }
-    ui.add_space(4.0);
-    aciklama(ui, app.m(M::SistemBilgisiAciklama));
 
     // Yasal not: soluk kutu içinde bilgi simgesiyle
     ui.add_space(BOLUM_UST);
@@ -548,7 +567,7 @@ fn guncelleme_bolumu(ui: &mut egui::Ui, app: &mut Uygulama) {
         // İkincil düğme: kenarı yukarıdaki sürüm yazısı ve aşağıdaki onay kutusuyla aynı sol hizada
         ui.horizontal(|ui| {
             let etkin = !app.guncelleme.mesgul() && !matches!(durum, Durum::Hazir { .. });
-            if ui.add_enabled_ui(etkin, |ui| crate::ui::tema::ikincil(ui, app.m(M::GuncellemeDenetle))).inner.clicked() {
+            if ikonlu_dugme(ui, Ikon::Yenile, app.m(M::GuncellemeDenetle), false, etkin).clicked() {
                 denetle = true;
             }
             if matches!(durum, Durum::Hata(_)) && ui.link(egui::RichText::new(app.m(M::GuncellemeSayfa)).size(12.0)).clicked() {
@@ -608,13 +627,18 @@ pub fn goster(app: &mut Uygulama, ctx: &egui::Context) {
                 ui.vertical(|ui| {
                     ui.set_width(SOL_GENISLIK);
                     ui.spacing_mut().item_spacing.y = 2.0;
+                    // İki grup: ayarlar (Genel → Hesap) ve uygulama bilgisi (Hakkında), aralarında ince çizgi
                     for (s, simge, ad) in [
-                        (AyarSekmesi::Genel, Ikon::Dunya, M::AyarGenel),
+                        (AyarSekmesi::Genel, Ikon::Ayar, M::AyarGenel),
                         (AyarSekmesi::Gorunum, Ikon::Palet, M::AyarGorunum),
-                        (AyarSekmesi::Video, Ikon::Ekran, M::AyarVideo),
+                        (AyarSekmesi::Video, Ikon::Video, M::AyarVideo),
                         (AyarSekmesi::Hesap, Ikon::Kisi, M::AyarHesap),
                         (AyarSekmesi::Hakkinda, Ikon::Bilgi, M::AyarHakkinda),
                     ] {
+                        if s == AyarSekmesi::Hakkinda {
+                            let (r, _) = ui.allocate_exact_size(egui::vec2(SOL_GENISLIK, 13.0), egui::Sense::hover());
+                            ui.painter().hline(r.left() + 10.0..=r.right() - 10.0, r.center().y, egui::Stroke::new(1.0, CIZGI()));
+                        }
                         if sekme_dugmesi(ui, simge, app.m(ad), app.ayar_sekmesi == s) {
                             app.ayar_sekmesi = s;
                         }

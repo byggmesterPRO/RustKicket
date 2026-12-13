@@ -55,6 +55,33 @@ const GIRIS_PENCERESINI_AC: &str = r#"
 })();
 "#;
 
+/// Kick'in çerez uyarısı (OneTrust, "Tune your KICK experience") gizlenir: sayfa oluşurken eklenen bir stil kuralı
+/// uyarıyı ve arkasındaki karartmayı hiç göstermez. Hiçbir düğmeye BASILMAZ: "Tümünü kabul et" ya da kapatma
+/// düğmesi tıklanmadığı için çerezlere onay verilmiş sayılmaz; sitenin onaysız varsayılanı geçerli kalır. Giriş,
+/// takip ve Kasada bu uyarıya bağlı değildir. Yalnızca kick.com'da çalışır.
+const CEREZ_UYARISINI_GIZLE: &str = r#"
+(() => {
+  try {
+    if (!/(^|\.)kick\.com$/.test(location.hostname)) return;
+  } catch (_) { return; }
+  const KURAL = '#onetrust-consent-sdk,#onetrust-banner-sdk,.onetrust-pc-dark-filter{display:none!important}';
+  const ekle = () => {
+    if (document.getElementById('rustkicket-cerez-gizle')) return true;
+    const kok = document.head || document.documentElement;
+    if (!kok) return false;
+    const s = document.createElement('style');
+    s.id = 'rustkicket-cerez-gizle';
+    s.textContent = KURAL;
+    kok.appendChild(s);
+    return true;
+  };
+  if (!ekle()) new MutationObserver((_, g) => { if (ekle()) g.disconnect(); }).observe(document, { childList: true, subtree: true });
+  // Sayfa başlığı yeniden kurulursa (tek sayfa uygulaması) kural geri eklenir
+  document.addEventListener('DOMContentLoaded', ekle);
+  window.addEventListener('load', ekle);
+})();
+"#;
+
 /// Kanal sayfası + takip eylemi (`RUSTKICKET_SAYFA_EYLEM=takip` ya da `birak`): kullanıcı uygulamadaki "Takip Et" /
 /// "Takip Ediliyor" düğmesine bastığında Kick'in KENDİ takip düğmesine bir kez basılır. Kick'in bot koruması bu
 /// gerçek tarayıcıda normal çalışır; hiçbir istek taklit edilmez, hiçbir koruma atlanmaz.
@@ -336,6 +363,10 @@ fn main() {
     }
     // Kendiliğinden oynatma kapalı (Linux/WebKitGTK için de)
     kurucu = kurucu.with_autoplay(false);
+    if !cerez_sil {
+        // Giriş penceresinde ve kanal sayfasında çerez uyarısı görünmesin
+        kurucu = kurucu.with_initialization_script(CEREZ_UYARISINI_GIZLE);
+    }
     if cerez_sil {
         // betik yok: yalnızca çerez yöneticisi kullanılır
     } else if !sayfa_modu {

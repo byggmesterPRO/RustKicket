@@ -4,12 +4,15 @@
 #   .\araclar\derle.ps1 -Test           önce testleri çalıştırır
 #   .\araclar\derle.ps1 -Paket          dagitim\RustKicket-<sürüm>-windows-x64.zip dosyasını oluşturur
 #   .\araclar\derle.ps1 -Paket -Kur     uygulama\ klasörünü günceller; masaüstü kısayolu oradan açar
+#   .\araclar\derle.ps1 -Kurulum        zip'e ek olarak dagitim\RustKicket-<sürüm>-setup.exe kurulum sihirbazını
+#                                       oluşturur (Inno Setup 6 gerekir; tanım: araclar\kurulum.iss)
 #
 # Derleyici çıktısı hem ekrana hem raporlar\derleme\ klasörüne yazılır.
 param(
     [switch] $Test,
     [switch] $Paket,
-    [switch] $Kur
+    [switch] $Kur,
+    [switch] $Kurulum
 )
 $ErrorActionPreference = 'Stop'
 try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch {}
@@ -17,7 +20,7 @@ $Kok = Split-Path -Parent $PSScriptRoot
 $Raporlar = Join-Path $Kok 'raporlar\derleme'
 New-Item -ItemType Directory -Force $Raporlar | Out-Null
 $Zaman = Get-Date -Format 'yyyy-MM-dd_HH-mm-ss'
-if ($Kur) { $Paket = $true }
+if ($Kur -or $Kurulum) { $Paket = $true }
 
 # ---- Araçlar
 $cargoBin = Join-Path $env:USERPROFILE '.cargo\bin'
@@ -131,6 +134,49 @@ Compress-Archive -Path $Hedef -DestinationPath $zip
 $mb = [math]::Round((Get-ChildItem $Hedef -Recurse -File | Measure-Object Length -Sum).Sum / 1MB, 1)
 Write-Host "Paket: $Hedef ($mb MB)" -ForegroundColor Green
 Write-Host "Zip:   $zip ($([math]::Round((Get-Item $zip).Length / 1MB, 1)) MB)" -ForegroundColor Green
+
+# ---- Kurulum sihirbazı (setup.exe): Inno Setup 6 ile, marka görselleri burada çizilir (depoya ikili dosya girmez)
+if ($Kurulum) {
+    $iscc = @((Get-Command ISCC.exe -ErrorAction SilentlyContinue).Source,
+        "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe",
+        "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe") | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
+    if (-not $iscc) { throw 'Inno Setup 6 bulunamadı (ISCC.exe). Kurulum dosyası için gerekir: winget install JRSoftware.InnoSetup' }
+    Add-Type -AssemblyName System.Drawing
+    $Gorsel = Join-Path $Kok 'target\paket\kurulum-gorsel'
+    New-Item -ItemType Directory -Force $Gorsel | Out-Null
+    $simge = [Drawing.Image]::FromFile((Join-Path $Kok 'app\assets\simge.png'))
+    $yesil = [Drawing.Color]::FromArgb(0x53, 0xFC, 0x18)
+    try {
+        foreach ($o in 1, 2) {
+            # Büyük görsel (karşılama/bitiş sayfasının solu): koyu zemin, ortada simge, altında "Rust" + yeşil "Kicket"
+            $b = New-Object Drawing.Bitmap (164 * $o), (314 * $o), ([Drawing.Imaging.PixelFormat]::Format24bppRgb)
+            $g = [Drawing.Graphics]::FromImage($b)
+            $g.SmoothingMode = 'AntiAlias'; $g.InterpolationMode = 'HighQualityBicubic'; $g.TextRenderingHint = 'AntiAliasGridFit'
+            $g.Clear([Drawing.Color]::FromArgb(0x0E, 0x0E, 0x10))
+            $s = 72 * $o
+            $g.DrawImage($simge, [int]((164 * $o - $s) / 2), [int](104 * $o), $s, $s)
+            $yazi = New-Object Drawing.Font 'Segoe UI', (15 * $o), ([Drawing.FontStyle]::Bold), ([Drawing.GraphicsUnit]::Pixel)
+            $w1 = $g.MeasureString('Rust', $yazi, [Drawing.PointF]::Empty, [Drawing.StringFormat]::GenericTypographic).Width
+            $w2 = $g.MeasureString('Kicket', $yazi, [Drawing.PointF]::Empty, [Drawing.StringFormat]::GenericTypographic).Width
+            $x = (164 * $o - $w1 - $w2) / 2; $y = 190 * $o
+            $g.DrawString('Rust', $yazi, [Drawing.Brushes]::White, $x, $y, [Drawing.StringFormat]::GenericTypographic)
+            $g.DrawString('Kicket', $yazi, (New-Object Drawing.SolidBrush $yesil), ($x + $w1), $y, [Drawing.StringFormat]::GenericTypographic)
+            $g.Dispose(); $b.Save("$Gorsel\buyuk-$($o)00.bmp", [Drawing.Imaging.ImageFormat]::Bmp); $b.Dispose()
+            # Küçük görsel (sayfa başlığının sağı): beyaz zemin üstünde simge
+            $k = New-Object Drawing.Bitmap (55 * $o), (55 * $o), ([Drawing.Imaging.PixelFormat]::Format24bppRgb)
+            $g = [Drawing.Graphics]::FromImage($k)
+            $g.SmoothingMode = 'AntiAlias'; $g.InterpolationMode = 'HighQualityBicubic'
+            $g.Clear([Drawing.Color]::White)
+            $g.DrawImage($simge, (4 * $o), (4 * $o), (47 * $o), (47 * $o))
+            $g.Dispose(); $k.Save("$Gorsel\kucuk-$($o)00.bmp", [Drawing.Imaging.ImageFormat]::Bmp); $k.Dispose()
+        }
+    } finally { $simge.Dispose() }
+    $kurulumExe = Join-Path $Dagitim "RustKicket-$Surum-setup.exe"
+    if (Test-Path $kurulumExe) { Remove-Item -Force $kurulumExe }
+    & $iscc /Q "/DSurum=$Surum" "/DKaynak=$Hedef" "/DCikti=$Dagitim" "/DGorsel=$Gorsel" (Join-Path $PSScriptRoot 'kurulum.iss')
+    if ($LASTEXITCODE -ne 0 -or -not (Test-Path $kurulumExe)) { throw 'Kurulum dosyası oluşturulamadı' }
+    Write-Host "Setup: $kurulumExe ($([math]::Round((Get-Item $kurulumExe).Length / 1MB, 1)) MB)" -ForegroundColor Green
+}
 if (-not $Kur) { return }
 
 # ---- Kurulum: depo içindeki uygulama\ klasörü + kısayollar (her şey tek yerde). Zip'e girmez: giriş çerezlerini içerir.

@@ -57,6 +57,18 @@ pub enum Ikon {
     Kilit,
     /// Bilgi (daire içinde i)
     Bilgi,
+    /// Yenile: ok uçlu daire (güncellemeleri denetle)
+    Yenile,
+    /// Belge: köşesi kıvrık sayfa ve satırlar (sürüm notları)
+    Belge,
+    /// Kod: </> (kaynak kodu)
+    Kod,
+    /// Bayrak (sorun bildir)
+    Bayrak,
+    /// Kopyala: üst üste iki sayfa (panoya kopyala)
+    Kopyala,
+    /// Video: çerçeve içinde oynat üçgeni (Ayarlar → Video)
+    Video,
 }
 
 fn p(r: Rect, x: f32, y: f32) -> Pos2 {
@@ -315,6 +327,49 @@ pub fn ciz(painter: &egui::Painter, r: Rect, ikon: Ikon, renk: Color32) {
         Ikon::Pusula => {
             painter.circle_stroke(r.center(), r.width() * 0.4, st);
             painter.add(Shape::convex_polygon(vec![p(r, 0.66, 0.34), p(r, 0.56, 0.56), p(r, 0.34, 0.66), p(r, 0.44, 0.44)], renk, Stroke::NONE));
+        }
+        Ikon::Yenile => {
+            // Saat yönünde ~290°'lik yay (üstte boşluk); yayın sonunda, gidiş yönünü gösteren ok ucu
+            let m = r.center();
+            let yr = r.width() * 0.33;
+            let (bas, son) = (-1.2f32, 3.9f32);
+            let nokta = |a: f32| m + vec2(a.cos(), a.sin()) * yr;
+            let pts: Vec<Pos2> = (0..=24).map(|i| nokta(bas + (son - bas) * i as f32 / 24.0)).collect();
+            painter.add(Shape::line(pts, st));
+            let uc = nokta(son);
+            let yon = vec2(-son.sin(), son.cos()); // açı artarken (saat yönü) teğet
+            let dis = vec2(son.cos(), son.sin());
+            let d = r.width() * 0.2;
+            painter.add(Shape::line(vec![uc - yon * d + dis * d * 0.7, uc, uc - yon * d - dis * d * 0.7], st));
+        }
+        Ikon::Belge => {
+            let (s, u, sg, a) = (0.22, 0.12, 0.78, 0.88);
+            let kivrim = 0.22;
+            painter.add(Shape::closed_line(
+                vec![p(r, s, u), p(r, sg - kivrim, u), p(r, sg, u + kivrim), p(r, sg, a), p(r, s, a)],
+                st,
+            ));
+            painter.add(Shape::line(vec![p(r, sg - kivrim, u), p(r, sg - kivrim, u + kivrim), p(r, sg, u + kivrim)], st));
+            for y in [0.52, 0.7] {
+                painter.line_segment([p(r, 0.34, y), p(r, 0.66, y)], st);
+            }
+        }
+        Ikon::Kod => {
+            painter.add(Shape::line(vec![p(r, 0.32, 0.28), p(r, 0.1, 0.5), p(r, 0.32, 0.72)], st));
+            painter.add(Shape::line(vec![p(r, 0.68, 0.28), p(r, 0.9, 0.5), p(r, 0.68, 0.72)], st));
+            painter.line_segment([p(r, 0.57, 0.2), p(r, 0.43, 0.8)], st);
+        }
+        Ikon::Bayrak => {
+            painter.line_segment([p(r, 0.24, 0.1), p(r, 0.24, 0.9)], st);
+            painter.add(Shape::closed_line(vec![p(r, 0.24, 0.14), p(r, 0.8, 0.14), p(r, 0.66, 0.34), p(r, 0.8, 0.54), p(r, 0.24, 0.54)], st));
+        }
+        Ikon::Kopyala => {
+            painter.rect_stroke(Rect::from_min_max(p(r, 0.34, 0.34), p(r, 0.86, 0.86)), 2.0, st, egui::StrokeKind::Middle);
+            painter.add(Shape::line(vec![p(r, 0.22, 0.66), p(r, 0.14, 0.66), p(r, 0.14, 0.14), p(r, 0.66, 0.14), p(r, 0.66, 0.22)], st));
+        }
+        Ikon::Video => {
+            painter.rect_stroke(Rect::from_min_max(p(r, 0.1, 0.2), p(r, 0.9, 0.8)), 2.5, st, egui::StrokeKind::Middle);
+            painter.add(Shape::convex_polygon(vec![p(r, 0.42, 0.36), p(r, 0.64, 0.5), p(r, 0.42, 0.64)], renk, Stroke::NONE));
         }
     }
 }

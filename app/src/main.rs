@@ -51,6 +51,8 @@ fn main() -> eframe::Result {
     tracing::info!("RustKicket {} başlatılıyor", env!("CARGO_PKG_VERSION"));
     logging::oturum_baslat();
     guncelleme::artiklari_temizle();
+    // Kurulum dosyasıyla kurulduysa "Yüklü uygulamalar"daki sürüm numarası bu sürümle aynı olsun
+    sistem_bilgisi::kurulum_kaydini_esitle();
     yardimci::eski_tarayici_verisini_tasi();
     // Test kancası: çökme kaydını doğrulamak için bilerek çök (panik | yerel). Yalnızca ortam değişkeniyle.
     if let Ok(tur) = std::env::var("RUSTKICKET_TEST_COKME") {

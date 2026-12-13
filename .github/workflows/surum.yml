@@ -1,6 +1,7 @@
 # Sürüm yayımlama: vX.Y.Z etiketi gönderilince (araclar/surum.ps1) Windows paketini derler ve GitHub Release'i
 # CHANGELOG.md'deki o sürümün notlarıyla yayımlar. Uygulamadaki güncelleme denetimi (app/src/guncelleme.rs) bu
 # Release'in paketini (RustKicket-X.Y.Z-windows-x64.zip) ve GitHub'ın verdiği SHA-256 özetini kullanır.
+# Kurulum sihirbazı (RustKicket-X.Y.Z-setup.exe, araclar/kurulum.iss) da aynı Release'e eklenir.
 name: Sürüm
 
 on:
@@ -52,19 +53,33 @@ jobs:
           $kok = $pc.Directory.Parent.Parent.FullName
           "GSTREAMER_1_0_ROOT_MSVC_X86_64=$kok" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
 
-      - name: Test, derleme ve paket
+      # Kurulum sihirbazı (setup.exe) için Inno Setup 6: koşucuda yoksa Chocolatey ile kurulur
+      - name: Inno Setup
         shell: powershell
-        run: .\araclar\derle.ps1 -Test -Paket
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $var = @("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe") | Where-Object { Test-Path $_ }
+          if (-not $var) {
+            choco install innosetup -y --no-progress
+            if ($LASTEXITCODE -ne 0) { throw 'Inno Setup kurulamadi' }
+          }
 
-      - name: SHA-256 dosyası
+      - name: Test, derleme, paket ve kurulum dosyası
+        shell: powershell
+        run: .\araclar\derle.ps1 -Test -Paket -Kurulum
+
+      - name: SHA-256 dosyaları
         shell: powershell
         run: |
           $ErrorActionPreference = 'Stop'
           $zip = Get-Item "dagitim\RustKicket-$env:SURUM-windows-x64.zip"
+          $setup = Get-Item "dagitim\RustKicket-$env:SURUM-setup.exe"
           $ozet = (Get-FileHash $zip.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          $ozetSetup = (Get-FileHash $setup.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
           [IO.File]::WriteAllText("$($zip.FullName).sha256", "$ozet  $($zip.Name)`n")
+          [IO.File]::WriteAllText("$($setup.FullName).sha256", "$ozetSetup  $($setup.Name)`n")
           # Yalnızca ASCII: Windows PowerShell 5.1 bu betiği ANSI okuyor, Türkçe karakter ve ok işareti bozuluyordu
-          $ek = "`n---`n`n**Installation:** download ``$($zip.Name)``, extract it to a folder and run ``rustkicket.exe``. If an earlier version is installed, you can update from inside the app (Settings > About > Updates).`n`nSHA-256: ``$ozet```n"
+          $ek = "`n---`n`n**Installation (recommended):** download ``$($setup.Name)`` and run it. No administrator rights are needed; it installs to your user folder and adds Desktop and Start menu shortcuts. Installing over an earlier version keeps your settings and sign-in.`n`n**Portable:** download ``$($zip.Name)``, extract it to a folder and run ``rustkicket.exe``.`n`nIf an earlier version is installed, you can also update from inside the app (Settings > About > Updates).`n`nSHA-256:`n- ``$($setup.Name)``: ``$ozetSetup```n- ``$($zip.Name)``: ``$ozet```n"
           [IO.File]::AppendAllText("$env:RUNNER_TEMP\notlar.md", $ek, (New-Object System.Text.UTF8Encoding($false)))
 
       - name: GitHub Release
@@ -74,6 +89,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $zip = "dagitim\RustKicket-$env:SURUM-windows-x64.zip"
+          $setup = "dagitim\RustKicket-$env:SURUM-setup.exe"
           $on = if ($env:SURUM -match '-') { '--prerelease' } else { '--latest' }
-          gh release create '${{ github.ref_name }}' $zip "$zip.sha256" --title "RustKicket $env:SURUM" --notes-file "$env:RUNNER_TEMP\notlar.md" --verify-tag $on
+          gh release create '${{ github.ref_name }}' $setup "$setup.sha256" $zip "$zip.sha256" --title "RustKicket $env:SURUM" --notes-file "$env:RUNNER_TEMP\notlar.md" --verify-tag $on
           if ($LASTEXITCODE -ne 0) { throw 'Release oluşturulamadı' }

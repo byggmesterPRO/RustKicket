@@ -12,9 +12,16 @@ New changes go under `## [Unreleased]`, in the matching section: **Added**, **Ch
 
 ### Added
 
-- Settings → About has a new "Links and support" row: GitHub Repository, Release Notes and Report an Issue open in
-  your default browser, and "Copy System Info" copies the app version, Windows version and video component details to
-  the clipboard for bug reports (no account or personal information).
+- Windows installer: each release now also ships `RustKicket-X.Y.Z-setup.exe`. It needs no administrator rights,
+  installs to your user folder, adds Desktop and Start menu shortcuts and appears in Installed apps. Installing over an
+  earlier version keeps your settings and sign-in. When you uninstall, it asks whether to also delete your settings
+  and sign-in data. The zip package is still available.
+- Settings → About has action buttons under the header. Release notes, Source code and Report an issue open in your
+  default browser. "Copy system info" copies a detailed diagnostic report for bug reports: app version and build,
+  install type, Windows version, architecture, Rust compiler, GStreamer and WebView2 versions, display, memory use,
+  connection status (Kick account, stream list, chat, video, update check) and basic settings. The report contains no
+  account name, computer name or folder paths.
+- The Kick cookie banner no longer appears in the sign-in and channel page windows. It is hidden, not accepted.
 
 ### Changed
 
@@ -31,6 +38,9 @@ New changes go under `## [Unreleased]`, in the matching section: **Added**, **Ch
   to read, unselected choice buttons have a subtle outline, the interface scale slider is slimmer with a solid green
   handle, the scroll bar is thinner, and the window shrinks to fit small screens and large interface scales.
 - The update card in Settings → About has more space between the status line, the button and the checkbox.
+  "Check for updates" now has a refresh icon.
+- Settings icons are more consistent: General uses a gear and Video a play icon. About sits in its own group, apart
+  from the settings tabs.
 
 ### Removed
 
