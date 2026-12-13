@@ -28,6 +28,8 @@ use std::path::{Path, PathBuf};
 use std::sync::mpsc;
 use std::time::Duration;
 
+/// Projenin GitHub deposu (Hakkında → bağlantılar; yalnızca tıklanınca kullanıcının tarayıcısında açılır)
+pub const DEPO_SAYFASI: &str = "https://github.com/nightbluees/RustKicket";
 /// Sürümlerin listelendiği sayfa (paket indirilemiyorsa kullanıcı buraya yönlendirilir)
 pub const SURUMLER_SAYFASI: &str = "https://github.com/nightbluees/RustKicket/releases";
 const SON_SURUM_API: &str = "https://api.github.com/repos/nightbluees/RustKicket/releases/latest";

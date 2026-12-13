@@ -178,6 +178,11 @@ mod gst_oynatici {
         });
     }
 
+    /// Hazırlanmış GStreamer'ın sürümü (Hakkında → sistem bilgisi); hazırlık bitmediyse ya da başarısızsa None. BEKLEMEZ.
+    pub fn gst_surumu() -> Option<String> {
+        matches!(BASLATILDI.get(), Some(Ok(()))).then(|| gst::version_string().to_string())
+    }
+
     pub fn hazir_mi() -> Result<(), String> {
         BASLATILDI
             .get_or_init(|| {
@@ -788,6 +793,9 @@ mod gst_oynatici {
         true
     }
     pub fn hazirla_arkada() {}
+    pub fn gst_surumu() -> Option<String> {
+        None
+    }
     pub struct Oynatici {
         pub kare: Arc<Mutex<Option<egui::ColorImage>>>,
         pub olaylar: mpsc::Receiver<VideoOlayi>,
@@ -828,7 +836,7 @@ mod gst_oynatici {
     }
 }
 
-pub use gst_oynatici::{canli_hat_sayisi, hazir_mi, hazirla_arkada, hazirlik_bitti, isindi, isit_arkada, Oynatici};
+pub use gst_oynatici::{canli_hat_sayisi, gst_surumu, hazir_mi, hazirla_arkada, hazirlik_bitti, isindi, isit_arkada, Oynatici};
 
 /// GERÇEK yayında arayüzsüz ölçüm (yalnızca elle çalıştırılır):
 /// `RUSTKICKET_OLCUM_URL=<kick master adresi> RUSTKICKET_OLCUM_DUSUK=1 cargo test --release olcum -- --ignored --nocapture`

@@ -10,6 +10,20 @@ New changes go under `## [Unreleased]`, in the matching section: **Added**, **Ch
 
 ## [Unreleased]
 
+### Added
+
+- Settings → About has a new "Links and support" row: GitHub Repository, Release Notes and Report an Issue open in
+  your default browser, and "Copy System Info" copies the app version, Windows version and video component details to
+  the clipboard for bug reports (no account or personal information).
+
+### Changed
+
+- Settings → About is tidier: the "Check for updates" button lines up with the text above and below it and looks like
+  a button, the green strip above the header card is gone, the last highlight card spans the full width, the section
+  heading reads "Overview", and the description is shorter and more factual.
+- The version number now appears only in the About header badge and the update card; it was removed from the
+  Settings footer and the legal note.
+
 ## [0.2.2] — 2026-12-13
 
 ### Fixed

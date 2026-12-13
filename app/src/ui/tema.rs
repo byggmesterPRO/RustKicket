@@ -283,6 +283,15 @@ pub fn birincil(ui: &mut egui::Ui, metin: &str) -> egui::Response {
     ui.add(egui::Button::new(y(metin, 14.0).color(Color32::BLACK)).fill(VURGU()).corner_radius(8.0))
 }
 
+/// İkincil düğme: kart zemininde de görünen dolgu + ince kenarlık (kenarı, üstündeki/altındaki yazıyla aynı hizada)
+pub fn ikincil(ui: &mut egui::Ui, metin: &str) -> egui::Response {
+    let c = ui.add(egui::Button::new(y(metin, 13.0)).fill(YUZEY_UST()).stroke(Stroke::new(1.0, CIZGI())).corner_radius(8.0));
+    if c.hovered() {
+        ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
+    }
+    c
+}
+
 /// Hap biçimli seçim düğmesi (filtreler)
 pub fn hap(ui: &mut egui::Ui, metin: &str, secili: bool) -> egui::Response {
     let yazi = y(metin, 13.0).color(if secili { Color32::BLACK } else { METIN() });

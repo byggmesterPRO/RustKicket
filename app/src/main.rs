@@ -13,6 +13,7 @@ mod localization;
 mod logging;
 mod onbellek;
 mod onizleme;
+mod sistem_bilgisi;
 mod yardimci;
 mod yerel_favori;
 mod ui;

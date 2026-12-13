@@ -34,7 +34,8 @@ const IZINLI_SUNUCULAR: &[&str] = &[
     "live-video.net",     // Kick'in video sunucusu (Amazon IVS)
     // Güncelleme denetimi (guncelleme.rs): api.github.com yalnızca son sürümün numarası/notları; github.com sürüm
     // sayfası ve paket indirme (GitHub indirmeyi githubusercontent.com'a yönlendirir). Kişisel veri gönderilmez,
-    // otomatik denetim Ayarlar → Hakkında'dan kapatılabilir.
+    // otomatik denetim Ayarlar → Hakkında'dan kapatılabilir. Hakkında → Bağlantılar (depo, sürüm notları, sorun
+    // bildir) yalnızca kullanıcı TIKLARSA kendi tarayıcısında açılır; uygulama istek atmaz.
     "github.com",
     "localhost",          // OAuth geri dönüşü
     "127.0.0.1",          // yerel HLS aracısı
