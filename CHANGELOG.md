@@ -1,49 +1,51 @@
-# Değişiklik Notları
+# Changelog
 
-RustKicket'teki önemli değişiklikler bu dosyada tutulur. Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/)
-düzenine, sürüm numaraları [Anlamsal Sürümleme (SemVer)](https://semver.org/lang/tr/) kurallarına uyar. Her sürümün
-bölümü, GitHub'daki sürüm (Release) notlarına olduğu gibi aktarılır.
+All notable changes to RustKicket are documented in this file. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and version numbers follow
+[Semantic Versioning](https://semver.org/). Each version's section is copied as-is into the GitHub release notes.
 
-Yeni değişiklik `## [Yayımlanmamış]` altına, uygun başlığa yazılır: **Eklenenler**, **Değişenler**, **Düzeltilenler**,
-**Kaldırılanlar**, **Güvenlik**. Eski davranışı bozan bir değişikliğin satırı `**BOZUCU:**` ile başlar. Sürüm çıkarma:
+New changes go under `## [Unreleased]`, in the matching section: **Added**, **Changed**, **Fixed**, **Removed**,
+**Security**. A line describing a change that breaks earlier behaviour starts with `**BREAKING:**`. Making a release:
 [docs/GELISTIRME.md](docs/GELISTIRME.md#sürüm-çıkarma).
 
-## [Yayımlanmamış]
+## [Unreleased]
 
 ## [0.2.2] — 2026-12-13
 
-### Düzeltilenler
+### Fixed
 
-- İnternetten yeni indirilen pakette ilk açılışta yayın seçilince pencere donuyordu: Windows yeni video dosyalarını
-  tararken video bileşeninin hazırlanması bir dakika kadar sürebiliyor, arayüz de bu sırada bekliyordu. Artık pencere
-  donmaz; "Video bileşeni hazırlanıyor…" yazar ve yayın hazır olunca kendiliğinden başlar.
+- On the first launch of a freshly downloaded package, picking a stream froze the window: while Windows scans the new
+  video files, preparing the video component can take up to a minute, and the interface waited for it. The window no
+  longer freezes; it shows "Preparing the video component…" and the stream starts on its own when ready.
 
 ## [0.2.1] — 2026-12-13
 
-### Düzeltilenler
+### Fixed
 
-- Güncelleme denetimi GitHub'ın saatlik istek sınırına takılınca ("Sunucu 403") artık durmuyor: son sürüm GitHub'daki
-  sürüm sayfasından öğrenilip paket yine SHA-256 ile doğrulanarak kurulur. Bu yolda sürüm notları gösterilmez.
+- The update check no longer stops when it hits GitHub's hourly request limit ("Server 403"): the latest version is
+  read from the GitHub releases page and the package is still verified with SHA-256 before installing. Release notes
+  are not shown in this case.
 
 ## [0.2.0] — 2026-12-13
 
-### Değişenler
+### Changed
 
-- **BOZUCU:** Uygulama klasörü sadeleşti: giriş penceresinin programı `lib` klasörüne taşındı, ana klasörde açılacak
-  tek exe `rustkicket.exe`. 0.1.0 bu yeni düzeni tanımadığı için 0.1.0'dan bu sürüme uygulama içinden güncellenemez;
-  bir kez GitHub'daki Sürümler sayfasından indirip kurmak gerekir. Sonraki güncellemeler yine uygulama içinden yapılır.
-- Giriş penceresinin tarayıcı verisi uygulama klasörü yerine `%LOCALAPPDATA%\RustKicket\giris-penceresi` klasöründe
-  tutulur; eski veri ilk açılışta oraya taşınır, Kick oturumu korunur.
+- **BREAKING:** Cleaner app folder: the sign-in window's program moved into the `lib` folder, so `rustkicket.exe` is
+  the only program in the main folder. Version 0.1.0 does not recognise the new layout, so it cannot update itself to
+  this version; download and install it once from the Releases page on GitHub. Later updates work from inside the app
+  again.
+- The sign-in window's browser data is kept in `%LOCALAPPDATA%\RustKicket\giris-penceresi` instead of the app folder;
+  existing data is moved there on first launch and the Kick session is kept.
 
 ## [0.1.0] — 2026-12-13
 
-İlk sürüm: Gözat, yayın izleme, sohbet, Kick hesabıyla giriş, takip edilenler, 3 tema, 6 dil.
+First release: Browse, watching streams, chat, sign-in with a Kick account, followed channels, 3 themes, 6 languages.
 
-### Eklenenler
+### Added
 
-- Kurulum gerektirmeyen Windows paketi; GStreamer pakete dahil.
-- Exe simgesi ve sürüm bilgisi.
-- Günlük ve çökme kaydı: `%APPDATA%\RustKicket\gunlukler`.
-- Güncelleme denetimi (Ayarlar → Hakkında → Güncellemeler): yeni sürüm GitHub'dan denetlenir, sürüm notları
-  uygulamada gösterilir; paket indirilip doğrulandıktan sonra tek tıkla kurulur. Ayarlar ve oturum korunur.
-  Otomatik denetim günde en çok bir kez yapılır ve kapatılabilir.
+- Windows package that needs no installation; GStreamer is included.
+- Exe icon and version information.
+- Log and crash log: `%APPDATA%\RustKicket\gunlukler`.
+- Update check (Settings → About → Updates): new versions are checked on GitHub and their release notes are shown in
+  the app; the package is downloaded, verified and installed with one click. Settings and the session are kept.
+  The automatic check runs at most once a day and can be turned off.

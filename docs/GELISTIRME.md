@@ -34,9 +34,9 @@ Derleyici çıktıları `raporlar\derleme\`, ölçümler `raporlar\olcumler\` kl
 Sürüm numaraları [SemVer](https://semver.org/lang/tr/) kurallarına uyar: `BÜYÜK.KÜÇÜK.YAMA`. Tek kaynak kök
 `Cargo.toml` → `[workspace.package] version`; uygulama bunu `env!("CARGO_PKG_VERSION")` ile okur.
 
-**Her değişiklikte:** kullanıcının fark edeceği her değişiklik aynı commit'te `CHANGELOG.md` → `## [Yayımlanmamış]`
-altına, sade bir cümleyle yazılır (Eklenenler / Değişenler / Düzeltilenler / Kaldırılanlar / Güvenlik). Eski davranışı
-bozan satır `**BOZUCU:**` ile başlar. Sürümü elle değiştirmeyin; betik değiştirir.
+**Her değişiklikte:** kullanıcının fark edeceği her değişiklik aynı commit'te `CHANGELOG.md` → `## [Unreleased]`
+altına, sade bir **İngilizce** cümleyle yazılır (Added / Changed / Fixed / Removed / Security). Eski davranışı bozan
+satır `**BREAKING:**` ile başlar. Sürümü elle değiştirmeyin; betik değiştirir.
 
 **Sürüm çıkarırken:**
 
@@ -47,9 +47,9 @@ bozan satır `**BOZUCU:**` ile başlar. Sürümü elle değiştirmeyin; betik de
 
 | CHANGELOG'daki madde | Otomatik düzey |
 |---|---|
-| `**BOZUCU:**` | BÜYÜK (1.0.0 öncesinde KÜÇÜK) |
-| Eklenenler, Değişenler, Kaldırılanlar | KÜÇÜK |
-| Yalnızca Düzeltilenler, Güvenlik | YAMA |
+| `**BREAKING:**` | BÜYÜK (1.0.0 öncesinde KÜÇÜK) |
+| Added, Changed, Removed | KÜÇÜK |
+| Yalnızca Fixed, Security | YAMA |
 
 Düzey `-Tur yama|kucuk|buyuk`, sürüm `-Surum 1.0.0-rc.1` ile elle verilebilir. Hiç etiket yokken ilk sürüm
 `Cargo.toml`'daki sürümdür. Betik `main` dışında ve commit edilmemiş değişiklik varken çalışmaz.

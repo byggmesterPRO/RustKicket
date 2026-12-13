@@ -1,4 +1,4 @@
-﻿# RustKicket — sürüm çıkarma (SemVer). Sürümü yükseltir, CHANGELOG.md'deki "Yayımlanmamış" bölümünü tarihli sürüm
+﻿# RustKicket — sürüm çıkarma (SemVer). Sürümü yükseltir, CHANGELOG.md'deki "Unreleased" bölümünü tarihli sürüm
 # bölümüne çevirir, "Sürüm X.Y.Z" commit'ini ve vX.Y.Z etiketini oluşturur. Etiket GitHub'a gönderilince
 # .github/workflows/surum.yml paketi derler ve GitHub Release'i bu notlarla yayımlar.
 #
@@ -9,8 +9,8 @@
 #   .\araclar\surum.ps1 -Gonder               ayrıca main'i ve etiketi GitHub'a gönderir (yayımlamayı başlatır)
 #   .\araclar\surum.ps1 -Notlar 0.2.0 -Cikti notlar.md   o sürümün CHANGELOG bölümünü dosyaya yazar (iş akışı kullanır)
 #
-# Otomatik düzey (SemVer): "**BOZUCU:**" satırı → BÜYÜK (1.0.0 öncesinde KÜÇÜK); Eklenenler / Değişenler / Kaldırılanlar
-# → KÜÇÜK; yalnızca Düzeltilenler / Güvenlik → YAMA. Hiç etiket yoksa ilk sürüm Cargo.toml'daki sürümdür.
+# Otomatik düzey (SemVer; CHANGELOG İngilizce): "**BREAKING:**" satırı → BÜYÜK (1.0.0 öncesinde KÜÇÜK); Added / Changed /
+# Removed → KÜÇÜK; yalnızca Fixed / Security → YAMA. Hiç etiket yoksa ilk sürüm Cargo.toml'daki sürümdür.
 [CmdletBinding(DefaultParameterSetName = 'Cikar')]
 param(
     [Parameter(ParameterSetName = 'Cikar')][ValidateSet('otomatik', 'yama', 'kucuk', 'buyuk')] [string] $Tur = 'otomatik',
@@ -27,7 +27,7 @@ $Utf8 = New-Object System.Text.UTF8Encoding($false)
 $DegisiklikYolu = Join-Path $Kok 'CHANGELOG.md'
 $CargoYolu = Join-Path $Kok 'Cargo.toml'
 $SemVer = '^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$'
-$Baslik = 'Yayımlanmamış'
+$Baslik = 'Unreleased'
 
 function Read-Metin([string] $yol) { [IO.File]::ReadAllText($yol, [Text.Encoding]::UTF8) -replace "`r`n", "`n" }
 function Write-Metin([string] $yol, [string] $metin) { [IO.File]::WriteAllText($yol, $metin, $Utf8) }
@@ -83,8 +83,8 @@ if ($Surum) {
     $taban = ($sonEtiket.TrimStart('v') -split '-')[0]
     $p = $taban.Split('.') | ForEach-Object { [int]$_ }
     if ($Tur -eq 'otomatik') {
-        if ($yeniNotlar -match '\*\*BOZUCU:\*\*') { $Tur = if ($p[0] -eq 0) { 'kucuk' } else { 'buyuk' } }
-        elseif ($yeniNotlar -match '(?m)^### (Eklenenler|Değişenler|Kaldırılanlar)') { $Tur = 'kucuk' }
+        if ($yeniNotlar -match '\*\*BREAKING:\*\*') { $Tur = if ($p[0] -eq 0) { 'kucuk' } else { 'buyuk' } }
+        elseif ($yeniNotlar -match '(?m)^### (Added|Changed|Removed)') { $Tur = 'kucuk' }
         else { $Tur = 'yama' }
         Write-Host "CHANGELOG'a göre düzey: $Tur"
     }

@@ -1,18 +1,19 @@
-# Katkıda bulunma
+# Contributing
 
-1. Ortamı kurun: [docs/GELISTIRME.md](docs/GELISTIRME.md).
-2. Değişiklikten sonra `cargo test` çalıştırın; tüm testler geçmeli.
-3. Kullanıcının fark edeceği her değişikliği `CHANGELOG.md` → `## [Yayımlanmamış]` altına sade bir cümleyle yazın.
-   Sürüm numarasını değiştirmeyin; sürüm çıkarılırken `araclar/surum.ps1` değiştirir.
-4. Pull request'te neyi neden değiştirdiğinizi kısaca yazın.
+1. Set up the development environment: [docs/GELISTIRME.md](docs/GELISTIRME.md) (in Turkish; in short, run
+   `araclar\gelistirme-ortami-kur.ps1` once, then build with `araclar\derle.ps1`).
+2. Run `cargo test` after your change; all tests must pass.
+3. Describe every user-visible change in one plain sentence in `CHANGELOG.md` under `## [Unreleased]`.
+   Do not change the version number; `araclar/surum.ps1` updates it when a release is made.
+4. In the pull request, briefly explain what you changed and why.
 
-İlkeler:
+Principles:
 
-- Telemetri, analitik, reklam ve izleme kodu eklenmez. Yeni bir sunucuya istek `app/tests/gizlilik.rs` listesine
-  gerekçesiyle eklenir.
-- Şifre, token ve kullanıcı mesajı günlüğe yazılmaz.
-- Cloudflare veya benzeri erişim denetimlerini aşan kod kabul edilmez.
-- Yeni arayüz metni 6 dilde de eklenir (eksik çeviri derleme hatasıdır).
+- No telemetry, analytics, ads or tracking code. Any request to a new server must be added to the allow list in
+  `app/tests/gizlilik.rs` together with the reason.
+- Passwords, tokens and user messages are never written to the log.
+- Code that bypasses Cloudflare or similar access controls is not accepted.
+- New interface text is added in all 6 languages (a missing translation is a build error).
 
-Hata bildirirken `%APPDATA%\RustKicket\gunlukler` klasöründeki ilgili günlüğü ekleyebilirsiniz; paylaşmadan önce göz
-atın: izlediğiniz kanalların adları yazılıdır.
+When reporting a bug, you can attach the relevant log from `%APPDATA%\RustKicket\gunlukler`. Look through it before
+sharing: it contains the names of the channels you watched.
