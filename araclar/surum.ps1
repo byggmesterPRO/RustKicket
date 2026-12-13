@@ -39,7 +39,11 @@ function Get-Bolum([string] $metin, [string] $ad) {
 }
 
 function Invoke-Git {
-    $cikti = & git -C $Kok @args 2>&1
+    # git ilerleme bilgisini stderr'e yazar; PowerShell 5.1 bunu hata saymasın diye hata eylemi geçici olarak gevşetilir,
+    # başarı yalnızca çıkış koduna göre belirlenir
+    $onceki = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try { $cikti = & git -C $Kok @args 2>&1 | ForEach-Object { "$_" } } finally { $ErrorActionPreference = $onceki }
     if ($LASTEXITCODE -ne 0) { throw "git $($args -join ' ') başarısız: $cikti" }
     $cikti
 }
