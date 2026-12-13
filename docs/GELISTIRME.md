@@ -55,9 +55,11 @@ Düzey `-Tur yama|kucuk|buyuk`, sürüm `-Surum 1.0.0-rc.1` ile elle verilebilir
 `Cargo.toml`'daki sürümdür. Betik `main` dışında ve commit edilmemiş değişiklik varken çalışmaz.
 
 **GitHub tarafı (`.github/workflows/surum.yml`):** `vX.Y.Z` etiketi gelince etiket ile `Cargo.toml` sürümünün aynı
-olduğunu denetler, sabit sürümlü GStreamer'ı (özeti doğrulanarak) kurar, `derle.ps1 -Test -Paket` çalıştırır ve
-GitHub Release'i oluşturur: başlık `RustKicket X.Y.Z`, notlar `CHANGELOG.md`'deki o sürümün bölümü, ekler
-`RustKicket-X.Y.Z-windows-x64.zip` ve `.sha256`. Tireli sürümler (`-rc.1`) ön sürüm olarak yayımlanır; uygulama
+olduğunu denetler, sabit sürümlü GStreamer'ı (özeti doğrulanarak) ve gerekirse Inno Setup'ı kurar,
+`derle.ps1 -Test -Paket -Kurulum` çalıştırır ve GitHub Release'i oluşturur: başlık `RustKicket X.Y.Z`, notlar
+`CHANGELOG.md`'deki o sürümün bölümü, ekler `RustKicket-X.Y.Z-setup.exe` ve `RustKicket-X.Y.Z-windows-x64.zip`.
+Ayrı `.sha256` dosyası yüklenmez: özetler notlarda yazar, güncelleyici GitHub'ın her dosya için verdiği özeti
+(`digest`) kullanır. Tireli sürümler (`-rc.1`) ön sürüm olarak yayımlanır; uygulama
 bunları önermez. İlerleme: GitHub → Actions → Sürüm.
 
 ## Güncelleme denetimi

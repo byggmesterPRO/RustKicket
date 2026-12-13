@@ -10,6 +10,11 @@ New changes go under `## [Unreleased]`, in the matching section: **Added**, **Ch
 
 ## [Unreleased]
 
+### Changed
+
+- Releases no longer include separate `.sha256` files. The SHA-256 checksums are listed in the release notes, and
+  GitHub shows one for every download.
+
 ## [0.3.0] — 2026-12-13
 
 ### Added
