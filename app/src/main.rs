@@ -50,6 +50,7 @@ fn main() -> eframe::Result {
     tracing::info!("RustKicket {} başlatılıyor", env!("CARGO_PKG_VERSION"));
     logging::oturum_baslat();
     guncelleme::artiklari_temizle();
+    yardimci::eski_tarayici_verisini_tasi();
     // Test kancası: çökme kaydını doğrulamak için bilerek çök (panik | yerel). Yalnızca ortam değişkeniyle.
     if let Ok(tur) = std::env::var("RUSTKICKET_TEST_COKME") {
         let _ = std::thread::Builder::new().name("test-cokme".into()).spawn(move || {

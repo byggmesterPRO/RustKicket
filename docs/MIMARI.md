@@ -5,6 +5,8 @@ RustKicket iki programdan oluşan bir Cargo çalışma alanıdır:
 - **`app/` → `rustkicket.exe`**: arayüz (egui/eframe), ağ, sohbet ve video. Gömülü tarayıcı içermez.
 - **`giris/` → `rustkicket-giris.exe`**: Kick'in giriş sayfasını gömülü tarayıcıda (WebView2) açan yardımcı. Ana uygulama
   onu yalnızca gerektiğinde ayrı süreç olarak başlatır; iş bitince tamamen kapanır, tarayıcı süreci arkada kalmaz.
+  Pakette `lib\rustkicket-giris.exe` olarak durur (ana klasörde kullanıcının açacağı tek exe görünsün); tarayıcı verisi
+  `%LOCALAPPDATA%\RustKicket\giris-penceresi` klasöründedir (`RUSTKICKET_WEBVIEW_VERI` ile verilir).
 
 ```
 app/src/

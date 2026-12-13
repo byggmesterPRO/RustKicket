@@ -10,6 +10,14 @@ Yeni değişiklik `## [Yayımlanmamış]` altına, uygun başlığa yazılır: *
 
 ## [Yayımlanmamış]
 
+### Değişenler
+
+- **BOZUCU:** Uygulama klasörü sadeleşti: giriş penceresinin programı `lib` klasörüne taşındı, ana klasörde açılacak
+  tek exe `rustkicket.exe`. 0.1.0 bu yeni düzeni tanımadığı için 0.1.0'dan bu sürüme uygulama içinden güncellenemez;
+  bir kez GitHub'daki Sürümler sayfasından indirip kurmak gerekir. Sonraki güncellemeler yine uygulama içinden yapılır.
+- Giriş penceresinin tarayıcı verisi uygulama klasörü yerine `%LOCALAPPDATA%\RustKicket\giris-penceresi` klasöründe
+  tutulur; eski veri ilk açılışta oraya taşınır, Kick oturumu korunur.
+
 ## [0.1.0] — 2026-12-13
 
 İlk sürüm: Gözat, yayın izleme, sohbet, Kick hesabıyla giriş, takip edilenler, 3 tema, 6 dil.

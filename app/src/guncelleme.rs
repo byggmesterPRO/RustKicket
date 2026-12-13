@@ -10,8 +10,11 @@
 //! 3. Kurulum: kullanıcı "Yeniden başlat"a basınca uygulama temiz kapanır, çıkışta (`bekleyeni_baslat`) YENİ sürümün
 //!    exe'si `--guncelleme-uygula <pid> <klasör>` ile çalışır. Eski süreç bitince dosyaları kurulu klasöre kopyalar
 //!    (değişen her dosyanın eskisi `.eski` adıyla tutulur, bir adım başarısız olursa hepsi geri alınır) ve uygulamayı
-//!    yeniden açar. Giriş penceresinin verisi (`rustkicket-giris.exe.WebView2`) ve kullanıcının diğer dosyaları
-//!    olduğu gibi kalır.
+//!    yeniden açar. Kullanıcının kurulu klasöre koyduğu diğer dosyalar (ör. eski sürümlerin giriş penceresi verisi
+//!    `rustkicket-giris.exe.WebView2`) olduğu gibi kalır.
+//!
+//! Paket düzeni: kökte `rustkicket.exe` ve kitaplıklar; giriş yardımcısı `lib\rustkicket-giris.exe` (0.1.0'da kökteydi;
+//! 0.1.0'ın indiricisi kökte arar, o yüzden 0.1.0'dan sonraki sürüme bir kez elle geçilir).
 //!
 //! SÖZLEŞME: `--guncelleme-uygula <pid> <klasör>` eski sürümler tarafından çağrılır; anlamı DEĞİŞTİRİLMEZ.
 //! Gizlilik: istekte yalnızca uygulamanın standart HTTP kimliği gider; çerez, hesap ya da cihaz bilgisi gönderilmez.
@@ -334,7 +337,7 @@ async fn indir_ve_ac(http: &reqwest::Client, yeni: &YeniSurum, ilerleme: impl Fn
         .map_err(io_hata)?
         .flatten()
         .map(|g| g.path())
-        .find(|p| p.join("rustkicket.exe").is_file() && p.join("rustkicket-giris.exe").is_file())
+        .find(|p| p.join("rustkicket.exe").is_file() && p.join("lib").join("rustkicket-giris.exe").is_file())
         .ok_or_else(|| Hata::Kurulum("pakette rustkicket.exe bulunamadı".into()))?;
     Ok(surum_klasoru)
 }
@@ -366,7 +369,7 @@ pub fn kurulum_klasoru() -> Option<PathBuf> {
         return None;
     }
     let klasor = std::env::current_exe().ok()?.parent()?.to_path_buf();
-    if !klasor.join("lib").join("gstreamer-1.0").is_dir() || !klasor.join("rustkicket-giris.exe").is_file() {
+    if !klasor.join("lib").join("gstreamer-1.0").is_dir() || !klasor.join("lib").join("rustkicket-giris.exe").is_file() {
         return None;
     }
     if klasor.starts_with(calisma_klasoru()) {
@@ -918,7 +921,10 @@ mod testler {
         yaz(&kaynak, "rustkicket.exe", "yeni");
         yaz(&kaynak, "yeni-1.dll", "yeni");
         yaz(&kaynak, "lib/gstreamer-1.0/gstapp.dll", "yeni");
+        yaz(&kaynak, "lib/rustkicket-giris.exe", "yeni");
         yaz(&hedef, "rustkicket.exe", "eski");
+        // 0.1.0 düzeni: giriş yardımcısı kökteydi → kaldırılır
+        yaz(&hedef, "rustkicket-giris.exe", "eski");
         yaz(&hedef, "eski-1.dll", "eski");
         yaz(&hedef, "lib/gstreamer-1.0/gsteski.dll", "eski");
         yaz(&hedef, "rustkicket-giris.exe.WebView2/EBWebView/cerez", "kullanici");
@@ -930,6 +936,8 @@ mod testler {
         assert!(!hedef.join("eski-1.dll").exists() && !hedef.join("eski-1.dll.eski").exists());
         assert!(!hedef.join("lib/gstreamer-1.0/gsteski.dll").exists());
         assert!(!hedef.join("rustkicket.exe.eski").exists());
+        assert!(!hedef.join("rustkicket-giris.exe").exists() && !hedef.join("rustkicket-giris.exe.eski").exists());
+        assert_eq!(std::fs::read_to_string(hedef.join("lib/rustkicket-giris.exe")).unwrap(), "yeni");
         assert_eq!(std::fs::read_to_string(hedef.join("rustkicket-giris.exe.WebView2/EBWebView/cerez")).unwrap(), "kullanici");
         assert_eq!(std::fs::read_to_string(hedef.join("notlarim.md")).unwrap(), "kullanici");
         let _ = std::fs::remove_dir_all(&kaynak);

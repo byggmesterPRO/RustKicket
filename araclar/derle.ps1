@@ -64,8 +64,10 @@ New-Item -ItemType Directory -Force $Dagitim | Out-Null
 if (Test-Path $Hedef) { Remove-Item -Recurse -Force $Hedef }
 New-Item -ItemType Directory -Force "$Hedef\lib\gstreamer-1.0", "$Hedef\lib\gio\modules", "$Hedef\lisanslar" | Out-Null
 
-Copy-Item "$Cikti\rustkicket.exe", "$Cikti\rustkicket-giris.exe" $Hedef
-foreach ($e in 'rustkicket.exe', 'rustkicket-giris.exe') {
+# Giriş yardımcısı lib\ içinde: ana klasörde kullanıcının açacağı tek exe görünsün
+Copy-Item "$Cikti\rustkicket.exe" $Hedef
+Copy-Item "$Cikti\rustkicket-giris.exe" "$Hedef\lib"
+foreach ($e in 'rustkicket.exe', 'lib\rustkicket-giris.exe') {
     $icerik = [Text.Encoding]::GetEncoding(28591).GetString([IO.File]::ReadAllBytes("$Hedef\$e"))
     if ($icerik.IndexOf($env:USERPROFILE, [StringComparison]::OrdinalIgnoreCase) -ge 0) { throw "$e içinde kullanıcı klasörü yolu kaldı; dağıtılmamalı." }
 }
@@ -110,6 +112,10 @@ while ($kuyruk.Count) {
     }
 }
 if ($eksik) { throw "Pakete konamayan bağımlılık: $($eksik -join ', ')" }
+# lib\ içindeki giriş yardımcısı kitaplıklarını (VC++ çalışma zamanı) kendi klasöründe arar: kökteki kopyaları yanına
+foreach ($satir in (& $dumpbin /nologo /dependents "$Hedef\lib\rustkicket-giris.exe")) {
+    if ($satir -match '^\s+(\S+\.dll)\s*$' -and (Test-Path "$Hedef\$($Matches[1])")) { Copy-Item "$Hedef\$($Matches[1])" "$Hedef\lib" }
+}
 
 # Üçüncü taraf lisansları (pakete giren GStreamer bileşenleri)
 foreach ($l in 'gstreamer-1.0', 'gst-plugins-base-1.0', 'gst-plugins-bad-1.0', 'ffmpeg', 'glib',
@@ -132,8 +138,10 @@ $Kurulu = Join-Path $Kok 'uygulama'
 $calisan = Get-Process rustkicket, rustkicket-giris -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$Kurulu\*" }
 if ($calisan) { throw 'RustKicket şu an açık. Kapatıp yeniden deneyin.' }
 New-Item -ItemType Directory -Force $Kurulu | Out-Null
-# Eski kitaplıklar kalmasın. rustkicket-giris.exe.WebView2 (giriş penceresinin verisi) korunur.
+# Eski kitaplıklar ve eski yerindeki giriş yardımcısı (0.1.0: kökteydi) kalmasın. Eski giriş penceresi verisi
+# (rustkicket-giris.exe.WebView2) silinmez: uygulama ilk açılışta %LOCALAPPDATA%\RustKicket\giris-penceresi'ne taşır.
 Get-ChildItem $Kurulu -File -Filter *.dll | Remove-Item -Force
+if (Test-Path "$Kurulu\rustkicket-giris.exe") { Remove-Item -Force "$Kurulu\rustkicket-giris.exe" }
 foreach ($k in 'lib', 'lisanslar') { if (Test-Path "$Kurulu\$k") { Remove-Item -Recurse -Force "$Kurulu\$k" } }
 Copy-Item "$Hedef\*" $Kurulu -Recurse -Force
 $kabuk = New-Object -ComObject WScript.Shell

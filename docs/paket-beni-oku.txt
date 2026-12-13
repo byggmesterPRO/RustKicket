@@ -19,6 +19,7 @@ GÜNCELLEME
 AYARLAR VE GÜNLÜKLER
   Ayarlar ve veriler : %APPDATA%\RustKicket
   Günlükler (log)    : %APPDATA%\RustKicket\gunlukler
+  Giriş penceresi    : %LOCALAPPDATA%\RustKicket\giris-penceresi
   Günlükler yalnızca bilgisayarınızda tutulur, hiçbir yere gönderilmez.
 
 RustKicket resmî bir Kick ürünü değildir. Lisanslar: "lisanslar" klasörü.

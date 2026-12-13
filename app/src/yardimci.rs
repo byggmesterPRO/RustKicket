@@ -58,14 +58,44 @@ pub fn iptal() {
     }
 }
 
-/// Yardımcı çalıştırılabilir dosyasının yolu: önce RUSTKICKET_GIRIS_EXE (test/özel kurulum), yoksa
-/// ana uygulamanın yanındaki `rustkicket-giris[.exe]`.
+/// Yardımcı çalıştırılabilir dosyasının yolu: önce RUSTKICKET_GIRIS_EXE (test/özel kurulum), yoksa paketteki
+/// `lib\rustkicket-giris.exe` (kullanıcı ana klasörde iki exe görüp şaşırmasın diye orada), o da yoksa ana
+/// uygulamanın yanındaki (geliştirme derlemesi, `target\release`).
 fn yardimci_yolu() -> Option<PathBuf> {
     if let Some(p) = std::env::var_os("RUSTKICKET_GIRIS_EXE") {
         return Some(PathBuf::from(p));
     }
     let ad = format!("rustkicket-giris{}", std::env::consts::EXE_SUFFIX);
-    std::env::current_exe().ok()?.parent().map(|d| d.join(ad))
+    let klasor = std::env::current_exe().ok()?.parent()?.to_path_buf();
+    let pakette = klasor.join("lib").join(&ad);
+    Some(if pakette.is_file() { pakette } else { klasor.join(ad) })
+}
+
+/// Giriş penceresinin tarayıcı verisi (Kick çerezleri, sayfa önbelleği): `%LOCALAPPDATA%\RustKicket\giris-penceresi`.
+/// Uygulama klasörüne yazılmaz. Yardımcıya `RUSTKICKET_WEBVIEW_VERI` ile verilir (yardımcının varsayılanı da aynı yer).
+fn tarayici_veri_klasoru() -> Option<PathBuf> {
+    std::env::var_os("LOCALAPPDATA").map(|a| PathBuf::from(a).join("RustKicket").join("giris-penceresi"))
+}
+
+/// Eski sürümler tarayıcı verisini yardımcının yanında (`rustkicket-giris.exe.WebView2`) tutuyordu: ilk açılışta yeni
+/// yerine taşınır (girişli Kick oturumu ve Cloudflare doğrulaması korunur). Yeni klasör zaten varsa dokunulmaz.
+pub fn eski_tarayici_verisini_tasi() {
+    let (Some(yeni), Some(kurulu)) = (tarayici_veri_klasoru(), std::env::current_exe().ok().and_then(|e| e.parent().map(PathBuf::from)))
+    else {
+        return;
+    };
+    let eski = kurulu.join(format!("rustkicket-giris{}.WebView2", std::env::consts::EXE_SUFFIX));
+    if !eski.is_dir() || yeni.exists() {
+        return;
+    }
+    if let Some(ust) = yeni.parent() {
+        let _ = std::fs::create_dir_all(ust);
+    }
+    match std::fs::rename(&eski, &yeni) {
+        Ok(()) => tracing::info!("giriş penceresinin verisi uygulama klasöründen kullanıcı klasörüne taşındı"),
+        // Ör. farklı sürücü: yeni klasör boş başlar (Kick'e yeniden girmek gerekebilir); eski klasör yerinde kalır
+        Err(e) => tracing::warn!("giriş penceresinin eski verisi taşınamadı: {e}"),
+    }
 }
 
 /// Yardımcının kendi zaman aşımı 5 dk; bu yalnızca son güvenlik sınırı
@@ -141,6 +171,9 @@ fn calistir(ortam: &[(&str, String)]) -> Sonuc {
     // Pencere başlığı / mod (gizli bilgi değil; yalnızca görünen metin ve kanal adı)
     for (ad, deger) in ortam {
         komut.env(ad, deger);
+    }
+    if let Some(k) = tarayici_veri_klasoru() {
+        komut.env("RUSTKICKET_WEBVIEW_VERI", k);
     }
     // Windows: yardımcı kendi giriş penceresini açar; konsol penceresi parlamasın
     #[cfg(windows)]

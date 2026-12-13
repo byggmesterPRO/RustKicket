@@ -277,6 +277,18 @@ fn cerezleri_sil(webview: &wry::WebView) -> bool {
     false
 }
 
+/// Tarayıcı veri klasörü: `RUSTKICKET_WEBVIEW_VERI`, yoksa `%LOCALAPPDATA%\RustKicket\giris-penceresi` (ana
+/// uygulamanın verdiğiyle aynı yer). İkisi de yoksa None (WebView kendi varsayılanını kullanır).
+fn tarayici_veri_klasoru() -> Option<std::path::PathBuf> {
+    if let Some(k) = std::env::var_os("RUSTKICKET_WEBVIEW_VERI").filter(|k| !k.is_empty()) {
+        return Some(k.into());
+    }
+    if !cfg!(windows) {
+        return None;
+    }
+    std::env::var_os("LOCALAPPDATA").map(|a| std::path::PathBuf::from(a).join("RustKicket").join("giris-penceresi"))
+}
+
 fn main() {
     let cerez_sil = std::env::var("RUSTKICKET_CEREZ_SIL").as_deref() == Ok("1");
     let sayfa = if cerez_sil { None } else { kanal_sayfasi() };
@@ -313,7 +325,10 @@ fn main() {
         }
     };
 
-    let mut kurucu = WebViewBuilder::new();
+    // Tarayıcı verisi uygulama klasörüne değil kullanıcı klasörüne (ana uygulama RUSTKICKET_WEBVIEW_VERI ile verir).
+    // `event_loop.run` dönmediği için bağlam süreç boyunca yaşar.
+    let mut baglam = wry::WebContext::new(tarayici_veri_klasoru());
+    let mut kurucu = WebViewBuilder::new_with_web_context(&mut baglam);
     #[cfg(windows)]
     {
         use wry::WebViewBuilderExtWindows;
