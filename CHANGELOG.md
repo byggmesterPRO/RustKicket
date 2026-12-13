@@ -10,6 +10,8 @@ Yeni değişiklik `## [Yayımlanmamış]` altına, uygun başlığa yazılır: *
 
 ## [Yayımlanmamış]
 
+## [0.2.1] — 2026-12-13
+
 ### Düzeltilenler
 
 - Güncelleme denetimi GitHub'ın saatlik istek sınırına takılınca ("Sunucu 403") artık durmuyor: son sürüm GitHub'daki
