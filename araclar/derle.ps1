@@ -1,0 +1,148 @@
+﻿# RustKicket — derleme, son kullanıcı paketi ve kurulum. (Uygulamayı AÇMAK için gerekmez; exe doğrudan çalışır.)
+#
+#   .\araclar\derle.ps1                 yalnızca derler (cargo build --release)
+#   .\araclar\derle.ps1 -Test           önce testleri çalıştırır
+#   .\araclar\derle.ps1 -Paket          dagitim\RustKicket-<sürüm>-windows-x64.zip dosyasını oluşturur
+#   .\araclar\derle.ps1 -Paket -Kur     uygulama\ klasörünü günceller; masaüstü kısayolu oradan açar
+#
+# Derleyici çıktısı hem ekrana hem raporlar\derleme\ klasörüne yazılır.
+param(
+    [switch] $Test,
+    [switch] $Paket,
+    [switch] $Kur
+)
+$ErrorActionPreference = 'Stop'
+try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch {}
+$Kok = Split-Path -Parent $PSScriptRoot
+$Raporlar = Join-Path $Kok 'raporlar\derleme'
+New-Item -ItemType Directory -Force $Raporlar | Out-Null
+$Zaman = Get-Date -Format 'yyyy-MM-dd_HH-mm-ss'
+if ($Kur) { $Paket = $true }
+
+# ---- Araçlar
+$cargoBin = Join-Path $env:USERPROFILE '.cargo\bin'
+if (-not (Get-Command cargo -ErrorAction SilentlyContinue) -and (Test-Path $cargoBin)) { $env:Path = "$cargoBin;$env:Path" }
+if (-not (Get-Command cargo -ErrorAction SilentlyContinue)) { throw 'Rust bulunamadı. Önce araclar\gelistirme-ortami-kur.ps1 betiğini çalıştırın.' }
+
+$Gst = @($env:GSTREAMER_1_0_ROOT_MSVC_X86_64, "$env:LOCALAPPDATA\Programs\gstreamer\1.0\msvc_x86_64", "$env:ProgramFiles\gstreamer\1.0\msvc_x86_64", 'C:\gstreamer\1.0\msvc_x86_64') |
+    Where-Object { $_ -and (Test-Path (Join-Path $_ 'lib\pkgconfig\gstreamer-1.0.pc')) } | Select-Object -First 1
+if (-not $Gst) { throw 'GStreamer geliştirme dosyaları bulunamadı. Önce araclar\gelistirme-ortami-kur.ps1 betiğini çalıştırın.' }
+$env:Path = "$Gst\bin;$env:Path"
+$env:PKG_CONFIG = "$Gst\bin\pkg-config.exe"
+$env:PKG_CONFIG_PATH = "$Gst\lib\pkgconfig"
+$env:CARGO_TERM_COLOR = 'never'
+# Derleyen kişinin kullanıcı adı/klasör yolları exe'nin içine yazılmasın (dağıtılan dosyada gizlilik)
+$cargoEvi = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE '.cargo' }
+$env:CARGO_ENCODED_RUSTFLAGS = @("--remap-path-prefix=$env:USERPROFILE=.", "--remap-path-prefix=$cargoEvi=cargo", "--remap-path-prefix=$Kok=rustkicket") -join [char]0x1f
+
+# Cargo'yu çalıştır: çıktı ekrana ve günlük dosyasına. (cmd: PowerShell 5.1 stderr satırlarını hata saymasın)
+function Invoke-Cargo([string] $ad, [string] $komut) {
+    $log = Join-Path $Raporlar "$Zaman-$ad.log"
+    Write-Host "> cargo $komut" -ForegroundColor Cyan
+    cmd /c "cargo $komut 2>&1" | ForEach-Object { Write-Host $_; Add-Content -Path $log -Value $_ -Encoding UTF8 }
+    if ($LASTEXITCODE -ne 0) { throw "cargo $ad başarısız (kod $LASTEXITCODE). Ayrıntı: $log" }
+}
+
+Push-Location $Kok
+try {
+    if ($Test) { Invoke-Cargo 'test' 'test --release --locked' }
+    Invoke-Cargo 'derleme' 'build --release --locked'
+} finally { Pop-Location }
+# En yeni 10 derleme günlüğü kalsın
+Get-ChildItem $Raporlar -Filter *.log | Sort-Object LastWriteTime -Descending | Select-Object -Skip 10 | Remove-Item -Force
+
+$Cikti = Join-Path $Kok 'target\release'
+Write-Host "Hazır: $Cikti\rustkicket.exe" -ForegroundColor Green
+if (-not $Paket) { return }
+
+# ---- Son kullanıcı paketi: exe'ler + yalnızca gereken GStreamer dosyaları + lisanslar
+$Surum = [regex]::Match((Get-Content (Join-Path $Kok 'Cargo.toml') -Raw), '(?m)^version = "([^"]+)"').Groups[1].Value
+$Ad = "RustKicket-$Surum-windows-x64"
+$Dagitim = Join-Path $Kok 'dagitim'
+$Hedef = Join-Path $Kok "target\paket\$Ad"
+New-Item -ItemType Directory -Force $Dagitim | Out-Null
+if (Test-Path $Hedef) { Remove-Item -Recurse -Force $Hedef }
+New-Item -ItemType Directory -Force "$Hedef\lib\gstreamer-1.0", "$Hedef\lib\gio\modules", "$Hedef\lisanslar" | Out-Null
+
+Copy-Item "$Cikti\rustkicket.exe", "$Cikti\rustkicket-giris.exe" $Hedef
+foreach ($e in 'rustkicket.exe', 'rustkicket-giris.exe') {
+    $icerik = [Text.Encoding]::GetEncoding(28591).GetString([IO.File]::ReadAllBytes("$Hedef\$e"))
+    if ($icerik.IndexOf($env:USERPROFILE, [StringComparison]::OrdinalIgnoreCase) -ge 0) { throw "$e içinde kullanıcı klasörü yolu kaldı; dağıtılmamalı." }
+}
+Copy-Item (Join-Path $Kok 'LICENSE') "$Hedef\lisanslar\RustKicket.txt"
+Copy-Item (Join-Path $Kok 'docs\UCUNCU-TARAF-LISANSLAR.md') "$Hedef\lisanslar"
+Copy-Item (Join-Path $Kok 'docs\paket-beni-oku.txt') "$Hedef\BENI-OKU.txt"
+Copy-Item (Join-Path $Kok 'app\assets\fonts\LICENSE-*.txt') "$Hedef\lisanslar"
+
+# Uygulamanın kullandığı eklentiler (app/src/video/mod.rs) ve yedekleri
+$Eklentiler = 'coreelements', 'app', 'playback', 'typefindfunctions', 'adaptivedemux2', 'soup', 'mpegtsdemux', 'isomp4', 'id3demux',
+    'videoparsersbad', 'audioparsers', 'libav', 'd3d12', 'd3d11', 'videoconvertscale', 'videofilter', 'audioconvert', 'audioresample', 'volume',
+    'directsound', 'wasapi2', 'autodetect'
+foreach ($e in $Eklentiler) { Copy-Item "$Gst\lib\gstreamer-1.0\gst$e.dll" "$Hedef\lib\gstreamer-1.0" }
+Copy-Item "$Gst\lib\gio\modules\gioopenssl.dll" "$Hedef\lib\gio\modules"
+
+# Bağımlı DLL'ler: dumpbin ile kapanış hesaplanır
+$vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
+$vs = & $vswhere -products * -latest -property installationPath
+$dumpbin = (Get-ChildItem "$vs\VC\Tools\MSVC\*\bin\Hostx64\x64\dumpbin.exe" | Select-Object -Last 1).FullName
+# VC++ çalışma zamanı uygulamanın yanına konur (kullanıcıdan ayrıca kurması istenmez)
+$crt = (Get-ChildItem "$vs\VC\Redist\MSVC\*\x64\Microsoft.VC*.CRT" -Directory | Select-Object -Last 1).FullName
+$kuyruk = New-Object System.Collections.Generic.Queue[string]
+Get-ChildItem $Hedef -Recurse -Include *.exe, *.dll | ForEach-Object { $kuyruk.Enqueue($_.FullName) }
+$gorulen = @{}
+$eksik = @()
+while ($kuyruk.Count) {
+    $dosya = $kuyruk.Dequeue()
+    foreach ($satir in (& $dumpbin /nologo /dependents $dosya)) {
+        if ($satir -notmatch '^\s+(\S+\.dll)\s*$') { continue }
+        $dll = $Matches[1].ToLowerInvariant()
+        if ($gorulen[$dll]) { continue }
+        $gorulen[$dll] = $true
+        $kaynak = @("$Gst\bin\$dll", "$crt\$dll") | Where-Object { Test-Path $_ } | Select-Object -First 1
+        if ($kaynak) {
+            Copy-Item $kaynak $Hedef
+            $kuyruk.Enqueue($kaynak)
+        } elseif ($dll -match '^(vcruntime|msvcp|concrt|vcomp)') {
+            $eksik += "$dll <- $(Split-Path $dosya -Leaf)"
+        } elseif ($dll -notmatch '^(api|ext)-ms-' -and -not (Test-Path "$env:windir\System32\$dll")) {
+            $eksik += "$dll <- $(Split-Path $dosya -Leaf)"
+        }
+    }
+}
+if ($eksik) { throw "Pakete konamayan bağımlılık: $($eksik -join ', ')" }
+
+# Üçüncü taraf lisansları (pakete giren GStreamer bileşenleri)
+foreach ($l in 'gstreamer-1.0', 'gst-plugins-base-1.0', 'gst-plugins-bad-1.0', 'ffmpeg', 'glib',
+    'libsoup', 'libxml2', 'openssl', 'sqlite3', 'libpsl', 'nghttp2', 'orc', 'libffi', 'proxy-libintl', 'pcre2', 'zlib', 'bzip2') {
+    $k = "$Gst\share\licenses\$l"
+    if (Test-Path $k) { Copy-Item $k "$Hedef\lisanslar\$l" -Recurse }
+    else { Write-Host "  lisans klasörü yok: $l" -ForegroundColor Yellow }
+}
+
+$zip = Join-Path $Dagitim "$Ad.zip"
+if (Test-Path $zip) { Remove-Item -Force $zip }
+Compress-Archive -Path $Hedef -DestinationPath $zip
+$mb = [math]::Round((Get-ChildItem $Hedef -Recurse -File | Measure-Object Length -Sum).Sum / 1MB, 1)
+Write-Host "Paket: $Hedef ($mb MB)" -ForegroundColor Green
+Write-Host "Zip:   $zip ($([math]::Round((Get-Item $zip).Length / 1MB, 1)) MB)" -ForegroundColor Green
+if (-not $Kur) { return }
+
+# ---- Kurulum: depo içindeki uygulama\ klasörü + kısayollar (her şey tek yerde). Zip'e girmez: giriş çerezlerini içerir.
+$Kurulu = Join-Path $Kok 'uygulama'
+$calisan = Get-Process rustkicket, rustkicket-giris -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$Kurulu\*" }
+if ($calisan) { throw 'RustKicket şu an açık. Kapatıp yeniden deneyin.' }
+New-Item -ItemType Directory -Force $Kurulu | Out-Null
+# Eski kitaplıklar kalmasın. rustkicket-giris.exe.WebView2 (giriş penceresinin verisi) korunur.
+Get-ChildItem $Kurulu -File -Filter *.dll | Remove-Item -Force
+foreach ($k in 'lib', 'lisanslar') { if (Test-Path "$Kurulu\$k") { Remove-Item -Recurse -Force "$Kurulu\$k" } }
+Copy-Item "$Hedef\*" $Kurulu -Recurse -Force
+$kabuk = New-Object -ComObject WScript.Shell
+foreach ($yer in 'Desktop', 'Programs') {
+    $k = $kabuk.CreateShortcut((Join-Path ([Environment]::GetFolderPath($yer)) 'RustKicket.lnk'))
+    $k.TargetPath = "$Kurulu\rustkicket.exe"
+    $k.WorkingDirectory = $Kurulu
+    $k.IconLocation = "$Kurulu\rustkicket.exe,0"
+    $k.Description = 'RustKicket - Kick istemcisi'
+    $k.Save()
+}
+Write-Host "Kuruldu: $Kurulu\rustkicket.exe" -ForegroundColor Green

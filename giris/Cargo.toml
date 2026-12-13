@@ -1,0 +1,21 @@
+[package]
+name = "rustkicket-giris"
+description = "RustKicket oturum açma yardımcısı: Kick'in giriş sayfasını gömülü tarayıcıda açar, oturum çerezini okur ve çıkar. Yalnızca giriş sırasında çalışır."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+wry = "0.58"
+tao = "0.38"
+
+# Çıkışta Kick çerezlerini silmek için WebView2'nin kendi çerez yöneticisi (wry'nin zaten kullandığı sürümler;
+# wry'nin delete_cookie'si ".kick.com" alan çerezlerini silemiyor)
+[target.'cfg(windows)'.dependencies]
+webview2-com = "0.39"
+windows-core = "0.62"
+
+# Exe simgesi ve sürüm bilgisi
+[build-dependencies]
+winresource = "0.1"

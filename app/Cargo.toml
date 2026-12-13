@@ -1,0 +1,58 @@
+[package]
+name = "rustkicket"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+default-run = "rustkicket"
+description = "Kick için hafif, reklamsız, telemetrisiz Windows masaüstü istemcisi"
+
+[dependencies]
+# Arayüz: glow (OpenGL) — wgpu'dan daha küçük; ileride video karelerini doğrudan çizmeye uygun
+# default_fonts kapalı: yerine küçültülmüş Inter gömülü (daha az bellek, daha modern görünüm)
+eframe = { version = "0.38", default-features = false, features = ["glow", "clipboard", "accesskit"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "std"] }
+tracing-appender = "0.2"
+# Ağ: resmî Kick API (ring: Windows'ta ek derleyici gerektirmez)
+tokio = { version = "1", default-features = false, features = ["rt-multi-thread", "macros", "sync", "time", "net", "io-util"] }
+reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider", "json", "form", "query", "gzip"] }
+# gzip: sunucu destekliyorsa API yanıtları ve uzun HLS listeleri sıkıştırılmış iner (daha az ağ trafiği)
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+# Küçük resimleri arka planda çözüp küçültmek için (zaten bağımlılık ağacında var)
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp", "gif"] }
+
+# Video (Aşama 3): GStreamer. `--no-default-features` ile videosuz derlenebilir.
+gstreamer = { version = "0.25", optional = true }
+gstreamer-app = { version = "0.25", optional = true }
+gstreamer-video = { version = "0.25", optional = true }
+# Canlı sohbet (Centrifugo WebSocket)
+tokio-tungstenite = { version = "0.30", default-features = false, features = ["connect", "rustls-tls-webpki-roots"] }
+futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
+getrandom = "0.4"
+# OAuth PKCE
+sha2 = "0.11"
+base64 = "0.23"
+# Yerel veri (favoriler): SQLite, uygulamaya gömülü derlenir
+rusqlite = { version = "0.43", features = ["bundled"] }
+ar-reshaper = "1.5.0"
+unicode-bidi = "0.3.18"
+
+[features]
+default = ["video"]
+video = ["dep:gstreamer", "dep:gstreamer-app", "dep:gstreamer-video"]
+
+[target.'cfg(windows)'.dependencies]
+# Client Secret'ı Windows Kimlik Bilgisi Yöneticisi'nde saklamak için (zaten bağımlılık ağacında var)
+# Diagnostics_Debug + LibraryLoader: yerel çökme kaydı (logging.rs — işlenmemiş özel durum süzgeci, modül+uzaklık)
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security_Credentials", "Win32_System_JobObjects", "Win32_System_Diagnostics_Debug", "Win32_System_LibraryLoader", "Win32_System_Kernel"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+# Yalnızca geliştirme ortamında (Linux) derleme için; Windows'ta kullanılmaz
+eframe = { version = "0.38", default-features = false, features = ["x11"] }
+
+# Exe simgesi ve sürüm bilgisi
+[build-dependencies]
+winresource = "0.1"

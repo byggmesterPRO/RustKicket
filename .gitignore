@@ -1,0 +1,26 @@
+# Derleme ve paket çıktıları
+target/
+/dagitim/
+/uygulama/
+/raporlar/
+*.log
+*.pdb
+*.dmp
+
+# Yerel çalışma notları (depoya eklenmez)
+/notlar/
+
+# Gizli bilgi ve kişisel veri
+.env
+.env.*
+*.db
+*.db-*
+/ayarlar.json
+/uclar.json
+*.WebView2/
+
+# Düzenleyici ve işletim sistemi
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
