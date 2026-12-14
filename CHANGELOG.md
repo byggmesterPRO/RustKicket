@@ -10,6 +10,8 @@ New changes go under `## [Unreleased]`, in the matching section: **Added**, **Ch
 
 ## [Unreleased]
 
+## [0.3.1] — 2026-12-14
+
 ### Fixed
 
 - Bug fixes and stability improvements.
