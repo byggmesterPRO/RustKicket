@@ -27,9 +27,9 @@ pub struct Ayarlar {
     pub kalite: String,
     /// Ses modu: görüntü çözülmez/çizilmez, yalnızca ses (düşük işlemci ve bellek). false = video
     pub ses_modu: bool,
-    /// Canlı gecikme modu: true = düşük gecikme (varsayılan), false = kararlı (önceki oynatma davranışı)
-    /// Gerçek Kick'te (5 Ara raporu) düşük gecikme 6 sn açılış + 9–10 sn gecikme verdi, kararlı ~1 sn açılış →
-    /// varsayılan kararlı. Eski kayıttaki `dusuk_gecikme: true` okunmasın diye ad değişti.
+    /// Canlı gecikme modu: true = düşük gecikme, false = kararlı. İlk açılışta düşük gecikme (kullanıcı kararı,
+    /// 14 Ara); seçim değişince ayarlar.json'a yazılır ve korunur. (5 Ara'da varsayılan kararlıydı: o ölçümde düşük
+    /// gecikme 6 sn açılış verdi.) Eski kayıttaki `dusuk_gecikme: true` okunmasın diye ad değişti.
     #[serde(rename = "dusuk_gecikme_v2")]
     pub dusuk_gecikme: bool,
     /// Kullanıcının kendi Kick geliştirici uygulamasının Client ID'si (gizli değildir)
@@ -75,7 +75,7 @@ impl Default for Ayarlar {
             sessiz: false,
             kalite: String::new(),
             ses_modu: false,
-            dusuk_gecikme: false,
+            dusuk_gecikme: true,
             client_id: String::new(),
             tema: crate::ui::tema::TemaTuru::Amoled,
             arayuz_boyutu: 1.0,
@@ -201,12 +201,12 @@ mod testler {
         // Dosya yok: İngilizce + AMOLED Siyah
         let yol = gecici_yol("ilk");
         let a = Ayarlar::yukle(&yol);
-        assert_eq!((a.dil, a.tema), (Dil::English, crate::ui::tema::TemaTuru::Amoled));
+        assert_eq!((a.dil, a.tema, a.dusuk_gecikme), (Dil::English, crate::ui::tema::TemaTuru::Amoled, true));
         // Kullanıcının seçimi kaydedilir ve sonraki açılışta korunur
-        let secim = Ayarlar { dil: Dil::Turkce, tema: crate::ui::tema::TemaTuru::Beyaz, ..a };
+        let secim = Ayarlar { dil: Dil::Turkce, tema: crate::ui::tema::TemaTuru::Beyaz, dusuk_gecikme: false, ..a };
         secim.kaydet(&yol).unwrap();
         let b = Ayarlar::yukle(&yol);
-        assert_eq!((b.dil, b.tema), (Dil::Turkce, crate::ui::tema::TemaTuru::Beyaz));
+        assert_eq!((b.dil, b.tema, b.dusuk_gecikme), (Dil::Turkce, crate::ui::tema::TemaTuru::Beyaz, false));
     }
 
     #[test]

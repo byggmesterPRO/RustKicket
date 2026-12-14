@@ -50,6 +50,16 @@ pub fn kick_resmi_mi(url: &str) -> bool {
     !sunucu.contains(['@', ':']) && (sunucu == "kick.com" || sunucu.ends_with(".kick.com"))
 }
 
+/// Kozmetik/seviye rozetlerinin asıl resimleri çok büyük olabiliyor (ör. 3087x3087 PNG: açınca ~38 MB). Kick'in
+/// resim sunucusu (ext.cdn.kick.com) `?width=` ile küçültülmüş sürüm verir (kick.com da böyle ister): 36 px istenir.
+fn kucuk_rozet_adresi(url: &str) -> String {
+    if url.starts_with("https://ext.cdn.kick.com/") && !url.contains('?') {
+        format!("{url}?width=36")
+    } else {
+        url.to_string()
+    }
+}
+
 /// `sender.identity` içindeki `badges` ve `badges_v2` → sıralı rozet listesi (sort_order; en çok 4)
 fn rozetleri_ayristir(kimlik: Option<&Value>) -> Vec<Rozet> {
     let Some(k) = kimlik else { return Vec::new() };
@@ -73,7 +83,7 @@ fn rozetleri_ayristir(kimlik: Option<&Value>) -> Vec<Rozet> {
             (Some(a), _) => a.to_string(),
             _ => String::new(),
         };
-        v.push((sira(b), Rozet::Resim { url: url.to_string(), ad }));
+        v.push((sira(b), Rozet::Resim { url: kucuk_rozet_adresi(url), ad }));
     }
     // Sınır aşılırsa önce kozmetik/seviye resimleri düşer: kanal (abone) ve rol rozetleri her zaman kalır
     let resimli = v.iter().filter(|(_, r)| matches!(r, Rozet::Resim { .. })).count();
@@ -416,9 +426,9 @@ mod testler {
         assert_eq!(
             r,
             vec![
-                Rozet::Resim { url: "https://ext.cdn.kick.com/chat/badges/55_2.png".into(), ad: "Lv. 55".into() },
+                Rozet::Resim { url: "https://ext.cdn.kick.com/chat/badges/55_2.png?width=36".into(), ad: "Lv. 55".into() },
                 Rozet::Tur("moderator".into()),
-                Rozet::Resim { url: "https://ext.cdn.kick.com/chat/badges/Flyby_1.png".into(), ad: "Flyby".into() },
+                Rozet::Resim { url: "https://ext.cdn.kick.com/chat/badges/Flyby_1.png?width=36".into(), ad: "Flyby".into() },
                 Rozet::Abone { ay: 14 },
             ]
         );

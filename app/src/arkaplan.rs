@@ -788,6 +788,9 @@ async fn bayt_indir(http: &reqwest::Client, url: &str) -> Result<(Vec<u8>, Strin
     Ok((bayt, tur))
 }
 
+/// Rozet resminin açılmasına izin verilen en büyük kenar (piksel); daha büyüğü hiç çözülmez
+const ROZET_EN_FAZLA: u32 = 256;
+
 /// İndirir, çözer ve küçültür (bellek kullanımını düşük tutmak için).
 async fn resim_indir(http: &reqwest::Client, url: &str, boyut: ResimTuru) -> Option<egui::ColorImage> {
     // Avatar, kapak ve emoteler diskte önbelleklenir; canlı küçük resimler (sık değişir) her zaman indirilir
@@ -835,6 +838,15 @@ async fn resim_indir(http: &reqwest::Client, url: &str, boyut: ResimTuru) -> Opt
     };
     let url2 = url.to_string();
     tokio::task::spawn_blocking(move || {
+        // Rozet küçük çizilir: asıl boyutu çok büyükse (sunucu küçültmediyse) açılmaz; açmak bir anlığına onlarca MB
+        // bellek ister. Boyut, resim çözülmeden başlığından okunur.
+        if boyut == ResimTuru::Rozet {
+            let boyutlar = image::ImageReader::new(std::io::Cursor::new(&bayt[..])).with_guessed_format().ok().and_then(|r| r.into_dimensions().ok());
+            if boyutlar.is_none_or(|(w, h)| w > ROZET_EN_FAZLA || h > ROZET_EN_FAZLA) {
+                resim_tanisi(&url2, &format!("rozet çok büyük ya da okunamadı: {boyutlar:?}"));
+                return None;
+            }
+        }
         let img = match image::load_from_memory(&bayt) {
             Ok(i) => i,
             Err(e) => {

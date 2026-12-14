@@ -18,7 +18,8 @@ New changes go under `## [Unreleased]`, in the matching section: **Added**, **Ch
 ### Fixed
 
 - Chat now shows channel subscriber badges and Kick badges.
-- First launch now uses English and the AMOLED Black theme.
+- First launch now uses English, the AMOLED Black theme and Low latency mode.
+- Chat badges use less memory.
 - Removed the Technology section from Settings → About.
 
 ## [0.3.0] — 2026-12-13
