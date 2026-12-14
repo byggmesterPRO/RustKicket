@@ -75,6 +75,18 @@ fn rozetleri_ayristir(kimlik: Option<&Value>) -> Vec<Rozet> {
         };
         v.push((sira(b), Rozet::Resim { url: url.to_string(), ad }));
     }
+    // Sınır aşılırsa önce kozmetik/seviye resimleri düşer: kanal (abone) ve rol rozetleri her zaman kalır
+    let resimli = v.iter().filter(|(_, r)| matches!(r, Rozet::Resim { .. })).count();
+    let mut fazla = v.len().saturating_sub(EN_COK_ROZET).min(resimli);
+    if fazla > 0 {
+        // En sonda sıralananlar (büyük sort_order) önce düşer
+        v.sort_by_key(|(s, _)| std::cmp::Reverse(*s));
+        v.retain(|(_, r)| {
+            let at = fazla > 0 && matches!(r, Rozet::Resim { .. });
+            fazla -= at as usize;
+            !at
+        });
+    }
     v.sort_by_key(|(s, _)| *s);
     v.into_iter().map(|(_, r)| r).take(EN_COK_ROZET).collect()
 }
@@ -410,6 +422,13 @@ mod testler {
                 Rozet::Abone { ay: 14 },
             ]
         );
+        // Çok kozmetik rozet olsa da abone rozeti düşmez
+        let cok = json!({"badges":[{"type":"subscriber","count":3,"sort_order":9}],
+            "badges_v2":(0..6).map(|i| json!({"name":format!("k{i}"),"image_url":format!("https://ext.cdn.kick.com/{i}.png"),"sort_order":i})).collect::<Vec<_>>()});
+        let r = rozetleri_ayristir(Some(&cok));
+        assert_eq!(r.len(), 4);
+        assert_eq!(r.last(), Some(&Rozet::Abone { ay: 3 }));
+        assert!(matches!(&r[0], Rozet::Resim { ad, .. } if ad == "k0"));
         assert!(kick_resmi_mi("https://files.kick.com/channel_subscriber_badges/1/original.png"));
         assert!(!kick_resmi_mi("https://kick.com.kotu.test/a.png"));
         assert!(!kick_resmi_mi("https://user@kotu.test/a.png"));
