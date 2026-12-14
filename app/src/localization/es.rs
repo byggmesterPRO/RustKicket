@@ -272,8 +272,6 @@ pub fn ceviri(m: M) -> &'static str {
         M::OzSes => "Escucha solo el audio: no se descarga vídeo, ahorrando CPU y datos.",
         M::OzKisiselBaslik => "A tu medida",
         M::OzKisisel => "Tres temas, escala de interfaz ajustable y seis idiomas.",
-        M::HakkindaTeknoloji => "Tecnología",
-        M::HakkindaTeknolojiAciklama => "La interfaz se dibuja con egui, el vídeo se reproduce con GStreamer y tu lista de seguidos se guarda en una base de datos SQLite local. WebView2 solo se ejecuta durante el inicio de sesión, en una ventana aparte.",
         M::HakkindaBagimsiz => "RustKicket es un proyecto independiente; no está afiliado ni respaldado por Kick. Kick es una marca registrada de su propietario.",
         M::YerelFavoriler => "Favoritos locales",
         M::YerelFavoriNot => "Guardado en este ordenador · sin iniciar sesión",

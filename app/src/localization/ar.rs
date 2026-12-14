@@ -273,8 +273,6 @@ pub fn ceviri(m: M) -> &'static str {
         M::OzSes => "استمع إلى الصوت فقط: لا يُنزَّل الفيديو، فتوفّر المعالج والبيانات.",
         M::OzKisiselBaslik => "على مقاسك",
         M::OzKisisel => "ثلاثة سمات، وحجم واجهة قابل للتعديل، وست لغات.",
-        M::HakkindaTeknoloji => "التقنية",
-        M::HakkindaTeknolojiAciklama => "تُرسم الواجهة بـ egui، ويُشغَّل الفيديو عبر GStreamer، وتُحفظ قائمة المتابعة في قاعدة بيانات SQLite محلية. لا يعمل WebView2 إلا أثناء تسجيل الدخول، في نافذة منفصلة.",
         M::HakkindaBagimsiz => "RustKicket مشروع مستقل؛ لا يرتبط بـ Kick ولا تعتمده Kick. Kick علامة تجارية لمالكها.",
         M::YerelFavoriler => "المفضلة المحلية",
         M::YerelFavoriNot => "محفوظة على هذا الكمبيوتر · دون تسجيل دخول",

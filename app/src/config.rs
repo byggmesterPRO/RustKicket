@@ -66,7 +66,9 @@ pub struct Ayarlar {
 impl Default for Ayarlar {
     fn default() -> Self {
         Ayarlar {
-            dil: Dil::Turkce,
+            // İlk açılış: İngilizce ve AMOLED Siyah. Kullanıcı değiştirince ayarlar.json'a yazılır ve korunur (dosyada
+            // alan varsa varsayılan kullanılmaz; uygulama her açılışta ayarları kaydettiği için eski kurulumlar etkilenmez).
+            dil: Dil::English,
             sol_panel_acik: true,
             sohbet_paneli_acik: true,
             ses: 0.8,
@@ -75,7 +77,7 @@ impl Default for Ayarlar {
             ses_modu: false,
             dusuk_gecikme: false,
             client_id: String::new(),
-            tema: crate::ui::tema::TemaTuru::Siyah,
+            tema: crate::ui::tema::TemaTuru::Amoled,
             arayuz_boyutu: 1.0,
             gozat_diller: Vec::new(),
             son_hesap: None,
@@ -192,6 +194,19 @@ mod testler {
         let a = Ayarlar { ses: 0.3, sohbet_paneli_acik: false, client_id: "abc".into(), ..Default::default() };
         a.kaydet(&yol).unwrap();
         assert_eq!(Ayarlar::yukle(&yol), a);
+    }
+
+    #[test]
+    fn ilk_acilis_ingilizce_amoled_secim_korunur() {
+        // Dosya yok: İngilizce + AMOLED Siyah
+        let yol = gecici_yol("ilk");
+        let a = Ayarlar::yukle(&yol);
+        assert_eq!((a.dil, a.tema), (Dil::English, crate::ui::tema::TemaTuru::Amoled));
+        // Kullanıcının seçimi kaydedilir ve sonraki açılışta korunur
+        let secim = Ayarlar { dil: Dil::Turkce, tema: crate::ui::tema::TemaTuru::Beyaz, ..a };
+        secim.kaydet(&yol).unwrap();
+        let b = Ayarlar::yukle(&yol);
+        assert_eq!((b.dil, b.tema), (Dil::Turkce, crate::ui::tema::TemaTuru::Beyaz));
     }
 
     #[test]

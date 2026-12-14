@@ -146,6 +146,9 @@ pub enum ResimTuru {
     Kapak,
     /// Emote: yükseklik 28, en fazla 84 genişlik
     Emote,
+    /// Sohbet rozeti (kanal abone rozeti, seviye, kozmetik): en fazla 36x36 (ekranda 16 px; yüksek DPI için iki kat).
+    /// Diske YAZILMAZ: yalnızca bellekte, izlenen sohbet süresince; çizilmeyince bellekten atılır.
+    Rozet,
 }
 
 impl Isci {
@@ -793,6 +796,7 @@ async fn resim_indir(http: &reqwest::Client, url: &str, boyut: ResimTuru) -> Opt
         ResimTuru::Avatar => Some("avatar"),
         ResimTuru::Kapak => Some("kapak"),
         ResimTuru::Emote => Some("emote"),
+        ResimTuru::Rozet => None,
     };
     if let Some(t) = onbellek_turu {
         let u = url.to_string();
@@ -844,6 +848,7 @@ async fn resim_indir(http: &reqwest::Client, url: &str, boyut: ResimTuru) -> Opt
             ResimTuru::Avatar => img.resize_to_fill(64, 64, image::imageops::FilterType::Triangle),
             ResimTuru::Kapak => img.resize_to_fill(180, 240, image::imageops::FilterType::Triangle),
             ResimTuru::Emote => img.resize(84, 28, image::imageops::FilterType::Triangle),
+            ResimTuru::Rozet => img.resize(36, 36, image::imageops::FilterType::Triangle),
         }
         .to_rgba8();
         let (w, h) = kucuk.dimensions();

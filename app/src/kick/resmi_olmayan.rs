@@ -32,6 +32,9 @@ pub struct KanalV2 {
     pub etiketler: Vec<String>,
     /// Canlı yayının küçük resmi (varsa)
     pub kucuk_resim: Option<String>,
+    /// Kanalın kendi abone rozetleri: (en az kaç ay, resim adresi), aya göre artan. Sohbette abonelik süresine göre
+    /// en yüksek uygun rozet gösterilir. Yalnızca kick.com sunucularındaki resimler.
+    pub abone_rozetleri: Vec<(u32, String)>,
 }
 
 /// Sosyal bağlantının tarayıcıda açılacak adresi
@@ -170,6 +173,31 @@ pub async fn takip_edilenler(http: &reqwest::Client, anahtar: &str) -> Result<Ve
     Ok(hepsi)
 }
 
+/// `subscriber_badges` → (ay, resim adresi), aya göre artan
+fn abone_rozetleri(v: &Value) -> Vec<(u32, String)> {
+    let mut r: Vec<(u32, String)> = v
+        .get("subscriber_badges")
+        .and_then(|x| x.as_array())
+        .into_iter()
+        .flatten()
+        .filter_map(|b| {
+            let ay = b.get("months")?.as_u64()?.min(u32::MAX as u64) as u32;
+            let url = b.pointer("/badge_image/src").and_then(|x| x.as_str()).filter(|u| crate::kick::sohbet::kick_resmi_mi(u))?;
+            Some((ay, url.to_string()))
+        })
+        .collect();
+    r.sort_by_key(|(ay, _)| *ay);
+    r
+}
+
+impl KanalV2 {
+    /// `ay` aylık aboneye gösterilecek kanal rozeti: süresi `ay`ı geçmeyen en yüksek rozet (Kick'in seçimiyle aynı;
+    /// ör. 14 ay → 12 aylık rozet). Kanalın rozeti yoksa None.
+    pub fn abone_rozeti(&self, ay: u32) -> Option<&str> {
+        self.abone_rozetleri.iter().rev().find(|(m, _)| *m <= ay).or(self.abone_rozetleri.first()).map(|(_, u)| u.as_str())
+    }
+}
+
 pub fn ayristir(slug: &str, v: &Value) -> KanalV2 {
     let ls = v.get("livestream").filter(|l| !l.is_null());
     KanalV2 {
@@ -214,6 +242,7 @@ pub fn ayristir(slug: &str, v: &Value) -> KanalV2 {
             .and_then(|l| ["/thumbnail/url", "/thumbnail/src", "/thumbnail"].iter().find_map(|p| l.pointer(p).and_then(|x| x.as_str())))
             .and_then(crate::arkaplan::resim_adresi)
             .map(|u| u.replace("height=720", "height=360")),
+        abone_rozetleri: abone_rozetleri(v),
     }
 }
 
@@ -282,6 +311,18 @@ mod testler {
         assert_eq!(sosyal_adres("discord", "invite/r7UvkPt"), "https://discord.gg/r7UvkPt");
         assert_eq!(sosyal_adres("twitter", "@burhimum"), "https://x.com/burhimum");
         assert!(!ayristir("x", &json!({"verified": null})).onayli);
+        // Abone rozetleri (kick.com yanıtının biçimi, 14 Ara): aya göre sıralanır, süreye göre seçilir
+        let r = |id: u32| format!("https://files.kick.com/channel_subscriber_badges/{id}/conversion/original-fullsize.png");
+        let k4 = ayristir("x", &json!({"subscriber_badges":[
+            {"id":12,"months":12,"badge_image":{"srcset":"","src":r(12)}},
+            {"id":1,"months":1,"badge_image":{"srcset":"","src":r(1)}},
+            {"id":6,"months":6,"badge_image":{"srcset":"","src":r(6)}},
+            {"id":9,"months":9,"badge_image":{"src":"https://kotu.test/9.png"}}]}));
+        assert_eq!(k4.abone_rozetleri.iter().map(|(m, _)| *m).collect::<Vec<_>>(), vec![1, 6, 12]);
+        assert_eq!(k4.abone_rozeti(14), Some(r(12).as_str()));
+        assert_eq!(k4.abone_rozeti(7), Some(r(6).as_str()));
+        assert_eq!(k4.abone_rozeti(1), Some(r(1).as_str()));
+        assert_eq!(ayristir("x", &json!({})).abone_rozeti(3), None);
         let k2 = ayristir("abc", &json!({"livestream": null, "playback_url": ""}));
         assert!(!k2.canli);
         assert_eq!(k2.playback_url, None);

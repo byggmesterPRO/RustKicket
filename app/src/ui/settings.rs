@@ -334,7 +334,7 @@ fn ikonlu_dugme(ui: &mut egui::Ui, simge: Ikon, metin: &str, dis: bool, etkin: b
     cevap
 }
 
-/// Ayarlar → Hakkında: kimlik kartı, güncellemeler, ilkeler, genel bakış, özellik ızgarası, teknoloji,
+/// Ayarlar → Hakkında: kimlik kartı, güncellemeler, ilkeler, genel bakış, özellik ızgarası,
 /// bağlantılar ve yasal not
 fn hakkinda(ui: &mut egui::Ui, app: &mut Uygulama) {
     let tam = ui.available_width();
@@ -446,17 +446,6 @@ fn hakkinda(ui: &mut egui::Ui, app: &mut Uygulama) {
         // Kişiselleştirme: iki sütun genişliğinde (ızgaranın sağ kenarıyla aynı hizada)
         ozellik(ui, 2.0 * hucre_w + bosluk, 0.0, Ikon::Palet, app.m(M::OzKisiselBaslik), app.m(M::OzKisisel));
     }
-
-    // Teknoloji
-    ust_baslik(ui, app.m(M::HakkindaTeknoloji));
-    ui.horizontal_wrapped(|ui| {
-        ui.spacing_mut().item_spacing = egui::vec2(6.0, 6.0);
-        for ad in ["Rust", "egui", "GStreamer", "WebView2", "SQLite"] {
-            cip(ui, ad, false);
-        }
-    });
-    ui.add_space(6.0);
-    aciklama(ui, app.m(M::HakkindaTeknolojiAciklama));
 
     // Yasal not: soluk kutu içinde bilgi simgesiyle
     ui.add_space(BOLUM_UST);

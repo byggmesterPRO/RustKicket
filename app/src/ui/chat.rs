@@ -1,7 +1,7 @@
 //! Sağ panel: canlı sohbet (okuma: resmî olmayan Centrifugo; yazma: giriş ile).
 
 use crate::app::Uygulama;
-use crate::kick::sohbet::{Parca, SohbetDurumu};
+use crate::kick::sohbet::{Parca, Rozet, SohbetDurumu};
 use crate::kick::sohbet_kurali::{dakika_metni, saniye_metni, Kilit};
 use crate::localization::M;
 use crate::ui::ikon::{self, Ikon};
@@ -32,6 +32,21 @@ fn rozet_ciz(ui: &mut egui::Ui, ad: &str, renk: Color32) {
     let (r, _) = ui.allocate_exact_size(gal.size() + egui::vec2(8.0, 4.0), egui::Sense::hover());
     ui.painter().rect_filled(r, 4.0, renk);
     ui.painter().galley(r.min + egui::vec2(4.0, 2.0), gal, Color32::WHITE);
+}
+
+/// Resimli rozetin ekrandaki yüksekliği (Kick sohbetindeki gibi metin boyunda)
+const ROZET_H: f32 = 16.0;
+
+/// Resimli rozet: bellekteki resim hazırsa çizilir (dönüş true); değilse yer ayrılmaz (dönüş false)
+fn resim_rozeti(ui: &mut egui::Ui, a: &Uygulama, url: &str, ipucu: &str) -> bool {
+    let Some(crate::app::Resim { durum: crate::app::ResimDurumu::Hazir(d), .. }) = a.resimler.get(url) else { return false };
+    let [w, h] = d.resolution();
+    let boyut = egui::vec2(w as f32 * ROZET_H / h.max(1) as f32, ROZET_H);
+    let c = ui.add(egui::Image::from_texture(egui::load::SizedTexture::new(d.id(), boyut)));
+    if !ipucu.is_empty() {
+        c.on_hover_text(ipucu);
+    }
+    true
 }
 
 pub fn goster(app: &mut Uygulama, ui: &mut egui::Ui) {
@@ -77,8 +92,12 @@ pub fn goster(app: &mut Uygulama, ui: &mut egui::Ui) {
             }
             let bas = app.sohbet.len().saturating_sub(CIZILEN_MESAJ);
             let mut istenen: Vec<u64> = Vec::new();
+            // Bu karede çizilen ya da beklenen rozet resimleri: kare sonunda istenir / "kullanıldı" diye işaretlenir
+            // (çizilmeyen rozet birkaç dakika sonra bellekten atılır; diske hiç yazılmaz)
+            let mut rozet_resimleri: Vec<String> = Vec::new();
             // Kopyalamadan oku (her video karesinde yeniden çizilir)
             let a: &Uygulama = app;
+            let kanal = a.v2.clone();
             for m in a.sohbet.iter().skip(bas) {
                 egui::Frame::new().inner_margin(egui::Margin { left: 14, right: 10, top: 2, bottom: 2 }).show(ui, |ui| {
                     ui.spacing_mut().item_spacing = egui::vec2(4.0, 1.0);
@@ -86,8 +105,31 @@ pub fn goster(app: &mut Uygulama, ui: &mut egui::Ui) {
                     ui.spacing_mut().interact_size.y = 18.0;
                     ui.horizontal_wrapped(|ui| {
                         for r in &m.rozetler {
-                            if let Some((ad, renk)) = rozet(a, r) {
-                                rozet_ciz(ui, ad, renk);
+                            match r {
+                                Rozet::Tur(t) => {
+                                    if let Some((ad, renk)) = rozet(a, t) {
+                                        rozet_ciz(ui, ad, renk);
+                                    }
+                                }
+                                // Kanalın kendi abone rozeti (süreye göre); kanalın rozeti yoksa ya da resim henüz
+                                // gelmediyse yazılı "Abone" etiketi
+                                Rozet::Abone { ay } => {
+                                    let ipucu = format!("{} · {ay}", a.m(M::RozetAbone));
+                                    let url = kanal.as_deref().and_then(|k| k.abone_rozeti(*ay));
+                                    let cizildi = url.is_some_and(|u| resim_rozeti(ui, a, u, &ipucu));
+                                    if let Some(u) = url {
+                                        rozet_resimleri.push(u.to_string());
+                                    }
+                                    if !cizildi {
+                                        if let Some((ad, renk)) = rozet(a, "subscriber") {
+                                            rozet_ciz(ui, ad, renk);
+                                        }
+                                    }
+                                }
+                                Rozet::Resim { url, ad } => {
+                                    resim_rozeti(ui, a, url, ad);
+                                    rozet_resimleri.push(url.clone());
+                                }
                             }
                         }
                         let renk = tema::okunur(m.renk.map(|[r, g, b]| Color32::from_rgb(r, g, b)).unwrap_or(VURGU()));
@@ -120,6 +162,11 @@ pub fn goster(app: &mut Uygulama, ui: &mut egui::Ui) {
             }
             for id in istenen {
                 let _ = app.emote(id);
+            }
+            rozet_resimleri.sort_unstable();
+            rozet_resimleri.dedup();
+            for url in rozet_resimleri {
+                let _ = app.resim(&url, crate::arkaplan::ResimTuru::Rozet);
             }
             ui.add_space(6.0);
         });

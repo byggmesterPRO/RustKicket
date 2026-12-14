@@ -351,8 +351,6 @@ metinler! {
     OzSes => ("Yalnızca sesi dinleyin: görüntü indirilmez, işlemci ve internet kotası korunur.", "Listen to audio only: no video is downloaded, saving CPU and data."),
     OzKisiselBaslik => ("Size göre", "Made for you"),
     OzKisisel => ("Üç tema, ayarlanabilir arayüz ölçeği ve altı arayüz dili.", "Three themes, adjustable interface scale and six interface languages."),
-    HakkindaTeknoloji => ("Teknoloji", "Technology"),
-    HakkindaTeknolojiAciklama => ("Arayüz egui ile çizilir, video GStreamer ile oynatılır, takip listesi yerel SQLite veritabanında tutulur. WebView2 yalnızca giriş sırasında, ayrı bir pencerede çalışır.", "The interface is drawn with egui, video is played with GStreamer and your follow list is kept in a local SQLite database. WebView2 runs only during sign-in, in a separate window."),
     BaglantiDepo => ("Kaynak kodu", "Source code"),
     BaglantiSurumNotlari => ("Sürüm notları", "Release notes"),
     BaglantiSorunBildir => ("Sorun bildir", "Report an issue"),
