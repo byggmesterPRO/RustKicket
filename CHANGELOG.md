@@ -10,17 +10,9 @@ New changes go under `## [Unreleased]`, in the matching section: **Added**, **Ch
 
 ## [Unreleased]
 
-### Changed
-
-- Releases no longer include separate `.sha256` files. The SHA-256 checksums are listed in the release notes, and
-  GitHub shows one for every download.
-
 ### Fixed
 
-- Chat now shows channel subscriber badges and Kick badges.
-- First launch now uses English, the AMOLED Black theme and Low latency mode.
-- Chat badges use less memory.
-- Removed the Technology section from Settings → About.
+- Bug fixes and stability improvements.
 
 ## [0.3.0] — 2026-12-13
 

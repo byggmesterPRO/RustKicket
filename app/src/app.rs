@@ -1772,17 +1772,22 @@ impl Uygulama {
 
     pub fn emote(&mut self, id: u64) -> Option<egui::TextureHandle> {
         match self.emoteler.get(&id) {
-            Some(ResimDurumu::Hazir(d)) => Some(d.clone()),
-            Some(_) => None,
-            None => {
-                if self.emoteler.len() > 400 {
-                    self.emoteler.clear();
-                }
-                self.emoteler.insert(id, ResimDurumu::Yukleniyor);
-                self.isci.gonder(Komut::Emote { id });
-                None
+            Some(ResimDurumu::Hazir(d)) => return Some(d.clone()),
+            Some(ResimDurumu::Yukleniyor) => return None,
+            // İnemeyen emote bir süre sonra yeniden denenir (kısa ağ kesintisinde kalıcı olarak boş kalmasın)
+            Some(ResimDurumu::Yok(t)) if t.elapsed() < Duration::from_secs(RESIM_YENIDEN_SN) => return None,
+            _ => {}
+        }
+        if self.emoteler.len() > 400 {
+            // Önce başarısızları at; ekrandaki dokular ve yoldaki indirmeler korunur (hepsini silmek yeniden indirme fırtınası yapıyordu)
+            self.emoteler.retain(|_, d| !matches!(d, ResimDurumu::Yok(_)));
+            if self.emoteler.len() > 400 {
+                self.emoteler.clear();
             }
         }
+        self.emoteler.insert(id, ResimDurumu::Yukleniyor);
+        self.isci.gonder(Komut::Emote { id });
+        None
     }
 
     /// Kopma/hata sonrası artan beklemeyle yeniden dene (taze, imzalı yayın adresiyle)
