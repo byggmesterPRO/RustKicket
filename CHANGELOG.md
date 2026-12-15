@@ -64,24 +64,3 @@ New changes go under `## [Unreleased]`, in the matching section: **Added**, **Ch
 ### Fixed
 
 - The bottom of every Settings tab is no longer cut off, and cards no longer touch the scroll bar.
-
-## [0.2.2] — 2026-12-13
-
-### Fixed
-
-- On the first launch of a freshly downloaded package, picking a stream froze the window: while Windows scans the new
-  video files, preparing the video component can take up to a minute, and the interface waited for it. The window no
-  longer freezes; it shows "Preparing the video component…" and the stream starts on its own when ready.
-
-## [0.1.0] — 2026-12-13
-
-First release: Browse, watching streams, chat, sign-in with a Kick account, followed channels, 3 themes, 6 languages.
-
-### Added
-
-- Windows package that needs no installation; GStreamer is included.
-- Exe icon and version information.
-- Log and crash log: `%APPDATA%\RustKicket\gunlukler`.
-- Update check (Settings → About → Updates): new versions are checked on GitHub and their release notes are shown in
-  the app; the package is downloaded, verified and installed with one click. Settings and the session are kept.
-  The automatic check runs at most once a day and can be turned off.
