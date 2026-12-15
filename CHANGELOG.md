@@ -10,6 +10,18 @@ New changes go under `## [Unreleased]`, in the matching section: **Added**, **Ch
 
 ## [Unreleased]
 
+### Changed
+
+- Lighter playback: while a stream plays, the window is now redrawn once per video frame instead of about twice,
+  and the chat only lays out the messages that are on screen. Every frame is still shown.
+- Much lower CPU use while the window is minimized during playback (sound keeps playing; the picture is resumed
+  as soon as the window is restored).
+
+### Fixed
+
+- Settings are now saved in the background and flushed to disk safely, so a crash or power cut cannot leave a broken
+  settings file. A settings file that cannot be read is kept as `ayarlar.json.bozuk` instead of being overwritten.
+
 ## [0.3.1] — 2026-12-14
 
 ### Fixed

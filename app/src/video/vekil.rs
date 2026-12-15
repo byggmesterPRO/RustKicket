@@ -18,6 +18,7 @@
 //!   aralığıyla yeniler; 6 sn aralık canlı uçta sonraki parça adresi gecikip takılmaya yol açabiliyordu.
 //! - Listede gerçek düşük gecikmeli HLS (`EXT-X-PART`) varsa liste DEĞİŞTİRİLMEZ: GStreamer onu zaten destekler
 //!   (PART-HOLD-BACK). Desteklenmeyen hiçbir özellik zorlanmaz.
+//!
 //! Ayrıca ölçüm için ilk sunulan listenin ilk parçasının yayın saati (`EXT-X-PROGRAM-DATE-TIME`) saklanır:
 //! oynatma konumu + bu saat = oynayan karenin yayın saati → gerçek gecikme ölçülür.
 

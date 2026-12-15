@@ -50,7 +50,7 @@ mod gst_oynatici {
     use gstreamer_app as gst_app;
     use gstreamer_video as gst_video;
     use gstreamer_video::prelude::*;
-    use std::sync::atomic::{AtomicBool, Ordering};
+    use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 
     static BASLATILDI: std::sync::OnceLock<Result<(), String>> = std::sync::OnceLock::new();
 
@@ -239,6 +239,10 @@ mod gst_oynatici {
         genislik: u32,
         pub kare: Arc<Mutex<Option<egui::ColorImage>>>,
         pub olaylar: mpsc::Receiver<VideoOlayi>,
+        /// Çözülüp görüntü hattının sonuna ulaşan kare sayısı (pencere gizliyken işlenmeyenler dahil)
+        kare_sayaci: Arc<AtomicU64>,
+        /// Kare ekrana yüklenecek mi (pencere görünür). false iken kare kopyalanmaz, arayüz uyandırılmaz.
+        goruntu_gerekli: Arc<AtomicBool>,
         dur: Arc<AtomicBool>,
         /// Kullanıcı duraklattı (tampon dolunca otomatik devam etmesin)
         kullanici_durdu: Arc<AtomicBool>,
@@ -344,7 +348,7 @@ mod gst_oynatici {
     /// yalnızca küçük RGBA kare indirilir. Önceden çözülen tam boyutlu kare (1080p NV12) her karede işlemci belleğine
     /// indirilip videoconvertscale ile TEK iş parçacığında dönüştürülüyordu (videonun asıl işlemci yükü).
     /// D3D12 yoksa ya da hat kurulamazsa işlemci yolu (videoconvertscale) kullanılır.
-    fn goruntu_hatti(ctx: &egui::Context, playbin: &gst::Element, genislik: u32, kare: Arc<Mutex<Option<egui::ColorImage>>>) -> Result<(gst::Element, bool), String> {
+    fn goruntu_hatti(ctx: &egui::Context, playbin: &gst::Element, genislik: u32, kare: Arc<Mutex<Option<egui::ColorImage>>>, sayac: Arc<AtomicU64>, gorunur: Arc<AtomicBool>) -> Result<(gst::Element, bool), String> {
         let w = genislik.max(160);
         let gpu_tanimi = format!(
             "d3d12upload ! d3d12convert ! capsfilter name=olcek caps=\"video/x-raw(memory:D3D12Memory),format=RGBA,pixel-aspect-ratio=1/1,width={w}\" ! d3d12download ! video/x-raw,format=RGBA ! appsink name=hedef"
@@ -374,6 +378,15 @@ mod gst_oynatici {
             gst_app::AppSinkCallbacks::builder()
                 .new_sample(move |s| {
                     let ornek = s.pull_sample().map_err(|_| gst::FlowError::Eos)?;
+                    // Akışın canlı olduğu (donma bekçisi) kare sayacından anlaşılır: pencere gizliyken kare hiç
+                    // işlenmese de sayılır
+                    sayac.fetch_add(1, Ordering::Relaxed);
+                    if !gorunur.load(Ordering::Relaxed) {
+                        // Pencere küçültülmüş/gizli: kare ekrana yüklenmeyecek. Piksel kopyası (kare başına ekran
+                        // genişliğinde birkaç MB) ve arayüzü saniyede 60 kez uyandırma boşuna olurdu. Ses ve
+                        // çözme sürer; pencere açılınca bir sonraki kare (≤ 1/30 sn) hemen gösterilir.
+                        return Ok(gst::FlowSuccess::Ok);
+                    }
                     let tampon = ornek.buffer().ok_or(gst::FlowError::Error)?;
                     let caps = ornek.caps().ok_or(gst::FlowError::Error)?;
                     let bilgi = gst_video::VideoInfo::from_caps(caps).map_err(|_| gst::FlowError::Error)?;
@@ -389,7 +402,7 @@ mod gst_oynatici {
                         // olmadan, satır satır tek geçişte piksele çevrilir
                         let mut pikseller = Vec::with_capacity(w * h);
                         for y in 0..h {
-                            pikseller.extend(veri[y * adim..y * adim + w * 4].chunks_exact(4).map(|p| egui::Color32::from_rgba_premultiplied(p[0], p[1], p[2], p[3])));
+                            pikseller.extend(veri[y * adim..y * adim + w * 4].as_chunks::<4>().0.iter().map(|p| egui::Color32::from_rgba_premultiplied(p[0], p[1], p[2], p[3])));
                         }
                         egui::ColorImage::new([w, h], pikseller)
                     };
@@ -397,10 +410,12 @@ mod gst_oynatici {
                     if let Ok(mut k) = kare2.lock() {
                         *k = Some(img);
                     }
-                    // Sıfır gecikmeli istek şart: gecikmeli istekler eframe'de
-                    // "eskimiş" sayılıp düşebiliyor (ölçüldü: 60 karenin ~48'i
-                    // gösteriliyordu). Bu yolda 60/60 kare gösteriliyor.
-                    ctx2.request_repaint();
+                    // Hemen çizim, ama `request_repaint()` DEĞİL: egui sıfır gecikmeli her isteğe "yerleşsin diye"
+                    // İKİNCİ bir kare ekler → 60 kare/sn videoda arayüz ~110 kez çiziliyordu (ölçüldü). 1 ns gecikme
+                    // o fazladan kareyi istemez; eframe isteği işlerken süre çoktan dolduğu için çizim beklemeden
+                    // başlar. (1 ms gibi gerçek bir gecikme Windows zamanlayıcısı yüzünden ~15 ms bekletip kare
+                    // kaçırıyordu: 60 karenin ~48'i gösteriliyordu.)
+                    ctx2.request_repaint_after(std::time::Duration::from_nanos(1));
                     Ok(gst::FlowSuccess::Ok)
                 })
                 .build(),
@@ -412,6 +427,7 @@ mod gst_oynatici {
     impl Oynatici {
         /// `yalniz_ses`: SES MODU — görüntü hattı hiç kurulmaz (çözücü, renk dönüştürme, ölçekleme, doku yükleme
         /// yok); playbin yalnızca sesi çözer. Çağıran ayrıca yalnızca-ses varyantına kilitler (görüntü indirilmez).
+        #[allow(clippy::too_many_arguments)]
         pub fn baslat(ctx: egui::Context, uri: &str, ses: f64, sessiz: bool, genislik: u32, bant: Option<u64>, yalniz_ses: bool, gmod: super::GecikmeModu) -> Result<Oynatici, String> {
             Self::kur(ctx, uri, ses, sessiz, genislik, bant, yalniz_ses, gmod, false)
         }
@@ -442,6 +458,8 @@ mod gst_oynatici {
             }
             let playbin = gst::ElementFactory::make("playbin3").property("uri", &uri).build().map_err(|e| e.to_string())?;
             let kare: Arc<Mutex<Option<egui::ColorImage>>> = Arc::new(Mutex::new(None));
+            let kare_sayaci = Arc::new(AtomicU64::new(0));
+            let goruntu_gerekli = Arc::new(AtomicBool::new(true));
             let olcek = if yalniz_ses {
                 // video/text bayrakları kaldırılır: görüntü akışı seçilmez, çözülmez
                 playbin.set_property_from_str("flags", "audio+soft-volume");
@@ -451,7 +469,7 @@ mod gst_oynatici {
                 // videonun üstüne kendi yazı tipiyle çiziyor ve eksik glifler "06 29" gibi kutucuklar olarak
                 // görünüyordu. Metin izi seçilmez, çözülmez, çizilmez (biraz da işlemci tasarrufu).
                 playbin.set_property_from_str("flags", "video+audio+soft-volume");
-                Some(goruntu_hatti(&ctx, &playbin, genislik, kare.clone())?)
+                Some(goruntu_hatti(&ctx, &playbin, genislik, kare.clone(), kare_sayaci.clone(), goruntu_gerekli.clone())?)
             };
             let (olcek, gpu) = match olcek {
                 Some((o, g)) => (Some(o), g),
@@ -612,12 +630,22 @@ mod gst_oynatici {
             }
             CANLI_HAT.fetch_add(1, Ordering::Relaxed);
             let ad = if onizleme { "önizleme hattı" } else { "video hattı" };
-            Ok(Oynatici { playbin, olcek, gpu, genislik, kare, olaylar, dur, kullanici_durdu, demux, kilit, birikmis_bekleme, vekil, dusuk, yeniden_tampon, veri_yolu_is: Some(veri_yolu_is), ad })
+            Ok(Oynatici { playbin, olcek, gpu, genislik, kare, olaylar, kare_sayaci, goruntu_gerekli, dur, kullanici_durdu, demux, kilit, birikmis_bekleme, vekil, dusuk, yeniden_tampon, veri_yolu_is: Some(veri_yolu_is), ad })
         }
 
         pub fn ses_ayarla(&self, ses: f64, sessiz: bool) {
             self.playbin.set_property("volume", ses.clamp(0.0, 1.0));
             self.playbin.set_property("mute", sessiz);
+        }
+
+        /// Pencere görünür mü: değilse kareler dönüştürülüp arayüze gönderilmez (ses ve çözme sürer)
+        pub fn goruntu_gerekli(&self, gerekli: bool) {
+            self.goruntu_gerekli.store(gerekli, Ordering::Relaxed);
+        }
+
+        /// Şimdiye kadar gelen kare sayısı: değiştiyse görüntü akıyor (pencere gizliyken de artar)
+        pub fn kare_sayisi(&self) -> u64 {
+            self.kare_sayaci.load(Ordering::Relaxed)
         }
 
         /// Çözülen karenin genişliği (yükseklik en-boy oranına göre otomatik)
@@ -801,6 +829,7 @@ mod gst_oynatici {
         pub olaylar: mpsc::Receiver<VideoOlayi>,
     }
     impl Oynatici {
+        #[allow(clippy::too_many_arguments)]
         pub fn baslat(_: egui::Context, _: &str, _: f64, _: bool, _: u32, _: Option<u64>, _: bool, _: super::GecikmeModu) -> Result<Oynatici, String> {
             Err(hazir_mi().unwrap_err())
         }
@@ -812,6 +841,10 @@ mod gst_oynatici {
             std::time::Duration::ZERO
         }
         pub fn ses_ayarla(&self, _: f64, _: bool) {}
+        pub fn goruntu_gerekli(&self, _: bool) {}
+        pub fn kare_sayisi(&self) -> u64 {
+            0
+        }
         pub fn genislik_ayarla(&mut self, _: u32) {}
         pub fn genislik(&self) -> u32 {
             0

@@ -10,6 +10,7 @@
 //! - Windows'ta işlenmemiş özel durum süzgeci: kod, adres, modül+uzaklık, iş parçacığı adı `cokme.log`'a yazılır,
 //!   sonra Windows'un kendi işleyişi sürer (WER / `%LOCALAPPDATA%\CrashDumps` dökümü yine oluşur);
 //! - oturum işareti: temiz kapanmayan önceki oturum açılışta günlüğe "beklenmedik kapanma" olarak yazılır.
+//!
 //! `cokme.log` yalnızca yereldir, gönderilmez (gizlilik kuralı).
 
 use std::io::Write;

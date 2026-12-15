@@ -295,6 +295,8 @@ pub struct Uygulama {
     son_kare: Instant,
     /// Bu oynatıcıdan en az bir görüntü karesi geldi mi
     kare_geldi: bool,
+    /// Oynatıcının kare sayacının son görülen değeri (pencere gizliyken kareler işlenmez ama sayılır)
+    son_kare_sayisi: u64,
     /// Oynatıcı, video bileşeninin hazırlanmasını bekliyor (ne zamandan beri)
     pub video_bekliyor: Option<Instant>,
     /// Canlı gecikmenin son ölçüldüğü an (her karede değil, yarım saniyede bir ölçülür)
@@ -364,6 +366,7 @@ impl Uygulama {
             pencere_gizli: false,
             son_kare: Instant::now(),
             kare_geldi: false,
+            son_kare_sayisi: 0,
             video_bekliyor: None,
             gecikme_olcum: None,
             secili: None,
@@ -1694,6 +1697,7 @@ impl Uygulama {
                 self.oynatma_baslangic = None;
                 self.son_kare = Instant::now();
                 self.kare_geldi = false;
+                self.son_kare_sayisi = 0;
                 self.kararlilik_baslangic = Instant::now();
                 self.video_durumu = VideoDurumu::Hazirlaniyor;
             }
@@ -1853,15 +1857,22 @@ impl Uygulama {
             while let Ok(o) = v.olaylar.try_recv() {
                 olaylar.push(o);
             }
+            // Pencere gizliyken oynatıcı kareyi hiç hazırlamaz (kopya ve uyandırma yok); görününce yeniden başlar
+            v.goruntu_gerekli(!self.pencere_gizli);
             let kare = v.kare.lock().ok().and_then(|mut k| k.take());
             if let Some(img) = kare {
                 test_kancasi::video_karesi();
-                if let Some(t) = self.izleme_istegi.take() {
-                    tracing::info!("açılış: ilk video karesi ({} ms, kanal seçiminden)", t.elapsed().as_millis());
-                }
-                // Pencere gizliyken kare ekrana yüklenmez (çizim yok: yüklemeler birikirdi)
+                // Gizlenmeden hemen önce hazırlanmış kare: ekrana yüklenmez (çizim yok: yüklemeler birikirdi)
                 if !self.pencere_gizli {
                     crate::video::doku_guncelle(ctx, &mut self.video_doku, "video", img);
+                }
+            }
+            // Görüntü akıyor mu: kare sayacı (pencere gizliyken de artar; donma bekçisi gizliyken yanılmasın)
+            let sayi = v.kare_sayisi();
+            if sayi != self.son_kare_sayisi {
+                self.son_kare_sayisi = sayi;
+                if let Some(t) = self.izleme_istegi.take() {
+                    tracing::info!("açılış: ilk video karesi ({} ms, kanal seçiminden)", t.elapsed().as_millis());
                 }
                 self.son_kare = Instant::now();
                 self.kare_geldi = true;
@@ -2072,10 +2083,9 @@ impl Uygulama {
     }
 
     /// Ses/panel gibi küçük tercihler: bildirim göstermeden kaydet
+    /// Arka planda yazılır: ses kaydırıcısı, panel aç/kapa gibi sık değişimlerde arayüz diski beklemez
     pub fn ayarlari_kaydet_sessiz(&mut self) {
-        if let Err(e) = self.ayarlar.kaydet(&self.ayar_yolu) {
-            tracing::error!("ayarlar kaydedilemedi: {e}");
-        }
+        self.ayarlar.arkada_kaydet(&self.ayar_yolu);
     }
 
     /// Ayarlar penceresindeki Kaydet: Client ID dosyaya, Secret Kimlik Bilgisi Yöneticisi'ne.
@@ -2384,7 +2394,7 @@ impl Uygulama {
                         continue; // eski bir isteğin yanıtı
                     }
                     match sonuc {
-                        Ok(v2) => self.kanal_v2_geldi(ctx, v2),
+                        Ok(v2) => self.kanal_v2_geldi(ctx, *v2),
                         Err(Hata::Engellendi) => {
                             self.video_durumu = VideoDurumu::Hata(self.m(M::ResmiOlmayanEngel).into());
                         }
@@ -2823,7 +2833,7 @@ impl eframe::App for Uygulama {
     /// resimler kanalda birikiyordu (uzun süre küçültülmüş izlemede bellek şişmesi) ve kopan yayın kendini
     /// onaramıyordu (yeniden bağlanma ancak pencere açılınca başlıyordu).
     fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
-        self.pencere_gizli = ctx.input(|i| i.viewport().visible()) == Some(false);
+        self.pencere_gizli = ctx.input(|i| i.viewport().visible() == Some(false) || i.viewport().minimized == Some(true));
         if !self.pencere_gizli {
             return;
         }

@@ -100,7 +100,8 @@ pub enum Olay {
     Resim { url: String, resim: Option<egui::ColorImage> },
     FavoriDurum { hesap: String, sonuc: Result<Vec<Yayin>, Hata> },
     YerelFavoriDurum { no: u64, sonuc: Result<Vec<crate::kick::resmi::KanalDurumu>, Hata> },
-    KanalV2 { slug: String, sonuc: Result<KanalV2, Hata> },
+    /// Kanal yanıtı kutuda: en büyük olay (~400 bayt) olduğu için kutusuz her olay (sohbet, resim…) o kadar yer kaplıyordu
+    KanalV2 { slug: String, sonuc: Result<Box<KanalV2>, Hata> },
     Izleyici { slug: String, sonuc: Result<crate::kick::izleyici::CanliDurum, Hata> },
     IzleyiciItme(crate::kick::izleyici::Itme),
     /// Önizleme adresi: None = kanal canlı değil, engellendi ya da ağ hatası (önizleme bir süre denenmez)
@@ -310,7 +311,7 @@ impl Isci {
                                     if let Err(e) = &sonuc {
                                         tracing::warn!("kanal (v2) alınamadı: {e:?}");
                                     }
-                                    Some(Olay::KanalV2 { slug, sonuc })
+                                    Some(Olay::KanalV2 { slug, sonuc: sonuc.map(Box::new) })
                                 });
                             }
                             Komut::SohbetKurali { slug } => {

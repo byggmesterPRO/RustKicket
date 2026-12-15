@@ -255,7 +255,7 @@ fn bellek() -> Option<u64> {
     unsafe {
         let mut s: PROCESS_MEMORY_COUNTERS = std::mem::zeroed();
         s.cb = std::mem::size_of::<PROCESS_MEMORY_COUNTERS>() as u32;
-        (K32GetProcessMemoryInfo(GetCurrentProcess(), &mut s, s.cb) != 0).then(|| s.WorkingSetSize as u64 / (1024 * 1024))
+        (K32GetProcessMemoryInfo(GetCurrentProcess(), &mut s, s.cb) != 0).then_some(s.WorkingSetSize as u64 / (1024 * 1024))
     }
 }
 

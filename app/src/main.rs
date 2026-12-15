@@ -89,6 +89,8 @@ fn main() -> eframe::Result {
     if let Err(e) = &sonuc {
         tracing::error!("uygulama hatayla kapandı: {e}");
     }
+    // Arka planda yazılmayı bekleyen ayar değişikliği kaybolmasın
+    config::bekleyen_kaydi_yaz();
     // Giriş penceresi açıkken uygulama kapatıldıysa onu da kapat (arkada WebView kalmasın)
     yardimci::iptal();
     logging::oturum_bitti();

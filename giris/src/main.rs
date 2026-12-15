@@ -197,6 +197,7 @@ macro_rules! takipci_engeli {
 ///   (`takipci_engeli!`). Giriş (Kick, Kasada, Cloudflare doğrulaması, Google/Apple ile giriş) bunlara bağlı değildir.
 ///   Tarayıcı motorunun kendi raporları da kapalı: alan adı güvenilirlik raporu, çökme raporu, bağlantı
 ///   "ping"leri, form otomatik doldurma sunucu iletişimi, optimizasyon ipuçları.
+///
 /// Not: aynı veri klasörünü kullanan WebView'ler aynı ayarları kullanmalı; yardımcı hep bu ayarlarla açılır.
 #[cfg(windows)]
 const TARAYICI_AYARLARI: &str = concat!(

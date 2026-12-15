@@ -38,6 +38,9 @@ pub struct Mesaj {
     pub renk: Option<[u8; 3]>,
     pub rozetler: Vec<Rozet>,
     pub parcalar: Vec<Parca>,
+    /// Arayüz: son çizimdeki (genişlik, yükseklik). Sohbet paneli ekran dışındaki mesajları yerleştirmeden bu
+    /// yükseklikte boşluk bırakır (her video karesinde 100 mesajın hepsi yeniden yerleştirilmesin). 0 = henüz çizilmedi.
+    pub cizim_olcusu: std::cell::Cell<[f32; 2]>,
 }
 
 /// Bir mesajda en çok bu kadar rozet gösterilir (Kick'in sohbeti de 4 ile sınırlar)
@@ -184,6 +187,7 @@ pub fn mesaj_ayristir(ic: &Value) -> Option<Mesaj> {
                 e => e,
             })
             .collect(),
+        cizim_olcusu: Default::default(),
     })
 }
 

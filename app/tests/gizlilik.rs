@@ -5,6 +5,7 @@
 //!   2. kaynak kodda bilinen izleme sunucularının adı geçiyor mu bakar;
 //!   3. kaynak koddaki tüm sabit ağ adreslerinin İZİNLİ sunuculara (Kick, Kick'in video sunucusu, yerel
 //!      bilgisayar, kanal sosyal bağlantıları) gittiğini doğrular.
+//!
 //! Yeni bir sunucuya istek eklemek gerekirse önce bunun telemetri/izleme OLMADIĞINDAN emin olun, sonra
 //! `IZINLI_SUNUCULAR` listesine gerekçesiyle ekleyin.
 

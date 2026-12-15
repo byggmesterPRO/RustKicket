@@ -131,26 +131,38 @@ impl Ayarlar {
         veri_klasoru().join("ayarlar.json")
     }
 
-    /// Dosya yoksa veya bozuksa varsayılan ayarlarla açılır (uygulama asla bu yüzden çökmez).
+    /// Dosya yoksa veya bozuksa varsayılan ayarlarla açılır (uygulama asla bu yüzden çökmez). Bozuk dosya
+    /// `ayarlar.json.bozuk` adıyla kenara alınır: ilk kayıtta varsayılanlar üstüne yazılıp kullanıcının ayarları
+    /// iz bırakmadan kaybolmasın (elle kurtarılabilir).
     pub fn yukle(yol: &Path) -> Ayarlar {
-        match std::fs::read_to_string(yol) {
-            Ok(s) => serde_json::from_str(&s).unwrap_or_else(|e| {
-                tracing::warn!("ayarlar dosyası okunamadı, varsayılanlar kullanılıyor: {e}");
-                Ayarlar::default()
-            }),
+        match std::fs::read(yol) {
+            Ok(b) => {
+                // BOM'lu UTF-8 (ör. elle düzenleyip Not Defteri/PowerShell ile kaydedilmiş) de okunur
+                let b = b.strip_prefix(b"\xEF\xBB\xBF".as_slice()).unwrap_or(&b);
+                serde_json::from_slice(b).unwrap_or_else(|e| {
+                    tracing::warn!("ayarlar dosyası okunamadı ({e}); kenara alındı, varsayılanlar kullanılıyor");
+                    let _ = std::fs::rename(yol, yol.with_extension("json.bozuk"));
+                    Ayarlar::default()
+                })
+            }
             Err(_) => Ayarlar::default(),
         }
         .duzelt()
     }
 
-    /// Geçici dosyaya yazıp yeniden adlandırır; yazma yarıda kesilirse eski dosya bozulmaz.
+    /// Hemen (bu iş parçacığında) yazar. Geçici dosyaya yazıp diske işler, sonra yeniden adlandırır: yazma ya da
+    /// elektrik yarıda kesilirse eski dosya bozulmaz.
     pub fn kaydet(&self, yol: &Path) -> std::io::Result<()> {
-        if let Some(k) = yol.parent() {
-            std::fs::create_dir_all(k)?;
+        yazici::hemen_yaz(yol, &serde_json::to_vec_pretty(self).map_err(std::io::Error::other)?)
+    }
+
+    /// Arka planda yazar (arayüz disk/virüs taraması beklemez). Art arda istekler birleşir: en son hâl yazılır.
+    /// Kapanışta `bekleyen_kaydi_yaz` bekleyen son hâli diske işler.
+    pub fn arkada_kaydet(&self, yol: &Path) {
+        match serde_json::to_vec_pretty(self) {
+            Ok(b) => yazici::gonder(yol.to_path_buf(), b),
+            Err(e) => tracing::error!("ayarlar kaydedilemedi: {e}"),
         }
-        let gecici = yol.with_extension("json.tmp");
-        std::fs::write(&gecici, serde_json::to_vec_pretty(self).map_err(std::io::Error::other)?)?;
-        std::fs::rename(&gecici, yol)
     }
 
     fn duzelt(mut self) -> Self {
@@ -158,6 +170,95 @@ impl Ayarlar {
         self.client_id = self.client_id.trim().to_string();
         self.arayuz_boyutu = crate::app::olcek_sinirla(self.arayuz_boyutu);
         self
+    }
+}
+
+/// Atomik yazma: `<ad>.tmp`'ye yaz, diske işle (sync), sonra asıl adla değiştir
+fn dosyaya_yaz(yol: &Path, bayt: &[u8]) -> std::io::Result<()> {
+    use std::io::Write;
+    if let Some(k) = yol.parent() {
+        std::fs::create_dir_all(k)?;
+    }
+    let gecici = yol.with_extension("json.tmp");
+    {
+        let mut f = std::fs::File::create(&gecici)?;
+        f.write_all(bayt)?;
+        f.sync_all()?;
+    }
+    std::fs::rename(&gecici, yol)
+}
+
+/// Bekleyen arka plan kaydı varsa şimdi yaz (uygulama kapanırken; süren yazma bitene kadar bekler)
+pub fn bekleyen_kaydi_yaz() {
+    yazici::bekleyeni_yaz();
+}
+
+/// Tek ayar yazıcısı iş parçacığı. `yazma` kilidi, aynı anda iki yazmanın (iş parçacığı + kapanış) aynı geçici
+/// dosyaya karışmasını önler; bekleyen kayıt hep bu kilit altında alınır, böylece en yeni hâl en son yazılır.
+mod yazici {
+    use std::path::PathBuf;
+    use std::sync::{Condvar, Mutex, OnceLock};
+
+    struct Durum {
+        bekleyen: Mutex<Option<(PathBuf, Vec<u8>)>>,
+        sinyal: Condvar,
+        yazma: Mutex<()>,
+    }
+
+    fn durum() -> &'static Durum {
+        static D: OnceLock<Durum> = OnceLock::new();
+        D.get_or_init(|| {
+            let calisti = std::thread::Builder::new().name("ayar-yazici".into()).spawn(dongu);
+            if let Err(e) = calisti {
+                tracing::warn!("ayar yazıcısı başlatılamadı ({e}); ayarlar kapanışta yazılacak");
+            }
+            Durum { bekleyen: Mutex::new(None), sinyal: Condvar::new(), yazma: Mutex::new(()) }
+        })
+    }
+
+    pub fn gonder(yol: PathBuf, bayt: Vec<u8>) {
+        let d = durum();
+        *d.bekleyen.lock().unwrap_or_else(|e| e.into_inner()) = Some((yol, bayt));
+        d.sinyal.notify_one();
+    }
+
+    fn yaz_kilit_altinda(d: &Durum) {
+        let _y = d.yazma.lock().unwrap_or_else(|e| e.into_inner());
+        let is = d.bekleyen.lock().unwrap_or_else(|e| e.into_inner()).take();
+        if let Some((yol, bayt)) = is {
+            if let Err(e) = super::dosyaya_yaz(&yol, &bayt) {
+                tracing::error!("ayarlar kaydedilemedi: {e}");
+            }
+        }
+    }
+
+    fn dongu() {
+        let d = durum();
+        loop {
+            {
+                let mut b = d.bekleyen.lock().unwrap_or_else(|e| e.into_inner());
+                while b.is_none() {
+                    b = d.sinyal.wait(b).unwrap_or_else(|e| e.into_inner());
+                }
+            }
+            yaz_kilit_altinda(d);
+        }
+    }
+
+    pub fn bekleyeni_yaz() {
+        yaz_kilit_altinda(durum());
+    }
+
+    /// Hemen yaz (arka plan yazmasıyla aynı kilit altında). Aynı dosya için bekleyen eski kayıt artık geçersiz: atılır.
+    pub fn hemen_yaz(yol: &std::path::Path, bayt: &[u8]) -> std::io::Result<()> {
+        let d = durum();
+        let _y = d.yazma.lock().unwrap_or_else(|e| e.into_inner());
+        let mut b = d.bekleyen.lock().unwrap_or_else(|e| e.into_inner());
+        if b.as_ref().is_some_and(|(p, _)| p == yol) {
+            *b = None;
+        }
+        drop(b);
+        super::dosyaya_yaz(yol, bayt)
     }
 }
 
@@ -215,6 +316,24 @@ mod testler {
         std::fs::create_dir_all(yol.parent().unwrap()).unwrap();
         std::fs::write(&yol, "{ bozuk json").unwrap();
         assert_eq!(Ayarlar::yukle(&yol), Ayarlar::default());
+        // Bozuk dosya silinmez, kenara alınır
+        assert_eq!(std::fs::read_to_string(yol.with_extension("json.bozuk")).unwrap(), "{ bozuk json");
+        // BOM'lu UTF-8 okunur
+        std::fs::write(&yol, b"\xEF\xBB\xBF{\"ses\": 0.25}").unwrap();
+        assert_eq!(Ayarlar::yukle(&yol).ses, 0.25);
+    }
+
+    #[test]
+    fn arka_planda_kayit_kapanista_yazilir() {
+        let yol = gecici_yol("arkada");
+        let a = Ayarlar { ses: 0.1, ..Default::default() };
+        a.arkada_kaydet(&yol);
+        let b = Ayarlar { ses: 0.6, ..Default::default() };
+        b.arkada_kaydet(&yol);
+        // Kapanış: bekleyen (en yeni) hâl yazılmış olmalı; süren yazma varsa biter
+        bekleyen_kaydi_yaz();
+        assert_eq!(Ayarlar::yukle(&yol).ses, 0.6);
+        assert!(!yol.with_extension("json.tmp").exists());
     }
 
     #[test]

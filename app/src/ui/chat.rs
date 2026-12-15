@@ -10,6 +10,8 @@ use eframe::egui::{self, Color32};
 
 /// Video oynarken her karede yeniden çizildiği için yalnızca son mesajlar çizilir
 const CIZILEN_MESAJ: usize = 100;
+/// Görünür alanın bu kadar dışına kadar olan mesajlar yine çizilir (kaydırırken kenarda boşluk görünmesin)
+const EKRAN_DISI_PAYI: f32 = 120.0;
 
 fn rozet(app: &Uygulama, tur: &str) -> Option<(&'static str, Color32)> {
     let (m, renk) = match tur {
@@ -98,8 +100,20 @@ pub fn goster(app: &mut Uygulama, ui: &mut egui::Ui) {
             // Kopyalamadan oku (her video karesinde yeniden çizilir)
             let a: &Uygulama = app;
             let kanal = a.v2.clone();
+            let genislik = ui.available_width();
             for m in a.sohbet.iter().skip(bas) {
-                egui::Frame::new().inner_margin(egui::Margin { left: 14, right: 10, top: 2, bottom: 2 }).show(ui, |ui| {
+                // Ekran dışındaki mesaj (bu genişlikte daha önce çizildiyse): yerleştirilmez, yalnızca yüksekliği kadar
+                // yer ayrılır. Sohbet her video karesinde çizildiği için görünmeyen ~80 mesajın metin/rozet/emote
+                // yerleşimi her karede boşuna yapılıyordu. Görünür olunca yeniden çizilir ve ölçüsü güncellenir.
+                let [olculen_g, olculen_h] = m.cizim_olcusu.get();
+                if olculen_h > 0.0 && (olculen_g - genislik).abs() < 0.5 {
+                    let yer = egui::Rect::from_min_size(ui.cursor().min, egui::vec2(genislik, olculen_h));
+                    if !ui.is_rect_visible(yer.expand(EKRAN_DISI_PAYI)) {
+                        ui.allocate_space(egui::vec2(1.0, olculen_h));
+                        continue;
+                    }
+                }
+                let cizilen = egui::Frame::new().inner_margin(egui::Margin { left: 14, right: 10, top: 2, bottom: 2 }).show(ui, |ui| {
                     ui.spacing_mut().item_spacing = egui::vec2(4.0, 1.0);
                     // Satır yüksekliği metin kadar olsun (varsayılan 32 px etkileşim yüksekliği değil)
                     ui.spacing_mut().interact_size.y = 18.0;
@@ -159,6 +173,7 @@ pub fn goster(app: &mut Uygulama, ui: &mut egui::Ui) {
                         }
                     });
                 });
+                m.cizim_olcusu.set([genislik, cizilen.response.rect.height()]);
             }
             for id in istenen {
                 let _ = app.emote(id);
