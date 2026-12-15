@@ -92,7 +92,13 @@ pub fn kategori_ozetleri(liste: &[Yayin]) -> Vec<KategoriOzet> {
     let mut harita: std::collections::HashMap<u64, KategoriOzet> = std::collections::HashMap::new();
     let mut gorulen = std::collections::HashSet::new();
     for y in liste.iter().filter(|y| y.kategori_id != 0 && gorulen.insert(y.slug.clone())) {
-        let k = harita.entry(y.kategori_id).or_insert_with(|| KategoriOzet { id: y.kategori_id, ad: y.kategori.clone(), resim: y.kategori_resmi.clone(), izleyici: 0, yayin_sayisi: 0 });
+        let k = harita.entry(y.kategori_id).or_insert_with(|| KategoriOzet {
+            id: y.kategori_id,
+            ad: y.kategori.clone(),
+            resim: y.kategori_resmi.clone(),
+            izleyici: 0,
+            yayin_sayisi: 0,
+        });
         k.izleyici += y.izleyici;
         k.yayin_sayisi += 1;
         if k.resim.is_none() {
@@ -164,11 +170,7 @@ pub struct Istemci {
 }
 
 fn metin(v: &Value, yollar: &[&str]) -> String {
-    yollar
-        .iter()
-        .find_map(|y| v.pointer(y).and_then(|x| x.as_str()))
-        .unwrap_or_default()
-        .to_string()
+    yollar.iter().find_map(|y| v.pointer(y).and_then(|x| x.as_str())).unwrap_or_default().to_string()
 }
 fn sayi(v: &Value, yollar: &[&str]) -> u64 {
     yollar.iter().find_map(|y| v.pointer(y).and_then(|x| x.as_u64())).unwrap_or(0)
@@ -282,11 +284,7 @@ impl Istemci {
         let y = self
             .http
             .post(format!("{}/oauth/token", id_taban()))
-            .form(&[
-                ("grant_type", "client_credentials"),
-                ("client_id", self.client_id.as_str()),
-                ("client_secret", self.secret.as_str()),
-            ])
+            .form(&[("grant_type", "client_credentials"), ("client_id", self.client_id.as_str()), ("client_secret", self.secret.as_str())])
             .send()
             .await
             .map_err(|e| Hata::Ag(e.without_url().to_string()))?;
@@ -478,7 +476,9 @@ impl Istemci {
         // Profil resmi / görünen ad yalnızca eksik olanlar için (zaten bilinen veri yeniden indirilmez)
         let eksik: Vec<u64> = hepsi
             .iter()
-            .filter(|d| d.kimlik.kullanici_id > 0 && kanallar.iter().any(|k| k.2 && ((k.0 > 0 && k.0 == d.kimlik.kullanici_id) || (k.0 == 0 && k.1 == d.sorgu_slug))))
+            .filter(|d| {
+                d.kimlik.kullanici_id > 0 && kanallar.iter().any(|k| k.2 && ((k.0 > 0 && k.0 == d.kimlik.kullanici_id) || (k.0 == 0 && k.1 == d.sorgu_slug)))
+            })
             .map(|d| d.kimlik.kullanici_id)
             .take(50)
             .collect();
@@ -547,7 +547,12 @@ mod testler {
         let y = |slug: &str, kat: u64, iz: u64, bas: &str| {
             yayin_ayristir(&json!({"slug": slug, "viewer_count": iz, "category": {"id": kat, "name": format!("K{kat}"), "thumbnail": "https://k/1.webp"}, "started_at": bas})).unwrap()
         };
-        let mut l = vec![y("a", 1, 10, "2026-12-01T10:00:00Z"), y("b", 2, 50, "2026-12-01T12:00:00Z"), y("c", 1, 30, "2026-12-01T11:00:00Z"), y("a", 1, 10, "2026-12-01T10:00:00Z")];
+        let mut l = vec![
+            y("a", 1, 10, "2026-12-01T10:00:00Z"),
+            y("b", 2, 50, "2026-12-01T12:00:00Z"),
+            y("c", 1, 30, "2026-12-01T11:00:00Z"),
+            y("a", 1, 10, "2026-12-01T10:00:00Z"),
+        ];
         let k = kategori_ozetleri(&l);
         // "a" iki kez geldi: bir kez sayılır
         assert_eq!((k[0].id, k[0].izleyici, k[0].yayin_sayisi), (2, 50, 1));

@@ -654,9 +654,16 @@ pub enum Durum {
     /// Son denetimde daha yeni sürüm yoktu
     Guncel,
     Yeni(YeniSurum),
-    Indiriliyor { yeni: YeniSurum, alinan: u64, toplam: u64 },
+    Indiriliyor {
+        yeni: YeniSurum,
+        alinan: u64,
+        toplam: u64,
+    },
     /// İndirildi, doğrulandı, açıldı: yeniden başlatınca kurulur
-    Hazir { yeni: YeniSurum, klasor: PathBuf },
+    Hazir {
+        yeni: YeniSurum,
+        klasor: PathBuf,
+    },
     Hata(Hata),
 }
 
@@ -862,7 +869,19 @@ mod testler {
     #[test]
     fn surum_siralama() {
         // SemVer §11 örneği
-        let sira = ["1.0.0-alpha", "1.0.0-alpha.1", "1.0.0-alpha.beta", "1.0.0-beta", "1.0.0-beta.2", "1.0.0-beta.11", "1.0.0-rc.1", "1.0.0", "1.0.1", "1.1.0", "2.0.0"];
+        let sira = [
+            "1.0.0-alpha",
+            "1.0.0-alpha.1",
+            "1.0.0-alpha.beta",
+            "1.0.0-beta",
+            "1.0.0-beta.2",
+            "1.0.0-beta.11",
+            "1.0.0-rc.1",
+            "1.0.0",
+            "1.0.1",
+            "1.1.0",
+            "2.0.0",
+        ];
         for c in sira.windows(2) {
             assert!(s(c[0]) < s(c[1]), "{} < {}", c[0], c[1]);
         }
@@ -936,7 +955,10 @@ mod testler {
         assert_eq!(y.sayfa, format!("{k}v0.2.0"));
         let p = y.paket.unwrap();
         assert_eq!(p.adres, "https://github.com/nightbluees/RustKicket/releases/download/v0.2.0/RustKicket-0.2.0-windows-x64.zip");
-        assert_eq!(p.sha256_adresi.as_deref(), Some("https://github.com/nightbluees/RustKicket/releases/download/v0.2.0/RustKicket-0.2.0-windows-x64.zip.sha256"));
+        assert_eq!(
+            p.sha256_adresi.as_deref(),
+            Some("https://github.com/nightbluees/RustKicket/releases/download/v0.2.0/RustKicket-0.2.0-windows-x64.zip.sha256")
+        );
         assert!(p.sha256.is_none());
         // Güncel, sürüm yok, ön sürüm, başka adres, garip etiket
         assert_eq!(yonlendirmeyi_coz(&format!("{k}v0.2.0"), &s("0.2.0")), Ok(None));

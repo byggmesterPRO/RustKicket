@@ -71,7 +71,21 @@ mod gst_oynatici {
             let _ = bin.set_state(gst::State::Ready);
             let _ = bin.set_state(gst::State::Null);
         }
-        for ad in ["playbin3", "hlsdemux2", "uridecodebin3", "urisourcebin", "souphttpsrc", "decodebin3", "d3d12h264dec", "h264parse", "aacparse", "avdec_aac", "audioconvert", "audioresample", "volume"] {
+        for ad in [
+            "playbin3",
+            "hlsdemux2",
+            "uridecodebin3",
+            "urisourcebin",
+            "souphttpsrc",
+            "decodebin3",
+            "d3d12h264dec",
+            "h264parse",
+            "aacparse",
+            "avdec_aac",
+            "audioconvert",
+            "audioresample",
+            "volume",
+        ] {
             let _ = gst::ElementFactory::make(ad).build();
         }
         #[cfg(windows)]
@@ -122,7 +136,9 @@ mod gst_oynatici {
     /// Önizleme hattı: kalite tavanı (sınırın altındaki en yüksek varyant) ve SABİT bağlantı tahmini (ölçüme göre
     /// kalite inip çıkmaz → varyant değişimi yüzünden takılma/fazladan indirme yok)
     fn onizleme_siniri_uygula(e: &gst::Element) {
-        for (ad, deger) in [("min-bitrate", 0u32), ("max-bitrate", ONIZLEME_BIT_HIZI), ("connection-bitrate", ONIZLEME_BIT_HIZI), ("start-bitrate", ONIZLEME_BIT_HIZI)] {
+        for (ad, deger) in
+            [("min-bitrate", 0u32), ("max-bitrate", ONIZLEME_BIT_HIZI), ("connection-bitrate", ONIZLEME_BIT_HIZI), ("start-bitrate", ONIZLEME_BIT_HIZI)]
+        {
             if e.find_property(ad).is_some() {
                 e.set_property(ad, deger);
             }
@@ -348,13 +364,22 @@ mod gst_oynatici {
     /// yalnızca küçük RGBA kare indirilir. Önceden çözülen tam boyutlu kare (1080p NV12) her karede işlemci belleğine
     /// indirilip videoconvertscale ile TEK iş parçacığında dönüştürülüyordu (videonun asıl işlemci yükü).
     /// D3D12 yoksa ya da hat kurulamazsa işlemci yolu (videoconvertscale) kullanılır.
-    fn goruntu_hatti(ctx: &egui::Context, playbin: &gst::Element, genislik: u32, kare: Arc<Mutex<Option<egui::ColorImage>>>, sayac: Arc<AtomicU64>, gorunur: Arc<AtomicBool>) -> Result<(gst::Element, bool), String> {
+    fn goruntu_hatti(
+        ctx: &egui::Context,
+        playbin: &gst::Element,
+        genislik: u32,
+        kare: Arc<Mutex<Option<egui::ColorImage>>>,
+        sayac: Arc<AtomicU64>,
+        gorunur: Arc<AtomicBool>,
+    ) -> Result<(gst::Element, bool), String> {
         let w = genislik.max(160);
         let gpu_tanimi = format!(
             "d3d12upload ! d3d12convert ! capsfilter name=olcek caps=\"video/x-raw(memory:D3D12Memory),format=RGBA,pixel-aspect-ratio=1/1,width={w}\" ! d3d12download ! video/x-raw,format=RGBA ! appsink name=hedef"
         );
         let cekirdek = std::thread::available_parallelism().map(|n| n.get()).unwrap_or(2).clamp(1, 4);
-        let cpu_tanimi = format!("videoconvertscale n-threads={cekirdek} ! capsfilter name=olcek caps=video/x-raw,format=RGBA,pixel-aspect-ratio=1/1,width={w} ! appsink name=hedef");
+        let cpu_tanimi = format!(
+            "videoconvertscale n-threads={cekirdek} ! capsfilter name=olcek caps=video/x-raw,format=RGBA,pixel-aspect-ratio=1/1,width={w} ! appsink name=hedef"
+        );
         let (bin, gpu) = match gpu_donusturme_var().then(|| gst::parse::bin_from_description(&gpu_tanimi, true)) {
             Some(Ok(b)) => (b, true),
             hata => {
@@ -365,10 +390,7 @@ mod gst_oynatici {
             }
         };
         let olcek = bin.by_name("olcek").ok_or("capsfilter oluşturulamadı")?;
-        let hedef = bin
-            .by_name("hedef")
-            .and_then(|e| e.downcast::<gst_app::AppSink>().ok())
-            .ok_or("appsink oluşturulamadı")?;
+        let hedef = bin.by_name("hedef").and_then(|e| e.downcast::<gst_app::AppSink>().ok()).ok_or("appsink oluşturulamadı")?;
         hedef.set_max_buffers(1);
         hedef.set_drop(true);
 
@@ -402,7 +424,13 @@ mod gst_oynatici {
                         // olmadan, satır satır tek geçişte piksele çevrilir
                         let mut pikseller = Vec::with_capacity(w * h);
                         for y in 0..h {
-                            pikseller.extend(veri[y * adim..y * adim + w * 4].as_chunks::<4>().0.iter().map(|p| egui::Color32::from_rgba_premultiplied(p[0], p[1], p[2], p[3])));
+                            pikseller.extend(
+                                veri[y * adim..y * adim + w * 4]
+                                    .as_chunks::<4>()
+                                    .0
+                                    .iter()
+                                    .map(|p| egui::Color32::from_rgba_premultiplied(p[0], p[1], p[2], p[3])),
+                            );
                         }
                         egui::ColorImage::new([w, h], pikseller)
                     };
@@ -428,7 +456,16 @@ mod gst_oynatici {
         /// `yalniz_ses`: SES MODU — görüntü hattı hiç kurulmaz (çözücü, renk dönüştürme, ölçekleme, doku yükleme
         /// yok); playbin yalnızca sesi çözer. Çağıran ayrıca yalnızca-ses varyantına kilitler (görüntü indirilmez).
         #[allow(clippy::too_many_arguments)]
-        pub fn baslat(ctx: egui::Context, uri: &str, ses: f64, sessiz: bool, genislik: u32, bant: Option<u64>, yalniz_ses: bool, gmod: super::GecikmeModu) -> Result<Oynatici, String> {
+        pub fn baslat(
+            ctx: egui::Context,
+            uri: &str,
+            ses: f64,
+            sessiz: bool,
+            genislik: u32,
+            bant: Option<u64>,
+            yalniz_ses: bool,
+            gmod: super::GecikmeModu,
+        ) -> Result<Oynatici, String> {
             Self::kur(ctx, uri, ses, sessiz, genislik, bant, yalniz_ses, gmod, false)
         }
 
@@ -440,7 +477,17 @@ mod gst_oynatici {
         }
 
         #[allow(clippy::too_many_arguments)]
-        fn kur(ctx: egui::Context, uri: &str, ses: f64, sessiz: bool, genislik: u32, bant: Option<u64>, yalniz_ses: bool, gmod: super::GecikmeModu, onizleme: bool) -> Result<Oynatici, String> {
+        fn kur(
+            ctx: egui::Context,
+            uri: &str,
+            ses: f64,
+            sessiz: bool,
+            genislik: u32,
+            bant: Option<u64>,
+            yalniz_ses: bool,
+            gmod: super::GecikmeModu,
+            onizleme: bool,
+        ) -> Result<Oynatici, String> {
             hazir_mi()?;
             // GStreamer listeyi yerel aracıdan alır (parçalar yine doğrudan Kick'ten iner). Düşük gecikmede liste canlı uca
             // göre düzenlenir; kararlıda aynen geçirilir (yalnızca altyazı izleri çıkarılır ve gecikme ölçülür).
@@ -578,7 +625,10 @@ mod gst_oynatici {
                                 // görüntü takılır, ses kopar ve senkron bozulur (GStreamer'ın önerdiği yöntem).
                                 let yuzde = b.percent();
                                 if tampon_gunlugu {
-                                    tracing::info!("test-tampon {yuzde} duraklatti={tampon_duraklatti} ilk={ilk_dolum_bitti} t={:.1}", tampon_baslangic.elapsed().as_secs_f32());
+                                    tracing::info!(
+                                        "test-tampon {yuzde} duraklatti={tampon_duraklatti} ilk={ilk_dolum_bitti} t={:.1}",
+                                        tampon_baslangic.elapsed().as_secs_f32()
+                                    );
                                 }
                                 if let Some(pb) = pb2.upgrade() {
                                     // Kararlı: %100'ün altında dur, %100'de devam (önceki davranış). Düşük gecikme: canlı uca
@@ -612,7 +662,9 @@ mod gst_oynatici {
                                 }
                                 gonder(VideoOlayi::Tampon(yuzde));
                             }
-                            MessageView::StateChanged(d) if d.current() == gst::State::Playing && msg.src().is_some_and(|k| k.downcast_ref::<gst::Pipeline>().is_some()) => {
+                            MessageView::StateChanged(d)
+                                if d.current() == gst::State::Playing && msg.src().is_some_and(|k| k.downcast_ref::<gst::Pipeline>().is_some()) =>
+                            {
                                 gonder(VideoOlayi::Calisiyor)
                             }
                             _ => {}
@@ -630,7 +682,26 @@ mod gst_oynatici {
             }
             CANLI_HAT.fetch_add(1, Ordering::Relaxed);
             let ad = if onizleme { "önizleme hattı" } else { "video hattı" };
-            Ok(Oynatici { playbin, olcek, gpu, genislik, kare, olaylar, kare_sayaci, goruntu_gerekli, dur, kullanici_durdu, demux, kilit, birikmis_bekleme, vekil, dusuk, yeniden_tampon, veri_yolu_is: Some(veri_yolu_is), ad })
+            Ok(Oynatici {
+                playbin,
+                olcek,
+                gpu,
+                genislik,
+                kare,
+                olaylar,
+                kare_sayaci,
+                goruntu_gerekli,
+                dur,
+                kullanici_durdu,
+                demux,
+                kilit,
+                birikmis_bekleme,
+                vekil,
+                dusuk,
+                yeniden_tampon,
+                veri_yolu_is: Some(veri_yolu_is),
+                ad,
+            })
         }
 
         pub fn ses_ayarla(&self, ses: f64, sessiz: bool) {
@@ -976,7 +1047,12 @@ mod olcum {
         while canli_hat_sayisi() > 0 && t.elapsed().as_secs() < 30 {
             std::thread::sleep(std::time::Duration::from_millis(50));
         }
-        println!("SONUÇ: {tur} tur, {:.1} sn, çökme yok; kalan hat={} (kapanış {} ms), aynı anda en çok {en_cok}", bas.elapsed().as_secs_f64(), canli_hat_sayisi(), t.elapsed().as_millis());
+        println!(
+            "SONUÇ: {tur} tur, {:.1} sn, çökme yok; kalan hat={} (kapanış {} ms), aynı anda en çok {en_cok}",
+            bas.elapsed().as_secs_f64(),
+            canli_hat_sayisi(),
+            t.elapsed().as_millis()
+        );
         assert_eq!(canli_hat_sayisi(), 0, "kapanmamış hat kaldı");
     }
 }

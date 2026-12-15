@@ -28,7 +28,8 @@ pub fn goster(app: &mut Uygulama, ui: &mut egui::Ui) {
     let otomatik_dar = sohbet_acik && ui.available_width() < 1100.0;
     let dar = !app.ayarlar.sol_panel_acik || otomatik_dar;
     let genislik = if dar { 64.0 } else { 248.0 };
-    let cerceve = egui::Frame::new().fill(ARKA_PLAN()).inner_margin(egui::Margin::symmetric(if dar { 8 } else { 10 }, 12)).stroke(egui::Stroke::new(1.0, CIZGI()));
+    let cerceve =
+        egui::Frame::new().fill(ARKA_PLAN()).inner_margin(egui::Margin::symmetric(if dar { 8 } else { 10 }, 12)).stroke(egui::Stroke::new(1.0, CIZGI()));
 
     // Favoriler: canlı olanlar önce, izleyiciye göre
     // Önce sıralanır, sonra yalnızca gösterilecek olanlar kopyalanır (bu kod her karede çalışır)
@@ -89,10 +90,13 @@ pub fn goster(app: &mut Uygulama, ui: &mut egui::Ui) {
         .collect();
     // Son izlenenler: takip listesinde olmayanlar; canlı bilgisi biliniyorsa kullanılır
     let bilinen = |slug: &str| -> Option<&Yayin> {
-        app.onerilen.iter().chain(match &app.liste {
-            Liste::Hazir(l) => l.iter(),
-            _ => [].iter(),
-        }).find(|y| y.slug == slug)
+        app.onerilen
+            .iter()
+            .chain(match &app.liste {
+                Liste::Hazir(l) => l.iter(),
+                _ => [].iter(),
+            })
+            .find(|y| y.slug == slug)
     };
     let son_izlenen: Vec<Satir> = app
         .ayarlar
@@ -120,7 +124,9 @@ pub fn goster(app: &mut Uygulama, ui: &mut egui::Ui) {
     };
     let onerilen: Vec<Satir> = onerilen_kaynak
         .iter()
-        .filter(|y| !app.favoriler.iter().any(|f| f.slug == y.slug) && !app.yerel.iceriyor(y.yayinci_id, &y.slug) && !app.ayarlar.son_izlenenler.contains(&y.slug))
+        .filter(|y| {
+            !app.favoriler.iter().any(|f| f.slug == y.slug) && !app.yerel.iceriyor(y.yayinci_id, &y.slug) && !app.ayarlar.son_izlenenler.contains(&y.slug)
+        })
         .take(10)
         .map(yayindan)
         .collect();
@@ -148,56 +154,60 @@ pub fn goster(app: &mut Uygulama, ui: &mut egui::Ui) {
                 }
                 ui.add_space(12.0);
             } else {
-            bolum_basligi(ui, app.m(M::Favoriler), dar);
-            if !dar {
-                // Durum: yükleniyor / hata / boş
-                if app.takip_yukleniyor && !favoriler.is_empty() && app.favori_canli.is_empty() {
-                    ui.horizontal(|ui| {
-                        ui.spinner();
-                        ui.label(tema::s(app.m(M::TakipYukleniyor), 12.0));
+                bolum_basligi(ui, app.m(M::Favoriler), dar);
+                if !dar {
+                    // Durum: yükleniyor / hata / boş
+                    if app.takip_yukleniyor && !favoriler.is_empty() && app.favori_canli.is_empty() {
+                        ui.horizontal(|ui| {
+                            ui.spinner();
+                            ui.label(tema::s(app.m(M::TakipYukleniyor), 12.0));
+                        });
+                    }
+                    if let Some(h) = app.takip_hatasi.clone() {
+                        ui.label(egui::RichText::new(h).size(11.5).color(tema::UYARI()));
+                        if ui.small_button(app.m(M::Yenile)).clicked() {
+                            app.takip_yenile();
+                        }
+                    }
+                    if favoriler.is_empty() && !app.takip_cekiliyor {
+                        ui.label(tema::s(app.m(M::FavoriYok), 12.5));
+                        ui.add_space(4.0);
+                        ui.label(egui::RichText::new(app.m(M::TakipBilgi)).size(11.5).color(SOLUK()));
+                    }
+                }
+                for s in favoriler.iter() {
+                    let c = satir(app, ui, s, dar);
+                    if c.clicked() {
+                        ac = Some(s.kanal.clone());
+                    }
+                    // Sağ tık: başa sabitle (yalnızca görünüm; takibi bırakmak kanal sayfasındaki "Takip Ediliyor" düğmesiyle)
+                    c.context_menu(|ui| {
+                        let (m, yeni) = if s.sabit { (M::SabitlemeyiKaldir, false) } else { (M::Sabitle, true) };
+                        if ui.button(app.m(m)).clicked() {
+                            app.sabitle(&s.kanal.slug, yeni);
+                            ui.close();
+                        }
+                        favori_menusu(app, ui, &s.kanal);
                     });
                 }
-                if let Some(h) = app.takip_hatasi.clone() {
-                    ui.label(egui::RichText::new(h).size(11.5).color(tema::UYARI()));
-                    if ui.small_button(app.m(M::Yenile)).clicked() {
-                        app.takip_yenile();
+                if !dar && takip_toplam > TAKIP_ILK {
+                    let metin = if app.takip_hepsi { app.m(M::DahaAz) } else { app.m(M::DahaFazla) };
+                    if ui
+                        .add(egui::Label::new(tema::y(metin, 13.0).color(SOLUK())).sense(egui::Sense::click()))
+                        .on_hover_cursor(egui::CursorIcon::PointingHand)
+                        .clicked()
+                    {
+                        app.takip_hepsi = !app.takip_hepsi;
                     }
-                }
-                if favoriler.is_empty() && !app.takip_cekiliyor {
-                    ui.label(tema::s(app.m(M::FavoriYok), 12.5));
-                    ui.add_space(4.0);
-                    ui.label(egui::RichText::new(app.m(M::TakipBilgi)).size(11.5).color(SOLUK()));
-                }
-            }
-            for s in favoriler.iter() {
-                let c = satir(app, ui, s, dar);
-                if c.clicked() {
-                    ac = Some(s.kanal.clone());
-                }
-                // Sağ tık: başa sabitle (yalnızca görünüm; takibi bırakmak kanal sayfasındaki "Takip Ediliyor" düğmesiyle)
-                c.context_menu(|ui| {
-                    let (m, yeni) = if s.sabit { (M::SabitlemeyiKaldir, false) } else { (M::Sabitle, true) };
-                    if ui.button(app.m(m)).clicked() {
-                        app.sabitle(&s.kanal.slug, yeni);
-                        ui.close();
-                    }
-                    favori_menusu(app, ui, &s.kanal);
-                });
-            }
-            if !dar && takip_toplam > TAKIP_ILK {
-                let metin = if app.takip_hepsi { app.m(M::DahaAz) } else { app.m(M::DahaFazla) };
-                if ui.add(egui::Label::new(tema::y(metin, 13.0).color(SOLUK())).sense(egui::Sense::click())).on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
-                    app.takip_hepsi = !app.takip_hepsi;
-                }
-            }
-            ui.add_space(12.0);
-            // --- Yerel favoriler (girişliyken ayrı bölüm; boşsa gösterilmez)
-            if yerel_toplam > 0 {
-                if let Some(k) = yerel_bolumu(app, ui, &yerel, yerel_toplam, app.m(M::YerelFavoriler), dar, false) {
-                    ac = Some(k);
                 }
                 ui.add_space(12.0);
-            }
+                // --- Yerel favoriler (girişliyken ayrı bölüm; boşsa gösterilmez)
+                if yerel_toplam > 0 {
+                    if let Some(k) = yerel_bolumu(app, ui, &yerel, yerel_toplam, app.m(M::YerelFavoriler), dar, false) {
+                        ac = Some(k);
+                    }
+                    ui.add_space(12.0);
+                }
             }
             // --- Son izlenenler (takip listesinde olmayanlar); başlığın sağında "Temizle"
             if !son_izlenen.is_empty() && !dar {
@@ -223,7 +233,11 @@ pub fn goster(app: &mut Uygulama, ui: &mut egui::Ui) {
                             ui.horizontal(|ui| {
                                 ui.label(egui::RichText::new(app.m(M::SonIzlenenlerTemizlendi)).size(12.0).color(SOLUK()));
                                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                                    if ui.add(egui::Label::new(tema::y(app.m(M::GeriAl), 12.5).color(tema::VURGU())).sense(egui::Sense::click())).on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
+                                    if ui
+                                        .add(egui::Label::new(tema::y(app.m(M::GeriAl), 12.5).color(tema::VURGU())).sense(egui::Sense::click()))
+                                        .on_hover_cursor(egui::CursorIcon::PointingHand)
+                                        .clicked()
+                                    {
                                         app.son_izlenenleri_geri_al();
                                     }
                                 });
@@ -308,7 +322,10 @@ fn yerel_bolumu(app: &mut Uygulama, ui: &mut egui::Ui, satirlar: &[Satir], topla
                 ui.label(egui::RichText::new(app.m(M::TakipGirisBilgi)).size(11.5).color(SOLUK()));
                 ui.add_space(2.0);
                 if !app.giris_bekleniyor
-                    && ui.add(egui::Label::new(tema::y(app.m(M::GirisYap), 12.5).color(tema::VURGU())).sense(egui::Sense::click())).on_hover_cursor(egui::CursorIcon::PointingHand).clicked()
+                    && ui
+                        .add(egui::Label::new(tema::y(app.m(M::GirisYap), 12.5).color(tema::VURGU())).sense(egui::Sense::click()))
+                        .on_hover_cursor(egui::CursorIcon::PointingHand)
+                        .clicked()
                 {
                     app.giris_yap();
                 }
@@ -362,7 +379,10 @@ fn baslik_ve_eylem(ui: &mut egui::Ui, baslik: &str, eylem: &str, acik: Option<bo
         if a {
             crate::ui::ikon::ciz(p, ok, crate::ui::ikon::Ikon::AsagiOk, renk);
         } else {
-            p.add(egui::Shape::line(vec![ok.left_top() + egui::vec2(5.0, 3.0), ok.left_center() + egui::vec2(9.0, 0.0), ok.left_bottom() + egui::vec2(5.0, -3.0)], egui::Stroke::new(1.6, renk)));
+            p.add(egui::Shape::line(
+                vec![ok.left_top() + egui::vec2(5.0, 3.0), ok.left_center() + egui::vec2(9.0, 0.0), ok.left_bottom() + egui::vec2(5.0, -3.0)],
+                egui::Stroke::new(1.6, renk),
+            ));
         }
         sag -= 20.0;
     }
@@ -465,7 +485,12 @@ fn satir(app: &mut Uygulama, ui: &mut egui::Ui, s: &Satir, dar: bool) -> egui::R
         is.wrap = egui::text::TextWrapping::truncate_at_width(genislik.max(10.0));
         p.layout_job(is)
     };
-    let ad = kisalt(if s.kanal.ad.is_empty() { s.kanal.slug.clone() } else { s.kanal.ad.clone() }, egui::FontId::new(13.5, tema::yari()), if soluk { SOLUK() } else { tema::METIN() }, metin_sag - x - 4.0);
+    let ad = kisalt(
+        if s.kanal.ad.is_empty() { s.kanal.slug.clone() } else { s.kanal.ad.clone() },
+        egui::FontId::new(13.5, tema::yari()),
+        if soluk { SOLUK() } else { tema::METIN() },
+        metin_sag - x - 4.0,
+    );
     p.galley(egui::pos2(x, rect.top() + 6.0), ad, tema::METIN());
     if s.canli && !s.kanal.kategori.is_empty() {
         let kat = kisalt(s.kanal.kategori.clone(), egui::FontId::proportional(12.0), SOLUK(), sag - x);

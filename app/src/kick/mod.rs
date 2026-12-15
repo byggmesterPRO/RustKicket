@@ -5,11 +5,11 @@
 //!                 Engellenirse aşılmaz.
 //! YARDIMCI:       `hls` (kalite listesi ayrıştırma), `kimlik` (secret saklama).
 
+pub mod anonim;
 pub mod hls;
 pub mod izleyici;
 pub mod kimlik;
 pub mod oauth;
-pub mod anonim;
 pub mod resmi;
 pub mod resmi_olmayan;
 pub mod sohbet;

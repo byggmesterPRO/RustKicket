@@ -104,7 +104,13 @@ fn dugme(ui: &egui::Ui, r: Rect, tur: Dugme, ad: &str) -> egui::Response {
             let on = Rect::from_min_max(k.min + vec2(0.0, 2.5), k.max - vec2(2.5, 0.0));
             p.rect_stroke(on, 1.5, st, egui::StrokeKind::Middle);
             p.add(egui::Shape::line(
-                vec![pos2(k.left() + 2.5, on.top()), pos2(k.left() + 2.5, k.top()), k.right_top(), pos2(k.right(), k.bottom() - 2.5), pos2(on.right(), k.bottom() - 2.5)],
+                vec![
+                    pos2(k.left() + 2.5, on.top()),
+                    pos2(k.left() + 2.5, k.top()),
+                    k.right_top(),
+                    pos2(k.right(), k.bottom() - 2.5),
+                    pos2(on.right(), k.bottom() - 2.5),
+                ],
                 st,
             ));
         }

@@ -206,11 +206,7 @@ pub async fn giris(http: &reqwest::Client, client_id: &str, secret: &str) -> Res
 }
 
 pub async fn yenile(http: &reqwest::Client, client_id: &str, secret: &str, yenileme: &str) -> Result<Oturum, OauthHata> {
-    let v = token_iste(
-        http,
-        &[("grant_type", "refresh_token"), ("client_id", client_id), ("client_secret", secret), ("refresh_token", yenileme)],
-    )
-    .await?;
+    let v = token_iste(http, &[("grant_type", "refresh_token"), ("client_id", client_id), ("client_secret", secret), ("refresh_token", yenileme)]).await?;
     oturum_kur(http, v, Some(yenileme.to_string())).await
 }
 

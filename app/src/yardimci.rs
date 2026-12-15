@@ -80,8 +80,7 @@ fn tarayici_veri_klasoru() -> Option<PathBuf> {
 /// Eski sürümler tarayıcı verisini yardımcının yanında (`rustkicket-giris.exe.WebView2`) tutuyordu: ilk açılışta yeni
 /// yerine taşınır (girişli Kick oturumu ve Cloudflare doğrulaması korunur). Yeni klasör zaten varsa dokunulmaz.
 pub fn eski_tarayici_verisini_tasi() {
-    let (Some(yeni), Some(kurulu)) = (tarayici_veri_klasoru(), std::env::current_exe().ok().and_then(|e| e.parent().map(PathBuf::from)))
-    else {
+    let (Some(yeni), Some(kurulu)) = (tarayici_veri_klasoru(), std::env::current_exe().ok().and_then(|e| e.parent().map(PathBuf::from))) else {
         return;
     };
     let eski = kurulu.join(format!("rustkicket-giris{}.WebView2", std::env::consts::EXE_SUFFIX));
@@ -138,7 +137,8 @@ impl TakipEylemi {
 /// Bu yalnızca ipucudur; çağıran `/me` ile doğrular.
 pub fn kanal_sayfasi_ac(slug: &str, eylem: Option<TakipEylemi>) -> Sonuc {
     use crate::localization::{sistem_metni, M};
-    let mut ortam = vec![("RUSTKICKET_SAYFA", slug.to_string()), ("RUSTKICKET_GIRIS_BASLIK", format!("{} — kick.com/{slug}", sistem_metni(M::KanalSayfasiBaslik)))];
+    let mut ortam =
+        vec![("RUSTKICKET_SAYFA", slug.to_string()), ("RUSTKICKET_GIRIS_BASLIK", format!("{} — kick.com/{slug}", sistem_metni(M::KanalSayfasiBaslik)))];
     if let Some(e) = eylem {
         ortam.push(("RUSTKICKET_SAYFA_EYLEM", e.ad().to_string()));
     }
@@ -262,8 +262,8 @@ mod is_nesnesi {
     use std::os::windows::io::AsRawHandle;
     use windows_sys::Win32::Foundation::{CloseHandle, HANDLE};
     use windows_sys::Win32::System::JobObjects::{
-        AssignProcessToJobObject, CreateJobObjectW, JobObjectExtendedLimitInformation, SetInformationJobObject,
-        TerminateJobObject, JOBOBJECT_EXTENDED_LIMIT_INFORMATION, JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE,
+        AssignProcessToJobObject, CreateJobObjectW, JobObjectExtendedLimitInformation, SetInformationJobObject, TerminateJobObject,
+        JOBOBJECT_EXTENDED_LIMIT_INFORMATION, JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE,
     };
 
     /// KILL_ON_JOB_CLOSE iş nesnesi. Tutamaç kapanınca (Drop ya da uygulama sonlanınca) içindeki tüm

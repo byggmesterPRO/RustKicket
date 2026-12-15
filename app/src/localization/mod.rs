@@ -489,8 +489,8 @@ pub fn dil_adi(arayuz: Dil, kod: &str) -> String {
 /// İngilizce dil adının ("Turkish", "english") kodu; ad değilse None
 fn ingilizce_addan_kod(ad: &str) -> Option<&'static str> {
     const KODLAR: &[&str] = &[
-        "tr", "en", "es", "de", "fr", "pt", "ar", "ru", "it", "pl", "nl", "az", "ja", "ko", "zh", "sv", "no", "da", "fi", "el", "cs", "ro", "hu", "uk", "hi", "id",
-        "th", "vi", "he", "fa", "bg", "sr", "hr", "ka", "ku",
+        "tr", "en", "es", "de", "fr", "pt", "ar", "ru", "it", "pl", "nl", "az", "ja", "ko", "zh", "sv", "no", "da", "fi", "el", "cs", "ro", "hu", "uk", "hi",
+        "id", "th", "vi", "he", "fa", "bg", "sr", "hr", "ka", "ku",
     ];
     if ad.len() <= 3 {
         return None;

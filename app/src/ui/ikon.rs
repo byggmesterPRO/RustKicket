@@ -214,7 +214,11 @@ pub fn ciz(painter: &egui::Painter, r: Rect, ikon: Ikon, renk: Color32) {
         Ikon::Izleyici => {
             // Arkada küçük, önde büyük kişi
             painter.circle_filled(p(r, 0.68, 0.32), r.width() * 0.12, renk.gamma_multiply(0.8));
-            painter.add(Shape::convex_polygon(vec![p(r, 0.52, 0.8), p(r, 0.56, 0.55), p(r, 0.8, 0.55), p(r, 0.9, 0.8)], renk.gamma_multiply(0.8), Stroke::NONE));
+            painter.add(Shape::convex_polygon(
+                vec![p(r, 0.52, 0.8), p(r, 0.56, 0.55), p(r, 0.8, 0.55), p(r, 0.9, 0.8)],
+                renk.gamma_multiply(0.8),
+                Stroke::NONE,
+            ));
             painter.circle_filled(p(r, 0.38, 0.34), r.width() * 0.15, renk);
             painter.add(Shape::convex_polygon(vec![p(r, 0.1, 0.86), p(r, 0.16, 0.58), p(r, 0.6, 0.58), p(r, 0.66, 0.86)], renk, Stroke::NONE));
         }
@@ -249,10 +253,12 @@ pub fn ciz(painter: &egui::Painter, r: Rect, ikon: Ikon, renk: Color32) {
             painter.line_segment([m - vec2(yr, 0.0), m + vec2(yr, 0.0)], st);
             // Boylam: iki yay
             for yon in [-1.0f32, 1.0] {
-                let pts: Vec<Pos2> = (0..=12).map(|i| {
-                    let t = -std::f32::consts::FRAC_PI_2 + std::f32::consts::PI * i as f32 / 12.0;
-                    m + vec2(yon * t.cos() * yr * 0.45, t.sin() * yr)
-                }).collect();
+                let pts: Vec<Pos2> = (0..=12)
+                    .map(|i| {
+                        let t = -std::f32::consts::FRAC_PI_2 + std::f32::consts::PI * i as f32 / 12.0;
+                        m + vec2(yon * t.cos() * yr * 0.45, t.sin() * yr)
+                    })
+                    .collect();
                 painter.add(Shape::line(pts, st));
             }
         }
@@ -271,19 +277,23 @@ pub fn ciz(painter: &egui::Painter, r: Rect, ikon: Ikon, renk: Color32) {
         }
         Ikon::Kisi => {
             painter.circle_stroke(p(r, 0.5, 0.34), r.width() * 0.16, st);
-            let pts: Vec<Pos2> = (0..=12).map(|i| {
-                let t = std::f32::consts::PI + std::f32::consts::PI * i as f32 / 12.0;
-                p(r, 0.5, 0.88) + vec2(t.cos() * r.width() * 0.3, t.sin() * r.width() * 0.3)
-            }).collect();
+            let pts: Vec<Pos2> = (0..=12)
+                .map(|i| {
+                    let t = std::f32::consts::PI + std::f32::consts::PI * i as f32 / 12.0;
+                    p(r, 0.5, 0.88) + vec2(t.cos() * r.width() * 0.3, t.sin() * r.width() * 0.3)
+                })
+                .collect();
             painter.add(Shape::line(pts, st));
         }
         Ikon::Kulaklik => {
             let m = p(r, 0.5, 0.55);
             let yr = r.width() * 0.34;
-            let pts: Vec<Pos2> = (0..=14).map(|i| {
-                let t = std::f32::consts::PI + std::f32::consts::PI * i as f32 / 14.0;
-                m + vec2(t.cos() * yr, t.sin() * yr)
-            }).collect();
+            let pts: Vec<Pos2> = (0..=14)
+                .map(|i| {
+                    let t = std::f32::consts::PI + std::f32::consts::PI * i as f32 / 14.0;
+                    m + vec2(t.cos() * yr, t.sin() * yr)
+                })
+                .collect();
             painter.add(Shape::line(pts, st));
             painter.rect_filled(Rect::from_min_max(p(r, 0.12, 0.52), p(r, 0.28, 0.82)), 2.0, renk);
             painter.rect_filled(Rect::from_min_max(p(r, 0.72, 0.52), p(r, 0.88, 0.82)), 2.0, renk);
@@ -345,10 +355,7 @@ pub fn ciz(painter: &egui::Painter, r: Rect, ikon: Ikon, renk: Color32) {
         Ikon::Belge => {
             let (s, u, sg, a) = (0.22, 0.12, 0.78, 0.88);
             let kivrim = 0.22;
-            painter.add(Shape::closed_line(
-                vec![p(r, s, u), p(r, sg - kivrim, u), p(r, sg, u + kivrim), p(r, sg, a), p(r, s, a)],
-                st,
-            ));
+            painter.add(Shape::closed_line(vec![p(r, s, u), p(r, sg - kivrim, u), p(r, sg, u + kivrim), p(r, sg, a), p(r, s, a)], st));
             painter.add(Shape::line(vec![p(r, sg - kivrim, u), p(r, sg - kivrim, u + kivrim), p(r, sg, u + kivrim)], st));
             for y in [0.52, 0.7] {
                 painter.line_segment([p(r, 0.34, y), p(r, 0.66, y)], st);
@@ -388,7 +395,11 @@ fn yenile_ciz(painter: &egui::Painter, r: Rect, renk: Color32, aci: f32) {
     let teget = egui::Vec2::angled(son_aci + std::f32::consts::FRAC_PI_2);
     let disari = egui::Vec2::angled(son_aci);
     let b = r.width() * 0.17;
-    painter.add(Shape::convex_polygon(vec![uc + teget * b * 0.9, uc - disari * b * 0.75 - teget * b * 0.25, uc + disari * b * 0.75 - teget * b * 0.25], renk, Stroke::NONE));
+    painter.add(Shape::convex_polygon(
+        vec![uc + teget * b * 0.9, uc - disari * b * 0.75 - teget * b * 0.25, uc + disari * b * 0.75 - teget * b * 0.25],
+        renk,
+        Stroke::NONE,
+    ));
 }
 
 /// Zeminsiz yenile simgesi (düğme içlerinde)
@@ -410,7 +421,13 @@ pub fn yenile_dugmesi(ui: &mut egui::Ui, boyut: f32, yukleniyor: bool, video: bo
             (false, true) => Color32::from_white_alpha(34),
         };
         ui.painter().rect_filled(rect, boyut * 0.3, zemin);
-        let renk = if acik { crate::ui::tema::METIN() } else if ustunde { Color32::WHITE } else { Color32::from_rgb(0xE2, 0xE5, 0xE9) };
+        let renk = if acik {
+            crate::ui::tema::METIN()
+        } else if ustunde {
+            Color32::WHITE
+        } else {
+            Color32::from_rgb(0xE2, 0xE5, 0xE9)
+        };
         let aci = if yukleniyor {
             ui.ctx().request_repaint_after(std::time::Duration::from_millis(33));
             ui.input(|i| i.time) as f32 * 5.0
@@ -425,7 +442,11 @@ pub fn yenile_dugmesi(ui: &mut egui::Ui, boyut: f32, yukleniyor: bool, video: bo
     if cevap.hovered() {
         ui.ctx().set_cursor_icon(if yukleniyor { egui::CursorIcon::Progress } else { egui::CursorIcon::PointingHand });
     }
-    if ipucu.is_empty() { cevap } else { cevap.on_hover_text(ipucu) }
+    if ipucu.is_empty() {
+        cevap
+    } else {
+        cevap.on_hover_text(ipucu)
+    }
 }
 
 /// Yuvarlak, üzerine gelince hafif vurgulu ikon düğmesi (temaya uyar)
@@ -482,7 +503,11 @@ fn video_cerceve(ui: &mut egui::Ui, genislik: f32, ad: &str, sense: egui::Sense,
     if cevap.hovered() && sense.senses_click() {
         ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
     }
-    if ad.is_empty() { cevap } else { cevap.on_hover_text(ad) }
+    if ad.is_empty() {
+        cevap
+    } else {
+        cevap.on_hover_text(ad)
+    }
 }
 
 /// İkon alanı: düğmenin solunda (metinli düğmede) ya da ortasında
@@ -536,5 +561,9 @@ fn dugme_ciz(ui: &mut egui::Ui, ikon: Ikon, boyut: f32, ipucu: &str, zemin: Colo
         let renk = if ustunde { vurgulu } else { normal };
         ciz(ui.painter(), rect.shrink(boyut * 0.2), ikon, if ui.is_enabled() { renk } else { renk.gamma_multiply(0.4) });
     }
-    if ipucu.is_empty() { cevap } else { cevap.on_hover_text(ipucu) }
+    if ipucu.is_empty() {
+        cevap
+    } else {
+        cevap.on_hover_text(ipucu)
+    }
 }

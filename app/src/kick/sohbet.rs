@@ -202,16 +202,12 @@ pub fn olay_yorumla(v: &Value) -> Option<SohbetOlayi> {
     };
     match olay {
         "App\\Events\\ChatMessageEvent" => mesaj_ayristir(&ic).map(|m| SohbetOlayi::Mesaj(Box::new(m))),
-        "App\\Events\\MessageDeletedEvent" => ic
-            .pointer("/message/id")
-            .and_then(|x| x.as_str())
-            .map(|s| SohbetOlayi::Silindi(s.to_string())),
+        "App\\Events\\MessageDeletedEvent" => ic.pointer("/message/id").and_then(|x| x.as_str()).map(|s| SohbetOlayi::Silindi(s.to_string())),
         "App\\Events\\ChatroomClearEvent" => Some(SohbetOlayi::Temizlendi),
         "App\\Events\\ChatroomUpdatedEvent" => crate::kick::sohbet_kurali::ayarlar_ayristir(&ic).map(SohbetOlayi::Ayarlar),
-        "App\\Events\\UserBannedEvent" | "App\\Events\\UserUnbannedEvent" => ic
-            .pointer("/user/username")
-            .and_then(|x| x.as_str())
-            .map(|s| SohbetOlayi::YasakDegisti(s.to_string())),
+        "App\\Events\\UserBannedEvent" | "App\\Events\\UserUnbannedEvent" => {
+            ic.pointer("/user/username").and_then(|x| x.as_str()).map(|s| SohbetOlayi::YasakDegisti(s.to_string()))
+        }
         _ => None,
     }
 }

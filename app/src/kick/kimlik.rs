@@ -10,9 +10,7 @@ const HEDEF_YENILEME: &str = "RustKicket/KickRefreshToken";
 #[cfg(windows)]
 mod platform {
     use windows_sys::Win32::Foundation::{GetLastError, ERROR_NOT_FOUND};
-    use windows_sys::Win32::Security::Credentials::{
-        CredDeleteW, CredFree, CredReadW, CredWriteW, CREDENTIALW, CRED_PERSIST_LOCAL_MACHINE, CRED_TYPE_GENERIC,
-    };
+    use windows_sys::Win32::Security::Credentials::{CredDeleteW, CredFree, CredReadW, CredWriteW, CREDENTIALW, CRED_PERSIST_LOCAL_MACHINE, CRED_TYPE_GENERIC};
 
     fn genis(s: &str) -> Vec<u16> {
         s.encode_utf16().chain(std::iter::once(0)).collect()
@@ -39,7 +37,11 @@ mod platform {
         // SAFETY: tüm işaretçiler çağrı süresince geçerli yerel arabelleklere işaret eder.
         let ok = unsafe { CredWriteW(&kimlik, 0) };
         veri.iter_mut().for_each(|b| *b = 0);
-        if ok != 0 { Ok(()) } else { Err(format!("CredWriteW hata kodu {}", unsafe { GetLastError() })) }
+        if ok != 0 {
+            Ok(())
+        } else {
+            Err(format!("CredWriteW hata kodu {}", unsafe { GetLastError() }))
+        }
     }
 
     pub fn oku(hedef_adi: &str) -> Option<String> {
@@ -68,7 +70,11 @@ mod platform {
         let hedef = genis(hedef_adi);
         let ok = unsafe { CredDeleteW(hedef.as_ptr(), CRED_TYPE_GENERIC, 0) };
         let hata = unsafe { GetLastError() };
-        if ok != 0 || hata == ERROR_NOT_FOUND { Ok(()) } else { Err(format!("CredDeleteW hata kodu {hata}")) }
+        if ok != 0 || hata == ERROR_NOT_FOUND {
+            Ok(())
+        } else {
+            Err(format!("CredDeleteW hata kodu {hata}"))
+        }
     }
 }
 

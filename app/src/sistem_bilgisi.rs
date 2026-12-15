@@ -24,7 +24,10 @@ pub fn metin(app: &Uygulama, ctx: &eframe::egui::Context) -> String {
     let a = &app.ayarlar;
     let uygulama = vec![
         ("Version", env!("CARGO_PKG_VERSION").to_string()),
-        ("Build", format!("{} · commit {} ({})", if cfg!(debug_assertions) { "debug" } else { "release" }, env!("RUSTKICKET_COMMIT"), env!("RUSTKICKET_TARIH"))),
+        (
+            "Build",
+            format!("{} · commit {} ({})", if cfg!(debug_assertions) { "debug" } else { "release" }, env!("RUSTKICKET_COMMIT"), env!("RUSTKICKET_TARIH")),
+        ),
         ("Compiler", env!("RUSTKICKET_RUSTC").to_string()),
         ("Install type", kurulum_turu().into()),
         ("Self-update", if app.guncelleme.kurulum.is_some() { "available" } else { "not available" }.into()),

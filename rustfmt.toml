@@ -1,0 +1,3 @@
+# Projenin mevcut yoğun biçimine en yakın ayar (en az değişiklik): uzun satırlar, tek satıra sığan ifadeler tek satırda
+max_width = 160
+use_small_heuristics = "Max"

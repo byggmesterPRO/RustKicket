@@ -162,7 +162,9 @@ pub fn s(metin: impl Into<String>, boyut: f32) -> RichText {
 
 fn yazi_tipleri(ctx: &egui::Context) {
     let mut f = egui::FontDefinitions::empty();
-    for (ad, veri) in [("inter", INTER_NORMAL), ("inter-yari", INTER_YARI), ("inter-kalin", INTER_KALIN), ("arapca", ARAPCA_NORMAL), ("arapca-kalin", ARAPCA_KALIN)] {
+    for (ad, veri) in
+        [("inter", INTER_NORMAL), ("inter-yari", INTER_YARI), ("inter-kalin", INTER_KALIN), ("arapca", ARAPCA_NORMAL), ("arapca-kalin", ARAPCA_KALIN)]
+    {
         f.font_data.insert(ad.into(), Arc::new(egui::FontData::from_static(veri)));
     }
     // Inter'de olmayan Arapça harfler için yedek yazı tipi

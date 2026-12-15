@@ -1,11 +1,11 @@
 //! Ana uygulama durumu ve pencere düzeni.
 
 use crate::arkaplan::{Isci, Komut, Olay, OturumOlayi, ResimTuru};
-use crate::kick::oauth::OauthHata;
 use crate::config::Ayarlar;
 use crate::database::{Favori, Veritabani};
 use crate::kick::hls::Varyant;
 use crate::kick::kimlik;
+use crate::kick::oauth::OauthHata;
 use crate::kick::resmi::{Hata, Kanal, KategoriOzet, Siralama, Yayin, YayinSorgusu};
 use crate::kick::resmi_olmayan::KanalV2;
 use crate::kick::sohbet::{Mesaj, SohbetDurumu, SohbetOlayi};
@@ -327,7 +327,8 @@ impl Uygulama {
         // Kayıtlı oturum varsa o hesabın listesi hemen gösterilir (oturum doğrulanınca teyit edilir);
         // böylece açılışta başka hesabın listesi bir an bile görünmez.
         let web_kayitli = ayarlar.son_hesap.is_some_and(|id| kimlik::web_oturum_oku(&id.to_string()).is_some());
-        let hesap = if web_kayitli || kimlik::yenileme_var(ayarlar.son_hesap) { ayarlar.son_hesap.map(|h| h.to_string()).unwrap_or_default() } else { String::new() };
+        let hesap =
+            if web_kayitli || kimlik::yenileme_var(ayarlar.son_hesap) { ayarlar.son_hesap.map(|h| h.to_string()).unwrap_or_default() } else { String::new() };
         // Çıkış yapılmış/kaldırılmış eski hesapların ve oturumsuz ('') eski listelerin artıkları silinir: bu
         // bilgisayarda yalnızca hâlâ kayıtlı hesapların takip listesi kopyası kalır
         if let Some(d) = &mut db {
@@ -572,10 +573,9 @@ impl Uygulama {
         };
         let metin = format!("{} RustKicket {}", self.m(M::GuncellemeYeni), y.surum);
         let (mut ayrinti, mut sonra) = (false, false);
-        egui::Area::new(egui::Id::unique("guncelleme_karti"))
-            .order(egui::Order::Foreground)
-            .anchor(egui::Align2::RIGHT_BOTTOM, egui::vec2(-20.0, -20.0))
-            .show(ctx, |ui| {
+        egui::Area::new(egui::Id::unique("guncelleme_karti")).order(egui::Order::Foreground).anchor(egui::Align2::RIGHT_BOTTOM, egui::vec2(-20.0, -20.0)).show(
+            ctx,
+            |ui| {
                 egui::Frame::new()
                     .fill(ui::tema::YUZEY_UST())
                     .corner_radius(12.0)
@@ -597,7 +597,8 @@ impl Uygulama {
                             sonra = kart_iptal_dugmesi(ui, self.m(M::GuncellemeSonra));
                         });
                     });
-            });
+            },
+        );
         if ayrinti {
             self.guncelleme.kart = false;
             self.ayar_sekmesi = crate::ui::settings::AyarSekmesi::Hakkinda;
@@ -999,7 +1000,8 @@ impl Uygulama {
     /// Profil resmi bilinmeyen takip edilen kanalların resmini arkada bul (kanala tıklamak gerekmesin).
     /// Her kanal oturum başına bir kez sorulur.
     fn eksik_avatarlari_iste(&mut self) {
-        let mut sluglar: Vec<String> = self.favoriler.iter().filter(|f| f.avatar.is_none() && self.avatar_istenen.insert(f.slug.clone())).map(|f| f.slug.clone()).collect();
+        let mut sluglar: Vec<String> =
+            self.favoriler.iter().filter(|f| f.avatar.is_none() && self.avatar_istenen.insert(f.slug.clone())).map(|f| f.slug.clone()).collect();
         // Son izlenenler de (resmi hatırlanmayanlar; en fazla 5 kanal)
         for s in &self.ayarlar.son_izlenenler {
             if !self.ayarlar.son_izlenen_avatarlari.contains_key(s) && self.avatar_istenen.insert(s.clone()) {
@@ -1043,7 +1045,8 @@ impl Uygulama {
         if self.sohbet_kilidi() != crate::kick::sohbet_kurali::Kilit::Acik || self.yavas_kalan() > 0 {
             return;
         }
-        let yayinci_id = self.secili.as_ref().map(|k| k.yayinci_id).filter(|k| *k > 0).or(self.v2.as_ref().map(|v| v.yayinci_id).filter(|k| *k > 0)).unwrap_or(0);
+        let yayinci_id =
+            self.secili.as_ref().map(|k| k.yayinci_id).filter(|k| *k > 0).or(self.v2.as_ref().map(|v| v.yayinci_id).filter(|k| *k > 0)).unwrap_or(0);
         // Kick hesabıyla girişte sohbet odasına, geliştirici uygulamasıyla girişte yayıncıya gönderilir
         let oda = self.v2.as_ref().and_then(|v| v.chatroom_id);
         if (self.oturum_web && oda.is_none()) || (!self.oturum_web && yayinci_id == 0) {
@@ -1102,7 +1105,10 @@ impl Uygulama {
         kart_goster(ctx, "takip_giris_karti", 360.0, ui::ikon::Ikon::Kalp, self.m(M::TakipGirisBaslik), self.m(M::TakipGirisMetin), |ui| {
             ui.add_space(14.0);
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                let d = egui::Button::new(ui::tema::y(self.m(M::GirisYap), 13.5).color(egui::Color32::BLACK)).fill(ui::tema::VURGU()).corner_radius(8.0).min_size(egui::vec2(0.0, 30.0));
+                let d = egui::Button::new(ui::tema::y(self.m(M::GirisYap), 13.5).color(egui::Color32::BLACK))
+                    .fill(ui::tema::VURGU())
+                    .corner_radius(8.0)
+                    .min_size(egui::vec2(0.0, 30.0));
                 giris = ui.add(d).clicked();
                 kapat = kart_iptal_dugmesi(ui, self.m(M::Iptal));
             });
@@ -1222,7 +1228,8 @@ impl Uygulama {
         if self.yerel.liste.is_empty() || self.yerel_yukleniyor || self.yerel_son_istek.is_some_and(|z| z.elapsed() < Duration::from_secs(5)) {
             return;
         }
-        let kanallar: Vec<(u64, String, bool)> = self.yerel.liste.iter().map(|f| (f.kullanici_id, f.slug.clone(), f.avatar.is_none() || f.ad.is_empty())).collect();
+        let kanallar: Vec<(u64, String, bool)> =
+            self.yerel.liste.iter().map(|f| (f.kullanici_id, f.slug.clone(), f.avatar.is_none() || f.ad.is_empty())).collect();
         self.yerel_istek_no += 1;
         self.yerel_yukleniyor = true;
         self.yerel_hatasi = None;
@@ -1246,7 +1253,11 @@ impl Uygulama {
         self.yerel_durum_alindi = true;
         let mut degisti = false;
         for d in liste {
-            let Some(eski_slug) = self.yerel.liste.iter().find(|f| f.eslesir(d.kimlik.kullanici_id, &d.sorgu_slug) || f.slug == d.sorgu_slug).map(|f| f.slug.clone()) else { continue };
+            let Some(eski_slug) =
+                self.yerel.liste.iter().find(|f| f.eslesir(d.kimlik.kullanici_id, &d.sorgu_slug) || f.slug == d.sorgu_slug).map(|f| f.slug.clone())
+            else {
+                continue;
+            };
             if let Some(once) = self.yerel.guncelle(&eski_slug, &d.kimlik) {
                 degisti = true;
                 if once != d.kimlik.slug {
@@ -1254,7 +1265,8 @@ impl Uygulama {
                     self.yerel_canli.remove(&once);
                 }
             }
-            let slug = self.yerel.liste.iter().find(|f| f.eslesir(d.kimlik.kullanici_id, &d.kimlik.slug)).map(|f| f.slug.clone()).unwrap_or(d.kimlik.slug.clone());
+            let slug =
+                self.yerel.liste.iter().find(|f| f.eslesir(d.kimlik.kullanici_id, &d.kimlik.slug)).map(|f| f.slug.clone()).unwrap_or(d.kimlik.slug.clone());
             match d.yayin {
                 Some(mut y) => {
                     y.slug = slug.clone();
@@ -1281,7 +1293,12 @@ impl Uygulama {
         if !self.yerel.iceriyor(v2.yayinci_id, &slug) {
             return;
         }
-        let kimlik = crate::yerel_favori::KanalKimligi { kullanici_id: v2.yayinci_id, slug: slug.clone(), ad: v2.ad.clone(), avatar: v2.avatar.as_deref().and_then(crate::arkaplan::resim_adresi) };
+        let kimlik = crate::yerel_favori::KanalKimligi {
+            kullanici_id: v2.yayinci_id,
+            slug: slug.clone(),
+            ad: v2.ad.clone(),
+            avatar: v2.avatar.as_deref().and_then(crate::arkaplan::resim_adresi),
+        };
         let eski = self.yerel.liste.iter().find(|f| f.eslesir(v2.yayinci_id, &slug)).map(|f| f.slug.clone()).unwrap_or(slug.clone());
         if self.yerel.guncelle(&eski, &kimlik).is_some() {
             if let Err(e) = self.yerel.kaydet() {
@@ -2189,7 +2206,15 @@ impl Uygulama {
                     // Kick'teki takip listesi geldi: yerel kopya onunla EŞİTLENİR (Kick'te bırakılanlar silinir)
                     if let Some(db) = &mut self.db {
                         // Web anahtarıyla gelen listede profil resmi varsa hemen kaydedilir
-                        let liste: Vec<Favori> = kanallar.iter().map(|k| Favori { slug: k.slug.clone(), yayinci_id: k.yayinci_id, avatar: self.takip_avatarlari.get(&k.slug).cloned(), sabit: false }).collect();
+                        let liste: Vec<Favori> = kanallar
+                            .iter()
+                            .map(|k| Favori {
+                                slug: k.slug.clone(),
+                                yayinci_id: k.yayinci_id,
+                                avatar: self.takip_avatarlari.get(&k.slug).cloned(),
+                                sabit: false,
+                            })
+                            .collect();
                         match db.listeyi_esitle(&self.hesap, &liste) {
                             Ok(silinen) => tracing::info!("takip listesi Kick ile eşitlendi: {} kanal, {silinen} çıkarıldı", liste.len()),
                             Err(e) => tracing::error!("takip listesi eşitlenemedi: {e}"),
@@ -2263,7 +2288,11 @@ impl Uygulama {
                         }
                         OturumOlayi::Acildi { ad, id, web } => {
                             // Kayıtlı oturum ağ yokken açıldıysa ad gelmez: kayıtlı ad kullanılır
-                            let ad = if ad.is_empty() { self.ayarlar.hesaplar.iter().find(|h| h.id == id).map(|h| h.ad.clone()).unwrap_or_else(|| id.to_string()) } else { ad };
+                            let ad = if ad.is_empty() {
+                                self.ayarlar.hesaplar.iter().find(|h| h.id == id).map(|h| h.ad.clone()).unwrap_or_else(|| id.to_string())
+                            } else {
+                                ad
+                            };
                             self.oturum_web = web;
                             self.bildir(format!("{}: {ad}", self.m(M::GirisYapildi)));
                             self.oturum_kullanici = Some(ad.clone());
@@ -2710,7 +2739,8 @@ impl Uygulama {
 
     fn kisayollar(&mut self, ctx: &egui::Context) {
         let yazi_odakta = ctx.egui_wants_keyboard_input();
-        let (f11, esc, bosluk, t_tusu) = ctx.input(|i| (i.key_pressed(egui::Key::F11), i.key_pressed(egui::Key::Escape), i.key_pressed(egui::Key::Space), i.key_pressed(egui::Key::T)));
+        let (f11, esc, bosluk, t_tusu) =
+            ctx.input(|i| (i.key_pressed(egui::Key::F11), i.key_pressed(egui::Key::Escape), i.key_pressed(egui::Key::Space), i.key_pressed(egui::Key::T)));
         if f11 {
             let yeni = !self.tam_ekran;
             self.tam_ekran_ayarla(ctx, yeni);
@@ -2767,7 +2797,11 @@ impl Uygulama {
 /// Ortada duran bilgi kartı (ikon + başlık + metin + `icerik`). Arka plan hafifçe kararır: odak kartta olur
 /// (tıklamaları engellemez).
 fn kart_goster(ctx: &egui::Context, id: &str, genislik: f32, ikon: ui::ikon::Ikon, baslik: &str, metin: &str, icerik: impl FnOnce(&mut egui::Ui)) {
-    ctx.layer_painter(egui::LayerId::new(egui::Order::Middle, egui::Id::unique((id, "karartma")))).rect_filled(ctx.content_rect(), 0.0, egui::Color32::from_black_alpha(110));
+    ctx.layer_painter(egui::LayerId::new(egui::Order::Middle, egui::Id::unique((id, "karartma")))).rect_filled(
+        ctx.content_rect(),
+        0.0,
+        egui::Color32::from_black_alpha(110),
+    );
     egui::Area::new(egui::Id::unique(id)).order(egui::Order::Foreground).anchor(egui::Align2::CENTER_CENTER, egui::vec2(0.0, 0.0)).show(ctx, |ui| {
         egui::Frame::new()
             .fill(ui::tema::YUZEY_UST())
@@ -2804,7 +2838,13 @@ fn kart_iptal_dugmesi(ui: &mut egui::Ui, metin: &str) -> bool {
 fn kanal_adi_ayikla(metin: &str) -> Option<String> {
     let gecerli = |s: &str| !s.is_empty() && s.len() <= 40 && s.chars().all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-');
     metin.to_lowercase().split(|c: char| c == ',' || c == ';' || c.is_whitespace()).find_map(|p| {
-        let ad = p.trim_start_matches("https://").trim_start_matches("http://").trim_start_matches("www.").trim_start_matches("kick.com/").trim_start_matches('@').trim_end_matches('/');
+        let ad = p
+            .trim_start_matches("https://")
+            .trim_start_matches("http://")
+            .trim_start_matches("www.")
+            .trim_start_matches("kick.com/")
+            .trim_start_matches('@')
+            .trim_end_matches('/');
         gecerli(ad).then(|| ad.to_string())
     })
 }
@@ -2913,7 +2953,8 @@ impl eframe::App for Uygulama {
 impl Uygulama {
     /// Kart önizlemesi: yalnızca Gözat açıkken, ana oynatıcı yokken ve üstte ayarlar/giriş kartı yokken
     fn onizleme_yonet(&mut self, ctx: &egui::Context) {
-        let mut izin = self.sayfa.liste_sayfasi() && !self.tam_ekran && self.video.is_none() && !self.ayarlar_acik && !self.web_giris_karti && !self.takip_giris_karti;
+        let mut izin =
+            self.sayfa.liste_sayfasi() && !self.tam_ekran && self.video.is_none() && !self.ayarlar_acik && !self.web_giris_karti && !self.takip_giris_karti;
         if let Some(h) = test_kancasi::onizleme_senaryosu(&self.liste, &self.onizleme) {
             ctx.request_repaint_after(Duration::from_millis(30));
             izin = izin && h.is_some();

@@ -101,9 +101,7 @@ pub fn veri_klasoru() -> PathBuf {
     if let Some(x) = std::env::var_os("XDG_CONFIG_HOME") {
         return PathBuf::from(x).join("rustkicket");
     }
-    std::env::var_os("HOME")
-        .map(|h| PathBuf::from(h).join(".config").join("rustkicket"))
-        .unwrap_or_else(|| PathBuf::from("."))
+    std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".config").join("rustkicket")).unwrap_or_else(|| PathBuf::from("."))
 }
 
 /// Uygulamanın eski adı "RustKick" idi: eski veri klasörlerini yeni ada taşır. Yeni klasör zaten varsa dokunmaz.

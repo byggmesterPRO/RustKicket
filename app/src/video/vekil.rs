@@ -66,7 +66,8 @@ fn pdt_coz(s: &str) -> Option<f64> {
     let s = s.trim();
     let tam = crate::zaman::iso_unix(s)? as f64;
     // Saniye kesri (".160")
-    let kesir = s.get(19..).and_then(|k| k.strip_prefix('.')).map(|k| k.chars().take_while(|c| c.is_ascii_digit()).collect::<String>()).filter(|k| !k.is_empty());
+    let kesir =
+        s.get(19..).and_then(|k| k.strip_prefix('.')).map(|k| k.chars().take_while(|c| c.is_ascii_digit()).collect::<String>()).filter(|k| !k.is_empty());
     let ek = kesir.and_then(|k| format!("0.{k}").parse::<f64>().ok()).unwrap_or(0.0);
     Some(tam + ek)
 }
@@ -164,7 +165,9 @@ fn varyant_ozetleri(donusmus: &str) -> std::collections::HashMap<usize, String> 
     for t in donusmus.lines() {
         if let Some(inf) = t.strip_prefix("#EXT-X-STREAM-INF:") {
             son_inf = Some(inf);
-        } else if let (Some(inf), Some(sira)) = (son_inf.take(), t.strip_prefix("/v/").and_then(|r| r.strip_suffix(".m3u8")).and_then(|r| r.parse::<usize>().ok())) {
+        } else if let (Some(inf), Some(sira)) =
+            (son_inf.take(), t.strip_prefix("/v/").and_then(|r| r.strip_suffix(".m3u8")).and_then(|r| r.parse::<usize>().ok()))
+        {
             let al = |ad: &str| inf.split(',').find_map(|p| p.strip_prefix(ad)).unwrap_or("?").to_string();
             ozet.insert(sira, format!("{} {}", al("RESOLUTION="), al("BANDWIDTH=")));
         }
@@ -252,11 +255,8 @@ pub fn varyant_donustur(metin: &str, taban: &str) -> (String, ListeOzellikleri, 
     // Başlangıç: üretilmekte olan (ilk PREFETCH) parçanın başı. PREFETCH yoksa son (tamamlanmış) parçanın başı.
     let hb = if oz.prefetch > 0 { (oz.prefetch as f64 * ort_tum - 0.25).max(0.25) } else { ort_tum * 0.9 };
     // Hedef süre: en uzun parçanın (PREFETCH için ortalama) yuvarlanmışı; HLS kuralı EXTINF yuvarlanmışı ≤ hedef süre
-    let en_uzun = metin
-        .lines()
-        .filter_map(|l| l.trim().strip_prefix("#EXTINF:"))
-        .filter_map(|v| v.split(',').next()?.trim().parse::<f64>().ok())
-        .fold(ort_tum, f64::max);
+    let en_uzun =
+        metin.lines().filter_map(|l| l.trim().strip_prefix("#EXTINF:")).filter_map(|v| v.split(',').next()?.trim().parse::<f64>().ok()).fold(ort_tum, f64::max);
     let yeni_hedef = (en_uzun.round() as u64).max(1);
     // Gerçek LL-HLS: GStreamer kendisi destekler → yalnızca adresler mutlak yapılır
     let yerel_ll = oz.part;
@@ -394,7 +394,10 @@ async fn getir(http: &reqwest::Client, adres: &str) -> Result<String, String> {
 async fn yanitla(akis: &mut tokio::net::TcpStream, kod: u16, govde: &str) {
     use tokio::io::AsyncWriteExt;
     let durum = if kod == 200 { "OK" } else { "Error" };
-    let bas = format!("HTTP/1.1 {kod} {durum}\r\nContent-Type: application/vnd.apple.mpegurl\r\nContent-Length: {}\r\nCache-Control: no-cache\r\nConnection: close\r\n\r\n", govde.len());
+    let bas = format!(
+        "HTTP/1.1 {kod} {durum}\r\nContent-Type: application/vnd.apple.mpegurl\r\nContent-Length: {}\r\nCache-Control: no-cache\r\nConnection: close\r\n\r\n",
+        govde.len()
+    );
     let _ = akis.write_all(bas.as_bytes()).await;
     let _ = akis.write_all(govde.as_bytes()).await;
     let _ = akis.shutdown().await;
@@ -512,9 +515,20 @@ impl Vekil {
         let http = if ortam.is_some() {
             crate::kick::resmi::http_istemcisi()
         } else {
-            reqwest::Client::builder().user_agent(crate::kick::resmi::HTTP_KIMLIGI).connect_timeout(std::time::Duration::from_secs(5)).build().map_err(|e| e.to_string())?
+            reqwest::Client::builder()
+                .user_agent(crate::kick::resmi::HTTP_KIMLIGI)
+                .connect_timeout(std::time::Duration::from_secs(5))
+                .build()
+                .map_err(|e| e.to_string())?
         };
-        let p = Arc::new(Paylasilan { master: kick_master.to_string(), varyantlar: Mutex::new(Vec::new()), ozetler: Default::default(), durum: durum.clone(), http, dusuk });
+        let p = Arc::new(Paylasilan {
+            master: kick_master.to_string(),
+            varyantlar: Mutex::new(Vec::new()),
+            ozetler: Default::default(),
+            durum: durum.clone(),
+            http,
+            dusuk,
+        });
         let dongu = async move {
             let Ok(dinleyici) = tokio::net::TcpListener::from_std(dinleyici) else { return };
             loop {
@@ -679,6 +693,11 @@ mod testler {
         let (yeni, adresler) = ana_liste_donustur(m, "https://h/master.m3u8");
         assert_eq!(adresler, vec!["https://h/a.m3u8".to_string()]);
         assert!(!yeni.contains("SUBTITLES"), "{yeni}");
-        assert!(yeni.contains("#EXT-X-STREAM-INF:BANDWIDTH=9008208,RESOLUTION=1920x1080,CODECS=\"avc1.64002A,mp4a.40.2\",VIDEO=\"chunked\",FRAME-RATE=60.000\n/v/0.m3u8\n"), "{yeni}");
+        assert!(
+            yeni.contains(
+                "#EXT-X-STREAM-INF:BANDWIDTH=9008208,RESOLUTION=1920x1080,CODECS=\"avc1.64002A,mp4a.40.2\",VIDEO=\"chunked\",FRAME-RATE=60.000\n/v/0.m3u8\n"
+            ),
+            "{yeni}"
+        );
     }
 }

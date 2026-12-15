@@ -52,12 +52,14 @@ impl Veritabani {
              );",
         )?;
         // Sabitleme sütunu (sonradan eklendi)
-        let sabit_var: bool = baglanti.query_row("SELECT count(*) FROM pragma_table_info('takip') WHERE name='sabit'", [], |r| r.get::<_, i64>(0)).map(|n| n > 0)?;
+        let sabit_var: bool =
+            baglanti.query_row("SELECT count(*) FROM pragma_table_info('takip') WHERE name='sabit'", [], |r| r.get::<_, i64>(0)).map(|n| n > 0)?;
         if !sabit_var {
             baglanti.execute_batch("ALTER TABLE takip ADD COLUMN sabit INTEGER NOT NULL DEFAULT 0;")?;
         }
         // Eski sürümlerin hesapsız "favoriler" tablosunu bu bilgisayarın listesine ('' hesabı) taşı
-        let eski_var: bool = baglanti.query_row("SELECT count(*) FROM sqlite_master WHERE type='table' AND name='favoriler'", [], |r| r.get::<_, i64>(0)).map(|n| n > 0)?;
+        let eski_var: bool =
+            baglanti.query_row("SELECT count(*) FROM sqlite_master WHERE type='table' AND name='favoriler'", [], |r| r.get::<_, i64>(0)).map(|n| n > 0)?;
         if eski_var {
             baglanti.execute_batch(
                 "INSERT OR IGNORE INTO takip (hesap, slug, yayinci_id, avatar, eklendi)
@@ -71,7 +73,9 @@ impl Veritabani {
     /// Bir hesabın takip listesi (hesap: Kick kullanıcı kimliği; '' = oturum açılmamışken bu bilgisayarın listesi)
     pub fn favoriler(&self, hesap: &str) -> rusqlite::Result<Vec<Favori>> {
         let mut s = self.baglanti.prepare("SELECT slug, yayinci_id, avatar, sabit FROM takip WHERE hesap = ?1 ORDER BY eklendi, slug")?;
-        let satirlar = s.query_map(params![hesap], |r| Ok(Favori { slug: r.get(0)?, yayinci_id: r.get::<_, i64>(1)? as u64, avatar: r.get(2)?, sabit: r.get::<_, i64>(3)? != 0 }))?;
+        let satirlar = s.query_map(params![hesap], |r| {
+            Ok(Favori { slug: r.get(0)?, yayinci_id: r.get::<_, i64>(1)? as u64, avatar: r.get(2)?, sabit: r.get::<_, i64>(3)? != 0 })
+        })?;
         satirlar.collect()
     }
 
@@ -91,7 +95,8 @@ impl Veritabani {
             for f in liste {
                 s.execute(params![hesap, f.slug, f.yayinci_id as i64, f.avatar])?;
             }
-            let mevcut: Vec<String> = tx.prepare("SELECT slug FROM takip WHERE hesap = ?1")?.query_map(params![hesap], |r| r.get(0))?.collect::<rusqlite::Result<_>>()?;
+            let mevcut: Vec<String> =
+                tx.prepare("SELECT slug FROM takip WHERE hesap = ?1")?.query_map(params![hesap], |r| r.get(0))?.collect::<rusqlite::Result<_>>()?;
             let mut sil = tx.prepare("DELETE FROM takip WHERE hesap = ?1 AND slug = ?2")?;
             let mut n = 0;
             for slug in mevcut.iter().filter(|s| !liste.iter().any(|f| &f.slug == *s)) {
@@ -167,7 +172,10 @@ mod testler {
         db.favori_ekle("1", &Favori { slug: "eski".into(), yayinci_id: 6, avatar: None, sabit: false }).unwrap();
         db.favori_ekle("2", &Favori { slug: "baska".into(), yayinci_id: 7, avatar: None, sabit: false }).unwrap();
         db.sabitle("1", "a", true).unwrap();
-        let kick = vec![Favori { slug: "a".into(), yayinci_id: 5, avatar: None, sabit: false }, Favori { slug: "yeni".into(), yayinci_id: 8, avatar: None, sabit: false }];
+        let kick = vec![
+            Favori { slug: "a".into(), yayinci_id: 5, avatar: None, sabit: false },
+            Favori { slug: "yeni".into(), yayinci_id: 8, avatar: None, sabit: false },
+        ];
         assert_eq!(db.listeyi_esitle("1", &kick).unwrap(), 1);
         let f = db.favoriler("1").unwrap();
         assert_eq!(f.iter().map(|f| f.slug.as_str()).collect::<Vec<_>>(), ["a", "yeni"]);

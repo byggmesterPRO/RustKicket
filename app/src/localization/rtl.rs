@@ -22,11 +22,7 @@ pub fn gorsel(s: &str) -> String {
         return s.to_string();
     }
     let sekilli = ar_reshaper::reshape_line(s);
-    sekilli
-        .split('\n')
-        .map(gorsel_satir)
-        .collect::<Vec<_>>()
-        .join("\n")
+    sekilli.split('\n').map(gorsel_satir).collect::<Vec<_>>().join("\n")
 }
 
 /// Tek satırı görsel sıraya çevir: sağdan sola parçalar ters çevrilir ve içlerindeki ayna karakterler
@@ -66,7 +62,11 @@ fn ayna(c: char) -> char {
 
 /// Dışarıdan gelen metin (sohbet, yayın başlığı): Arapça varsa görsel sıraya çevrilir
 pub fn duzelt(s: String) -> String {
-    if arapca_var(&s) { gorsel(&s) } else { s }
+    if arapca_var(&s) {
+        gorsel(&s)
+    } else {
+        s
+    }
 }
 
 /// Arayüz metinleri: her anahtar bir kez şekillendirilip saklanır (en fazla anahtar sayısı kadar, ~200)
@@ -93,7 +93,7 @@ mod testler {
         let g = gorsel("سلام");
         assert!(!g.contains('س'), "bağlanmamış harf kaldı: {g}");
         assert_eq!(g.chars().count(), 3); // lam-elif bitişik yazılır
-        // Latin metne dokunulmaz
+                                          // Latin metne dokunulmaz
         assert_eq!(gorsel("Kick 123"), "Kick 123");
         // Karışık: Latin sözcük kendi yönünde kalır
         assert!(gorsel("حساب Kick").contains("Kick"));

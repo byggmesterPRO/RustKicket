@@ -213,7 +213,8 @@ async fn kategori_resimleri_al(http: &reqwest::Client) -> HashMap<u64, String> {
         let Some(a) = v.get("data").and_then(|d| d.as_array()) else { break };
         for k in a {
             let id = k.get("id").and_then(|x| x.as_u64()).unwrap_or(0);
-            let ham = ["/banner/responsive", "/banner/src", "/banner/url", "/banner"].iter().find_map(|p| k.pointer(p).and_then(|x| x.as_str())).unwrap_or_default();
+            let ham =
+                ["/banner/responsive", "/banner/src", "/banner/url", "/banner"].iter().find_map(|p| k.pointer(p).and_then(|x| x.as_str())).unwrap_or_default();
             // srcset'te en büyük ilk gelir; kapak 180×240'a küçültüldüğü için daha küçüğü yeter
             let adres = ham.split(',').map(|p| p.trim()).find(|p| p.ends_with(" 285w")).or_else(|| ham.split(',').next()).unwrap_or_default();
             if let Some(u) = crate::arkaplan::resim_adresi(adres).filter(|u| u.starts_with("http")) {
@@ -285,7 +286,12 @@ pub async fn kanal_durumlari(http: &reqwest::Client, sluglar: &[String]) -> Resu
                         avatar: v.avatar.clone(),
                         baslangic: v.baslangic,
                     });
-                    let kimlik = crate::yerel_favori::KanalKimligi { kullanici_id: v.yayinci_id, slug: v.slug.to_lowercase(), ad: v.ad, avatar: v.avatar.as_deref().and_then(crate::arkaplan::resim_adresi) };
+                    let kimlik = crate::yerel_favori::KanalKimligi {
+                        kullanici_id: v.yayinci_id,
+                        slug: v.slug.to_lowercase(),
+                        ad: v.ad,
+                        avatar: v.avatar.as_deref().and_then(crate::arkaplan::resim_adresi),
+                    };
                     sonuc.push(KanalDurumu { sorgu_slug: sorgu, kimlik, yayin });
                 }
                 Err(Hata::Bulunamadi) => basarili += 1,
@@ -309,14 +315,8 @@ pub fn canli_kaydi(slug: &str, v: &Value) -> Option<Yayin> {
     if d.get("is_live").and_then(|x| x.as_bool()) == Some(false) {
         return None;
     }
-    let s = |yollar: &[&str]| {
-        yollar
-            .iter()
-            .filter_map(|y| d.pointer(y).and_then(|x| x.as_str()))
-            .find(|x| !x.trim().is_empty())
-            .unwrap_or_default()
-            .to_string()
-    };
+    let s =
+        |yollar: &[&str]| yollar.iter().filter_map(|y| d.pointer(y).and_then(|x| x.as_str())).find(|x| !x.trim().is_empty()).unwrap_or_default().to_string();
     let sayi = |yollar: &[&str]| yollar.iter().find_map(|y| d.pointer(y).and_then(|x| x.as_u64()));
     let resim = s(&["/thumbnail/src", "/thumbnail/url"]).replace("height=720", "height=360");
     Some(Yayin {

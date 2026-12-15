@@ -207,7 +207,6 @@ pub struct Zamanlayici {
     pub son_deger: Option<Instant>,
     son_itme: Option<Instant>,
     son_seq: u64,
-
 }
 
 impl Zamanlayici {
@@ -353,7 +352,14 @@ mod testler {
         let t0 = Instant::now();
         let mut z = Zamanlayici::yeni("a", t0);
         z.gonderildi(t0);
-        z.basarili(t0, &CanliDurum { kayit: Some(Some(YayinKaydi { id: "x".into(), baslik: String::new(), kategori: String::new() })), izleyici: Some(1), ..Default::default() });
+        z.basarili(
+            t0,
+            &CanliDurum {
+                kayit: Some(Some(YayinKaydi { id: "x".into(), baslik: String::new(), kategori: String::new() })),
+                izleyici: Some(1),
+                ..Default::default()
+            },
+        );
         assert!(z.itme_geldi(t0, 10));
         assert!(!z.itme_geldi(t0, 10), "yinelenen itme");
         assert!(!z.itme_geldi(t0, 9), "eski itme");

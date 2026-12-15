@@ -28,23 +28,26 @@ pub fn goster(app: &mut Uygulama, ui: &mut egui::Ui) {
             let genislik = (tam.width() * 0.36).clamp(240.0, 480.0);
             let kutu_rect = egui::Rect::from_center_size(egui::pos2(tam.center().x, tam.center().y), egui::vec2(genislik, 36.0));
             let mut kutu_ui = ui.new_child(egui::UiBuilder::new().max_rect(kutu_rect).layout(egui::Layout::left_to_right(egui::Align::Center)));
-            egui::Frame::new().fill(YUZEY()).corner_radius(10.0).inner_margin(egui::Margin { left: 34, right: 10, top: 0, bottom: 0 }).show(&mut kutu_ui, |ui| {
-                ui.set_min_size(egui::vec2(genislik - 44.0, 36.0));
-                let ipucu = app.m(M::AramaIpucu);
-                let cevap = ui.add(
-                    egui::TextEdit::singleline(&mut app.arama)
-                        .hint_text(egui::RichText::new(ipucu).color(SOLUK()))
-                        .frame(egui::Frame::NONE)
-                        .desired_width(f32::INFINITY)
-                        .align(egui::Align2::LEFT_CENTER),
-                );
-                if cevap.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
-                    app.kanal_ara();
-                }
-                if cevap.has_focus() {
-                    ui.painter().rect_stroke(kutu_rect, 10.0, egui::Stroke::new(1.0, VURGU().linear_multiply(0.7)), egui::StrokeKind::Inside);
-                }
-            });
+            egui::Frame::new().fill(YUZEY()).corner_radius(10.0).inner_margin(egui::Margin { left: 34, right: 10, top: 0, bottom: 0 }).show(
+                &mut kutu_ui,
+                |ui| {
+                    ui.set_min_size(egui::vec2(genislik - 44.0, 36.0));
+                    let ipucu = app.m(M::AramaIpucu);
+                    let cevap = ui.add(
+                        egui::TextEdit::singleline(&mut app.arama)
+                            .hint_text(egui::RichText::new(ipucu).color(SOLUK()))
+                            .frame(egui::Frame::NONE)
+                            .desired_width(f32::INFINITY)
+                            .align(egui::Align2::LEFT_CENTER),
+                    );
+                    if cevap.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
+                        app.kanal_ara();
+                    }
+                    if cevap.has_focus() {
+                        ui.painter().rect_stroke(kutu_rect, 10.0, egui::Stroke::new(1.0, VURGU().linear_multiply(0.7)), egui::StrokeKind::Inside);
+                    }
+                },
+            );
             let ikon_r = egui::Rect::from_center_size(kutu_rect.left_center() + egui::vec2(18.0, 0.0), egui::vec2(16.0, 16.0));
             if app.araniyor {
                 kutu_ui.put(ikon_r, egui::Spinner::new().size(14.0));
@@ -119,9 +122,8 @@ fn hesap_menusu(app: &mut Uygulama, cevap: &egui::Response) {
     let mut kaldir: Option<u64> = None;
     let mut giris = false;
     let mut cikis = false;
-    let menu = egui::Popup::menu(cevap).frame(
-        egui::Frame::new().fill(PANEL()).stroke(egui::Stroke::new(1.0, CIZGI())).corner_radius(12.0).inner_margin(egui::Margin::same(6)),
-    );
+    let menu = egui::Popup::menu(cevap)
+        .frame(egui::Frame::new().fill(PANEL()).stroke(egui::Stroke::new(1.0, CIZGI())).corner_radius(12.0).inner_margin(egui::Margin::same(6)));
     menu.show(|ui| {
         ui.set_width(MENU_GENISLIK);
         ui.spacing_mut().item_spacing.y = 2.0;

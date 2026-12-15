@@ -65,11 +65,13 @@ pub fn ayristir(taban_url: &str, metin: &str) -> Vec<Varyant> {
             let (w, h) = r.split_once('x')?;
             Some((w.parse().ok()?, h.parse().ok()?))
         });
-        let ad = oznitelik(attr, "VIDEO")
-            .or_else(|| oznitelik(attr, "NAME"))
-            .or_else(|| coz.map(|(_, h)| format!("{h}p")))
-            .unwrap_or_else(|| "?".into());
-        sonuc.push(Varyant { ad, cozunurluk: coz, bant: oznitelik(attr, "BANDWIDTH").and_then(|b| b.parse().ok()).unwrap_or(0), uri: birlestir(taban_url, uri.trim()) });
+        let ad = oznitelik(attr, "VIDEO").or_else(|| oznitelik(attr, "NAME")).or_else(|| coz.map(|(_, h)| format!("{h}p"))).unwrap_or_else(|| "?".into());
+        sonuc.push(Varyant {
+            ad,
+            cozunurluk: coz,
+            bant: oznitelik(attr, "BANDWIDTH").and_then(|b| b.parse().ok()).unwrap_or(0),
+            uri: birlestir(taban_url, uri.trim()),
+        });
     }
     sonuc.sort_by_key(|v| std::cmp::Reverse(v.bant));
     sonuc

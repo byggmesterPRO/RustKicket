@@ -31,13 +31,8 @@ pub fn baslat() -> Option<WorkerGuard> {
     std::fs::create_dir_all(&klasor).ok()?;
     // Çökme yakalayıcılar günlük sistemi kurulamasa da kurulsun
     cokme_yakalayicilari_kur();
-    let dosya = RollingFileAppender::builder()
-        .rotation(Rotation::DAILY)
-        .filename_prefix("rustkicket")
-        .filename_suffix("log")
-        .max_log_files(7)
-        .build(&klasor)
-        .ok()?;
+    let dosya =
+        RollingFileAppender::builder().rotation(Rotation::DAILY).filename_prefix("rustkicket").filename_suffix("log").max_log_files(7).build(&klasor).ok()?;
     let (yazici, guard) = tracing_appender::non_blocking(dosya);
     // Geliştirme derlemesinde (cargo run) günlük konsola da yazılır; son kullanıcı sürümünde yalnızca dosyaya
     #[cfg(debug_assertions)]
@@ -45,13 +40,7 @@ pub fn baslat() -> Option<WorkerGuard> {
         use tracing_subscriber::fmt::writer::MakeWriterExt;
         yazici.and(std::io::stderr)
     };
-    tracing_subscriber::fmt()
-        .with_writer(yazici)
-        .with_ansi(false)
-        .with_target(false)
-        .with_max_level(tracing::Level::INFO)
-        .try_init()
-        .ok()?;
+    tracing_subscriber::fmt().with_writer(yazici).with_ansi(false).with_target(false).with_max_level(tracing::Level::INFO).try_init().ok()?;
     Some(guard)
 }
 
@@ -131,7 +120,9 @@ pub fn oturum_baslat() {
             .and_then(|t| t.rsplit("==== ").next().map(|s| s.lines().take(4).collect::<Vec<_>>().join(" | ")));
         match son_cokme {
             Some(c) => tracing::warn!("önceki oturum beklenmedik şekilde kapandı; çökme kaydı: {c}"),
-            None => tracing::warn!("önceki oturum beklenmedik şekilde kapandı (çökme kaydı yok: süreç dışarıdan sonlandırılmış ya da kayıt yazılamamış olabilir)"),
+            None => {
+                tracing::warn!("önceki oturum beklenmedik şekilde kapandı (çökme kaydı yok: süreç dışarıdan sonlandırılmış ya da kayıt yazılamamış olabilir)")
+            }
         }
     }
     let _ = std::fs::write(&isaret, std::process::id().to_string());
@@ -148,7 +139,9 @@ pub fn oturum_bitti() {
 mod yerel {
     use std::sync::atomic::{AtomicBool, Ordering};
     use windows_sys::Win32::System::Diagnostics::Debug::{SetUnhandledExceptionFilter, EXCEPTION_POINTERS};
-    use windows_sys::Win32::System::LibraryLoader::{GetModuleFileNameW, GetModuleHandleExW, GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS, GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT};
+    use windows_sys::Win32::System::LibraryLoader::{
+        GetModuleFileNameW, GetModuleHandleExW, GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS, GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+    };
 
     const EXCEPTION_CONTINUE_SEARCH: i32 = 0;
     static ICERIDE: AtomicBool = AtomicBool::new(false);
@@ -164,7 +157,9 @@ mod yerel {
     fn modul_uzaklik(adres: usize) -> String {
         let mut modul: windows_sys::Win32::Foundation::HMODULE = std::ptr::null_mut();
         // SAFETY: FROM_ADDRESS bayrağıyla ikinci parametre modül içi bir adres olarak yorumlanır; tutamaç sayacı değişmez
-        let ok = unsafe { GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, adres as *const u16, &mut modul) };
+        let ok = unsafe {
+            GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, adres as *const u16, &mut modul)
+        };
         if ok == 0 || modul.is_null() {
             return format!("0x{adres:x} (modül bilinmiyor)");
         }

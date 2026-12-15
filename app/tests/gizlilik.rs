@@ -13,36 +13,88 @@ use std::path::{Path, PathBuf};
 
 /// Paket adı bunlardan biriyle BAŞLARSA ya da bunlardan birini İÇERİRSE test başarısız olur.
 const YASAKLI_PAKETLER: &[&str] = &[
-    "sentry", "opentelemetry", "telemetry", "posthog", "mixpanel", "amplitude", "segment-analytics",
-    "analytics", "datadog", "dd-trace", "newrelic", "bugsnag", "rollbar", "honeycomb", "libhoney",
-    "statsig", "launchdarkly", "firebase", "appcenter", "app-center", "crash-report", "crashreport",
-    "breakpad", "minidump", "crashpad", "google-analytics", "ga4", "plausible", "matomo", "countly",
-    "metrics-exporter", "aptabase", "heap-analytics", "tracking",
+    "sentry",
+    "opentelemetry",
+    "telemetry",
+    "posthog",
+    "mixpanel",
+    "amplitude",
+    "segment-analytics",
+    "analytics",
+    "datadog",
+    "dd-trace",
+    "newrelic",
+    "bugsnag",
+    "rollbar",
+    "honeycomb",
+    "libhoney",
+    "statsig",
+    "launchdarkly",
+    "firebase",
+    "appcenter",
+    "app-center",
+    "crash-report",
+    "crashreport",
+    "breakpad",
+    "minidump",
+    "crashpad",
+    "google-analytics",
+    "ga4",
+    "plausible",
+    "matomo",
+    "countly",
+    "metrics-exporter",
+    "aptabase",
+    "heap-analytics",
+    "tracking",
 ];
 
 /// Kaynak kodda geçmemesi gereken izleme / analitik / hata raporlama sunucuları.
 /// (giris/src/main.rs bunları ENGELLEMEK için `~NOTFOUND` satırlarında anar; o satırlar sayılmaz.)
 const YASAKLI_SUNUCULAR: &[&str] = &[
-    "google-analytics.com", "googletagmanager.com", "doubleclick.net", "sentry.io", "datadoghq",
-    "segment.io", "segment.com", "amplitude.com", "mixpanel.com", "posthog.com", "hotjar", "clarity.ms",
-    "bugsnag.com", "rollbar.com", "newrelic.com", "nr-data.net", "app-measurement.com", "firebaseio.com",
-    "appcenter.ms", "connect.facebook.net", "analytics.tiktok.com", "bat.bing.com",
+    "google-analytics.com",
+    "googletagmanager.com",
+    "doubleclick.net",
+    "sentry.io",
+    "datadoghq",
+    "segment.io",
+    "segment.com",
+    "amplitude.com",
+    "mixpanel.com",
+    "posthog.com",
+    "hotjar",
+    "clarity.ms",
+    "bugsnag.com",
+    "rollbar.com",
+    "newrelic.com",
+    "nr-data.net",
+    "app-measurement.com",
+    "firebaseio.com",
+    "appcenter.ms",
+    "connect.facebook.net",
+    "analytics.tiktok.com",
+    "bat.bing.com",
 ];
 
 /// Sabit ağ adreslerinin gidebileceği sunucular (alan adı kendisi ya da alt alan adı).
 const IZINLI_SUNUCULAR: &[&str] = &[
-    "kick.com",           // Kick: resmî API, id, web API, resimler, sohbet
-    "live-video.net",     // Kick'in video sunucusu (Amazon IVS)
+    "kick.com",       // Kick: resmî API, id, web API, resimler, sohbet
+    "live-video.net", // Kick'in video sunucusu (Amazon IVS)
     // Güncelleme denetimi (guncelleme.rs): api.github.com yalnızca son sürümün numarası/notları; github.com sürüm
     // sayfası ve paket indirme (GitHub indirmeyi githubusercontent.com'a yönlendirir). Kişisel veri gönderilmez,
     // otomatik denetim Ayarlar → Hakkında'dan kapatılabilir. Hakkında → Bağlantılar (depo, sürüm notları, sorun
     // bildir) yalnızca kullanıcı TIKLARSA kendi tarayıcısında açılır; uygulama istek atmaz.
     "github.com",
-    "localhost",          // OAuth geri dönüşü
-    "127.0.0.1",          // yerel HLS aracısı
+    "localhost", // OAuth geri dönüşü
+    "127.0.0.1", // yerel HLS aracısı
     // Yalnızca kullanıcı kanal sayfasındaki bağlantıya TIKLARSA kendi tarayıcısında açılır; uygulama istek atmaz
-    "instagram.com", "x.com", "youtube.com", "discord.gg", "tiktok.com", "facebook.com",
-    "test",               // test adresleri (*.test)
+    "instagram.com",
+    "x.com",
+    "youtube.com",
+    "discord.gg",
+    "tiktok.com",
+    "facebook.com",
+    "test", // test adresleri (*.test)
 ];
 
 fn kok() -> PathBuf {
@@ -67,7 +119,12 @@ fn kaynaklar() -> Vec<(PathBuf, String)> {
         rs_dosyalari(&kok().join(k), &mut v);
     }
     assert!(!v.is_empty(), "kaynak dosyası bulunamadı");
-    v.into_iter().map(|p| { let s = std::fs::read_to_string(&p).unwrap(); (p, s) }).collect()
+    v.into_iter()
+        .map(|p| {
+            let s = std::fs::read_to_string(&p).unwrap();
+            (p, s)
+        })
+        .collect()
 }
 
 #[test]

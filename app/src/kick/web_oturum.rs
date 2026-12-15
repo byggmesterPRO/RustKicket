@@ -27,12 +27,15 @@ pub struct WebKullanici {
     pub ad: String,
 }
 
-
 /// Yanıttan kullanıcı kimliği ve adı (biçim farklarına dayanıklı)
 pub fn kullanici_ayristir(v: &Value) -> Option<WebKullanici> {
     let kok = v.get("data").filter(|d| d.is_object()).unwrap_or(v);
     let id = ["/id", "/user_id", "/user/id"].iter().find_map(|p| kok.pointer(p).and_then(|x| x.as_u64()))?;
-    let ad = ["/username", "/user/username", "/name", "/streamer_channel/slug"].iter().find_map(|p| kok.pointer(p).and_then(|x| x.as_str())).unwrap_or_default().to_string();
+    let ad = ["/username", "/user/username", "/name", "/streamer_channel/slug"]
+        .iter()
+        .find_map(|p| kok.pointer(p).and_then(|x| x.as_str()))
+        .unwrap_or_default()
+        .to_string();
     (id > 0).then_some(WebKullanici { id, ad })
 }
 

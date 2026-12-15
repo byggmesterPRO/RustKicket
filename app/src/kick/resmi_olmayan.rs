@@ -210,15 +210,8 @@ pub fn ayristir(slug: &str, v: &Value) -> KanalV2 {
         baslik: crate::localization::rtl::duzelt(ls.and_then(|l| l.get("session_title")).and_then(|x| x.as_str()).unwrap_or_default().to_string()),
         izleyici: ls.and_then(|l| l.get("viewer_count")).and_then(|x| x.as_u64()).unwrap_or(0),
         avatar: v.pointer("/user/profile_pic").and_then(|x| x.as_str()).filter(|s| !s.is_empty()).map(String::from),
-        baslangic: ls
-            .and_then(|l| l.get("start_time").or(l.get("created_at")))
-            .and_then(|x| x.as_str())
-            .and_then(crate::zaman::iso_unix),
-        kategori: ls
-            .and_then(|l| l.pointer("/categories/0/name"))
-            .and_then(|x| x.as_str())
-            .unwrap_or_default()
-            .to_string(),
+        baslangic: ls.and_then(|l| l.get("start_time").or(l.get("created_at"))).and_then(|x| x.as_str()).and_then(crate::zaman::iso_unix),
+        kategori: ls.and_then(|l| l.pointer("/categories/0/name")).and_then(|x| x.as_str()).unwrap_or_default().to_string(),
         ad: v.pointer("/user/username").and_then(|x| x.as_str()).unwrap_or_default().to_string(),
         takipci: v.get("followers_count").or(v.get("followersCount")).and_then(|x| x.as_u64()),
         // "verified" Kick'te ya true/false ya da bir nesne (onaylıysa null değil)
@@ -251,7 +244,11 @@ pub fn ayristir(slug: &str, v: &Value) -> KanalV2 {
 pub fn guvenli_slug(slug: &str) -> Result<String, Hata> {
     let s = slug.trim().trim_start_matches('@').to_lowercase();
     let gecerli = !s.is_empty() && s.len() <= 64 && s.chars().all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-');
-    if gecerli { Ok(s) } else { Err(Hata::Bulunamadi) }
+    if gecerli {
+        Ok(s)
+    } else {
+        Err(Hata::Bulunamadi)
+    }
 }
 
 pub async fn kanal(http: &reqwest::Client, slug: &str) -> Result<KanalV2, Hata> {
@@ -288,7 +285,10 @@ mod testler {
         let v = json!({"channels":[{"channel_slug":"Eray","is_live":true,"profile_picture":"https://files.kick.com/images/user/1/profile_image/a.webp"},{"slug":"burhi","livestream":{"categories":[{"slug":"just-chatting"}]}}],"nextCursor":20});
         assert_eq!(
             takip_sayfasi(&v),
-            (vec![("eray".to_string(), Some("https://files.kick.com/images/user/1/profile_image/a.webp".to_string())), ("burhi".to_string(), None)], Some("20".to_string()))
+            (
+                vec![("eray".to_string(), Some("https://files.kick.com/images/user/1/profile_image/a.webp".to_string())), ("burhi".to_string(), None)],
+                Some("20".to_string())
+            )
         );
         assert_eq!(takip_sayfasi(&json!({"channels":[],"nextCursor":null})), (vec![], None));
         assert_eq!(takip_sayfasi(&json!({"message":"Unauthenticated."})).0.len(), 0);
@@ -303,9 +303,12 @@ mod testler {
         assert_eq!(k.kanal_id, Some(26239555));
         assert!(k.canli);
         assert_eq!(k.izleyici, 12);
-        let k3 = ayristir("burhi", &json!({"slug":"burhi","followers_count":86500,"verified":{"id":1},
+        let k3 = ayristir(
+            "burhi",
+            &json!({"slug":"burhi","followers_count":86500,"verified":{"id":1},
             "user":{"username":"Burhi","bio":"Ben Burhi.","instagram":"burhimum","twitter":"","discord":"invite/r7UvkPt"},
-            "livestream":{"language":"Turkish","is_mature":true,"tags":["Türkçe","Sohbet"]}}));
+            "livestream":{"language":"Turkish","is_mature":true,"tags":["Türkçe","Sohbet"]}}),
+        );
         assert_eq!((k3.ad.as_str(), k3.takipci, k3.onayli, k3.yetiskin), ("Burhi", Some(86500), true, true));
         assert_eq!(k3.sosyal, vec![("instagram".to_string(), "burhimum".to_string()), ("discord".to_string(), "invite/r7UvkPt".to_string())]);
         assert_eq!(sosyal_adres("discord", "invite/r7UvkPt"), "https://discord.gg/r7UvkPt");
@@ -313,11 +316,14 @@ mod testler {
         assert!(!ayristir("x", &json!({"verified": null})).onayli);
         // Abone rozetleri (kick.com yanıtının biçimi, 14 Ara): aya göre sıralanır, süreye göre seçilir
         let r = |id: u32| format!("https://files.kick.com/channel_subscriber_badges/{id}/conversion/original-fullsize.png");
-        let k4 = ayristir("x", &json!({"subscriber_badges":[
+        let k4 = ayristir(
+            "x",
+            &json!({"subscriber_badges":[
             {"id":12,"months":12,"badge_image":{"srcset":"","src":r(12)}},
             {"id":1,"months":1,"badge_image":{"srcset":"","src":r(1)}},
             {"id":6,"months":6,"badge_image":{"srcset":"","src":r(6)}},
-            {"id":9,"months":9,"badge_image":{"src":"https://kotu.test/9.png"}}]}));
+            {"id":9,"months":9,"badge_image":{"src":"https://kotu.test/9.png"}}]}),
+        );
         assert_eq!(k4.abone_rozetleri.iter().map(|(m, _)| *m).collect::<Vec<_>>(), vec![1, 6, 12]);
         assert_eq!(k4.abone_rozeti(14), Some(r(12).as_str()));
         assert_eq!(k4.abone_rozeti(7), Some(r(6).as_str()));

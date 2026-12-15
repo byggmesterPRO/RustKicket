@@ -236,7 +236,10 @@ mod testler {
         f.ekle(kimlik(42, "eskiad"));
         f.ekle(kimlik(0, "kimliksiz"));
         // Toplu sorgu yanıtı: aynı kimlik, yeni ad
-        assert_eq!(f.guncelle("eskiad", &KanalKimligi { kullanici_id: 42, slug: "yeniad".into(), ad: "YeniAd".into(), avatar: None }).as_deref(), Some("eskiad"));
+        assert_eq!(
+            f.guncelle("eskiad", &KanalKimligi { kullanici_id: 42, slug: "yeniad".into(), ad: "YeniAd".into(), avatar: None }).as_deref(),
+            Some("eskiad")
+        );
         assert_eq!((f.liste[0].slug.as_str(), f.liste[0].ad.as_str()), ("yeniad", "YeniAd"));
         // Profil resmi boş yanıtla silinmez
         assert!(f.liste[0].avatar.is_some());
@@ -257,7 +260,11 @@ mod testler {
         // Bozuk dosya silinmez, kenara alınır
         assert!(yol.with_extension("json.bozuk").exists());
         // Kısmen bozuk: geçerli kayıtlar alınır, eksik alanlar varsayılan, tekrarlar atlanır
-        std::fs::write(&yol, r#"{"surum":1,"kanallar":[{"slug":"a"},{"kullanici_id":"x"},{"slug":"A"},{"slug":"b/../c"},{"slug":"d","kullanici_id":5,"avatar":"http://kotu"}]}"#).unwrap();
+        std::fs::write(
+            &yol,
+            r#"{"surum":1,"kanallar":[{"slug":"a"},{"kullanici_id":"x"},{"slug":"A"},{"slug":"b/../c"},{"slug":"d","kullanici_id":5,"avatar":"http://kotu"}]}"#,
+        )
+        .unwrap();
         let f = YerelFavoriler::yukle(&yol);
         assert_eq!(f.liste.iter().map(|f| f.slug.as_str()).collect::<Vec<_>>(), ["a", "d"]);
         assert_eq!(f.liste[1].avatar, None);

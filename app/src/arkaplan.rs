@@ -13,66 +13,131 @@ use eframe::egui;
 use std::sync::mpsc;
 
 pub enum Komut {
-    Kimlik { client_id: String, secret: Option<String> },
+    Kimlik {
+        client_id: String,
+        secret: Option<String>,
+    },
     /// Gözat listesi; `no` eski yanıtları ayırt etmek için
-    Yayinlar { sorgu: crate::kick::resmi::YayinSorgusu, no: u64 },
+    Yayinlar {
+        sorgu: crate::kick::resmi::YayinSorgusu,
+        no: u64,
+    },
     /// Sol paneldeki önerilen kanallar (tüm dillerde en çok izlenen)
     Onerilen,
-    Kategoriler { diller: Vec<String>, no: u64 },
+    Kategoriler {
+        diller: Vec<String>,
+        no: u64,
+    },
     /// Takip listesine toplu ekleme: kanal adlarını çözümle. `hesap`: isteği yapan hesap (yanıt geldiğinde başka
     /// hesaba geçilmiş ya da çıkış yapılmışsa sonuç yok sayılır)
-    KanallariBul { hesap: String, sluglar: Vec<String> },
-    KanalBul { slug: String },
-    Resim { url: String, tur: ResimTuru },
-    FavoriDurum { hesap: String, kanallar: Vec<(u64, String)> },
+    KanallariBul {
+        hesap: String,
+        sluglar: Vec<String>,
+    },
+    KanalBul {
+        slug: String,
+    },
+    Resim {
+        url: String,
+        tur: ResimTuru,
+    },
+    FavoriDurum {
+        hesap: String,
+        kanallar: Vec<(u64, String)>,
+    },
     /// Yerel favorilerin (girişsiz) güncel durumu, TEK toplu sorguyla (yalnızca açılışta ve elle yenilemede).
     /// `kanallar`: (kullanıcı kimliği, kayıtlı ad, profil resmi/adı eksik mi). `no`: eski yanıtları ayırt etmek için
-    YerelFavoriDurum { no: u64, kanallar: Vec<(u64, String, bool)> },
+    YerelFavoriDurum {
+        no: u64,
+        kanallar: Vec<(u64, String, bool)>,
+    },
     /// Resmî olmayan: yayın adresi + sohbet odası
-    KanalAc { slug: String },
+    KanalAc {
+        slug: String,
+    },
     /// REST: izlenen yayının izleyici sayısı (`sayi`) ve/veya yayın kaydı (`kayit`: başlık/kategori/canlı durumu)
-    Izleyici { slug: String, yayin_id: Option<String>, kayit: bool, sayi: bool },
+    Izleyici {
+        slug: String,
+        yayin_id: Option<String>,
+        kayit: bool,
+        sayi: bool,
+    },
     /// Gerçek zamanlı izleyici sayısı: Some(kanal) = `viewer-count.{kanal}` dinle (öncekini kapatır), None = kapat
-    IzleyiciCanli { kanal_id: Option<u64> },
+    IzleyiciCanli {
+        kanal_id: Option<u64>,
+    },
     /// Gözat kartı önizlemesi için yalnızca yayın adresi (sohbet, kalite listesi, kanal sayfası durumu yok)
-    OnizlemeAdresi { slug: String },
-    Kaliteler { master: String },
+    OnizlemeAdresi {
+        slug: String,
+    },
+    Kaliteler {
+        master: String,
+    },
     /// Some(oda): sohbete bağlan (öncekini kapatır), None: sohbeti kapat
-    Sohbet { oda: Option<u64> },
-    Emote { id: u64 },
+    Sohbet {
+        oda: Option<u64>,
+    },
+    Emote {
+        id: u64,
+    },
     /// Tarayıcıda Kick ile giriş
     Giris,
     /// Kayıtlı yenileme token'ı ile oturumu sessizce aç (hesap: hangi kayıtlı hesap; hesap değiştirme de budur)
-    OturumYukle { hesap: Option<u64> },
+    OturumYukle {
+        hesap: Option<u64>,
+    },
     /// Açık hesaptan çık: o hesabın kayıtlı token'ı/oturum anahtarı silinir, Kick'te iptal edilir ve giriş
     /// yardımcısının (WebView) Kick çerezleri temizlenir. `hesap`: arayüzün bildiği açık hesap (işçide oturum
     /// henüz açılmamışsa — ör. yükleme sürerken çıkış — anahtarlar yine de silinsin diye)
-    Cikis { hesap: Option<u64> },
+    Cikis {
+        hesap: Option<u64>,
+    },
     /// RESMÎ OLMAYAN, isteğe bağlı: hesabın kayıtlı web oturum anahtarıyla takip listesini al
     /// (anahtar komutta taşınmaz; işçi Kimlik Bilgisi Yöneticisi'nden okur)
-    TakipCek { hesap: String },
+    TakipCek {
+        hesap: String,
+    },
     /// Profil resmi bilinmeyen takip edilen kanalların resim adreslerini bul (sırayla, yavaşça)
-    Avatarlar { sluglar: Vec<String> },
+    Avatarlar {
+        sluglar: Vec<String>,
+    },
     /// KICK HESABIYLA GİRİŞ (resmî olmayan): ayrı WebView süreciyle Kick'in giriş sayfasını aç, oturum
     /// anahtarını al, sahibinin kimliğiyle kaydet ve oturumu aç
     /// `cerezleri_temizle`: bu bilgisayarda kayıtlı hesap yok → önce yardımcının eski Kick çerezleri silinir (eski
     /// sürümde çıkış yapılmışsa WebView'de kalan oturum, yeni girişte sorulmadan eski hesabı açmasın)
-    WebGirisBaslat { cerezleri_temizle: bool },
+    WebGirisBaslat {
+        cerezleri_temizle: bool,
+    },
     /// Kayıtlı web oturumunu aç (açılışta / hesap değiştirirken)
-    WebOturumYukle { id: u64 },
+    WebOturumYukle {
+        id: u64,
+    },
     /// `oda`: sohbet odası (web oturumuyla gönderim için), `yayinci_id`: resmî API ile gönderim için
-    MesajGonder { yayinci_id: u64, oda: Option<u64>, metin: String },
+    MesajGonder {
+        yayinci_id: u64,
+        oda: Option<u64>,
+        metin: String,
+    },
     /// Kanalın sohbet ayarları + (Kick hesabıyla girildiyse) kullanıcının kanalla ilişkisi
-    SohbetKurali { slug: String },
+    SohbetKurali {
+        slug: String,
+    },
     /// Kick'in kanal sayfasını güvenli pencerede aç (takip/abone Kick'in kendi düğmeleriyle)
     /// `eylem`: Kick'in kendi takip düğmesine basılarak takip et / takibi bırak (None = yalnızca sayfa)
-    KanalSayfasi { slug: String, eylem: Option<crate::yardimci::TakipEylemi> },
+    KanalSayfasi {
+        slug: String,
+        eylem: Option<crate::yardimci::TakipEylemi>,
+    },
 }
 
 #[derive(Debug, Clone)]
 pub enum OturumOlayi {
     /// `web`: oturum Kick hesabıyla (oturum anahtarı) açıldı; değilse geliştirici uygulamasıyla (OAuth)
-    Acildi { ad: String, id: u64, web: bool },
+    Acildi {
+        ad: String,
+        id: u64,
+        web: bool,
+    },
     Kapandi,
     Hata(OauthHata),
     /// Kick hesabıyla giriş başarısız (anahtar geçersiz, engellendi, ağ…)
@@ -85,30 +150,81 @@ pub enum OturumOlayi {
 
 pub enum Olay {
     /// `iliski`: None = bilinmiyor (giriş yok, geliştirici uygulamasıyla giriş ya da istek başarısız)
-    SohbetKurali { slug: String, ayarlar: Option<crate::kick::sohbet_kurali::SohbetAyarlari>, iliski: Option<crate::kick::sohbet_kurali::KanalIliskisi> },
+    SohbetKurali {
+        slug: String,
+        ayarlar: Option<crate::kick::sohbet_kurali::SohbetAyarlari>,
+        iliski: Option<crate::kick::sohbet_kurali::KanalIliskisi>,
+    },
     /// Kanal sayfası kapandı. `takipte`: pencere kapandıktan sonra Kick'e sorulan takip durumu (None = bilinmiyor).
     /// `basarili`: istenen `eylem` gerçekleşti mi (None = eylem yoktu ya da sonuç bilinmiyor).
-    KanalSayfasiKapandi { slug: String, eylem: Option<crate::yardimci::TakipEylemi>, takipte: Option<bool>, basarili: Option<bool> },
-    TakipCekildi { hesap: String, sonuc: Result<Vec<crate::kick::resmi_olmayan::TakipKanali>, Hata> },
+    KanalSayfasiKapandi {
+        slug: String,
+        eylem: Option<crate::yardimci::TakipEylemi>,
+        takipte: Option<bool>,
+        basarili: Option<bool>,
+    },
+    TakipCekildi {
+        hesap: String,
+        sonuc: Result<Vec<crate::kick::resmi_olmayan::TakipKanali>, Hata>,
+    },
     /// Bir kanalın profil resmi adresi bulundu
-    Avatar { slug: String, url: String },
-    Yayinlar { no: u64, sonuc: Result<Vec<Yayin>, Hata> },
+    Avatar {
+        slug: String,
+        url: String,
+    },
+    Yayinlar {
+        no: u64,
+        sonuc: Result<Vec<Yayin>, Hata>,
+    },
     Onerilen(Vec<Yayin>),
-    Kategoriler { no: u64, sonuc: Result<Vec<crate::kick::resmi::KategoriOzet>, Hata> },
-    KanallarBulundu { hesap: String, sonuc: Result<Vec<crate::kick::resmi::Kanal>, Hata> },
+    Kategoriler {
+        no: u64,
+        sonuc: Result<Vec<crate::kick::resmi::KategoriOzet>, Hata>,
+    },
+    KanallarBulundu {
+        hesap: String,
+        sonuc: Result<Vec<crate::kick::resmi::Kanal>, Hata>,
+    },
     Kanal(Result<Kanal, Hata>),
-    Resim { url: String, resim: Option<egui::ColorImage> },
-    FavoriDurum { hesap: String, sonuc: Result<Vec<Yayin>, Hata> },
-    YerelFavoriDurum { no: u64, sonuc: Result<Vec<crate::kick::resmi::KanalDurumu>, Hata> },
+    Resim {
+        url: String,
+        resim: Option<egui::ColorImage>,
+    },
+    FavoriDurum {
+        hesap: String,
+        sonuc: Result<Vec<Yayin>, Hata>,
+    },
+    YerelFavoriDurum {
+        no: u64,
+        sonuc: Result<Vec<crate::kick::resmi::KanalDurumu>, Hata>,
+    },
     /// Kanal yanıtı kutuda: en büyük olay (~400 bayt) olduğu için kutusuz her olay (sohbet, resim…) o kadar yer kaplıyordu
-    KanalV2 { slug: String, sonuc: Result<Box<KanalV2>, Hata> },
-    Izleyici { slug: String, sonuc: Result<crate::kick::izleyici::CanliDurum, Hata> },
+    KanalV2 {
+        slug: String,
+        sonuc: Result<Box<KanalV2>, Hata>,
+    },
+    Izleyici {
+        slug: String,
+        sonuc: Result<crate::kick::izleyici::CanliDurum, Hata>,
+    },
     IzleyiciItme(crate::kick::izleyici::Itme),
     /// Önizleme adresi: None = kanal canlı değil, engellendi ya da ağ hatası (önizleme bir süre denenmez)
-    OnizlemeAdresi { slug: String, adres: Option<String> },
-    Kaliteler { master: String, liste: Vec<Varyant> },
-    Sohbet { oda: u64, olay: SohbetOlayi },
-    Emote { id: u64, resim: Option<egui::ColorImage> },
+    OnizlemeAdresi {
+        slug: String,
+        adres: Option<String>,
+    },
+    Kaliteler {
+        master: String,
+        liste: Vec<Varyant>,
+    },
+    Sohbet {
+        oda: u64,
+        olay: SohbetOlayi,
+    },
+    Emote {
+        id: u64,
+        resim: Option<egui::ColorImage>,
+    },
     Oturum(OturumOlayi),
     MesajSonuc(Result<(), u16>),
 }
@@ -159,11 +275,7 @@ impl Isci {
         std::thread::Builder::new()
             .name("rustkicket-ag".into())
             .spawn(move || {
-                let rt = tokio::runtime::Builder::new_multi_thread()
-                    .worker_threads(2)
-                    .enable_all()
-                    .build()
-                    .expect("tokio başlatılamadı");
+                let rt = tokio::runtime::Builder::new_multi_thread().worker_threads(2).enable_all().build().expect("tokio başlatılamadı");
                 let _ = CALISMA_ORTAMI.set(rt.handle().clone());
                 rt.block_on(async move {
                     let mut kimlik_bilgisi = (client_id.clone(), secret.clone().unwrap_or_default());
@@ -497,7 +609,8 @@ impl Isci {
                                         Err(h) => {
                                             tracing::warn!("Kick girişi başarısız: {h:?}");
                                             if !tarayicida && matches!(h, OauthHata::Yetki(_)) {
-                                                let _ = kimlik::yenileme_sil(kayitli); // geçersiz kayıtlı oturum
+                                                let _ = kimlik::yenileme_sil(kayitli);
+                                                // geçersiz kayıtlı oturum
                                             }
                                             OturumOlayi::Hata(h)
                                         }
@@ -507,7 +620,8 @@ impl Isci {
                                 }));
                             }
                             Komut::WebGirisBaslat { cerezleri_temizle } => {
-                                let (http, og, c, wo, ot, sira) = (http.clone(), olay_gonder.clone(), ctx.clone(), web_oturum.clone(), oturum.clone(), yardimci_sirasi.clone());
+                                let (http, og, c, wo, ot, sira) =
+                                    (http.clone(), olay_gonder.clone(), ctx.clone(), web_oturum.clone(), oturum.clone(), yardimci_sirasi.clone());
                                 if let Some(g) = giris_gorevi.take() {
                                     g.abort();
                                 }
@@ -600,7 +714,7 @@ impl Isci {
                                     let _ = kimlik::web_oturum_sil(&id.to_string());
                                 }
                                 let _ = kimlik::web_oturum_sil("bekleyen"); // eski sürümden kalmış olabilir
-                                // Yerel oturum hemen silinir; token iptali (ağ) arkada yapılır
+                                                                            // Yerel oturum hemen silinir; token iptali (ağ) arkada yapılır
                                 let eski = oturum.lock().await.take();
                                 let oauth_id = eski.as_ref().map(|o| o.kullanici_id).filter(|i| *i > 0);
                                 let _ = kimlik::yenileme_sil(oauth_id);

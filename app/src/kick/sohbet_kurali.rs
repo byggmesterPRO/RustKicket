@@ -56,11 +56,15 @@ pub enum Kilit {
     Acik,
     KaliciYasak,
     /// Geçici susturma; kalan saniye
-    Susturuldu { kalan_sn: i64 },
+    Susturuldu {
+        kalan_sn: i64,
+    },
     SadeceAbone,
     TakipGerekli,
     /// Takip ediyor ama takipçi modunun süresi dolmadı
-    TakipSuresi { kalan_dk: u64 },
+    TakipSuresi {
+        kalan_dk: u64,
+    },
 }
 
 fn acik_mi(v: &Value, yol: &str) -> bool {
@@ -103,10 +107,10 @@ pub fn iliski_ayristir(v: &Value) -> KanalIliskisi {
     let abonelik = v.get("subscription").filter(|s| s.is_object());
     let abonelik_bitis = abonelik.and_then(|s| zaman(s.get("expires_at")));
     let yetkili = ["is_broadcaster", "is_moderator", "is_super_admin", "is_staff"].iter().any(|k| v.get(*k).and_then(|x| x.as_bool()) == Some(true));
-    let yasak = v.get("banned").filter(|b| b.is_object()).map(|b| Yasak {
-        kalici: b.get("permanent").and_then(|x| x.as_bool()).unwrap_or(false),
-        bitis: zaman(b.get("expires_at")),
-    });
+    let yasak = v
+        .get("banned")
+        .filter(|b| b.is_object())
+        .map(|b| Yasak { kalici: b.get("permanent").and_then(|x| x.as_bool()).unwrap_or(false), bitis: zaman(b.get("expires_at")) });
     KanalIliskisi { takip_baslangic, abone: abonelik.is_some(), abonelik_bitis, yetkili, yasak }
 }
 
@@ -142,7 +146,6 @@ pub fn kilit(a: &SohbetAyarlari, i: Option<&KanalIliskisi>, simdi: i64) -> Kilit
     }
     Kilit::Acik
 }
-
 
 /// Kanalın güncel sohbet ayarları (hesap gerekmez). `slug` önceden doğrulanmış olmalı.
 pub async fn ayarlar(http: &reqwest::Client, slug: &str) -> Result<SohbetAyarlari, Hata> {
@@ -245,7 +248,9 @@ mod testler {
         let i = iliski_ayristir(&json!({"subscription":{"expires_at":"2027-01-01T00:00:00.000000Z"},"is_super_admin":false,"is_following":true,
             "following_since":"2025-03-01T10:00:00.000000Z","is_broadcaster":false,"is_moderator":false,"banned":null,"has_notifications":true}));
         assert!(i.abone && i.abonelik_bitis.is_some() && i.takip_baslangic.is_some() && !i.yetkili && i.yasak.is_none());
-        let i = iliski_ayristir(&json!({"subscription":null,"following_since":null,"is_moderator":true,"banned":{"permanent":false,"expires_at":"2026-12-04T20:00:00Z"}}));
+        let i = iliski_ayristir(
+            &json!({"subscription":null,"following_since":null,"is_moderator":true,"banned":{"permanent":false,"expires_at":"2026-12-04T20:00:00Z"}}),
+        );
         assert!(!i.abone && i.takip_baslangic.is_none() && i.yetkili && i.yasak.as_ref().is_some_and(|y| !y.kalici && y.bitis.is_some()));
     }
 }

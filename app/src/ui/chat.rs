@@ -55,33 +55,43 @@ pub fn goster(app: &mut Uygulama, ui: &mut egui::Ui) {
     let cerceve = egui::Frame::new().fill(PANEL()).inner_margin(egui::Margin::symmetric(0, 0)).stroke(egui::Stroke::new(1.0, CIZGI()));
     egui::Panel::right("sohbet").resizable(true).default_size(340.0).size_range(280.0..=520.0).frame(cerceve).show(ui, |ui| {
         // Başlık
-        egui::Panel::top("sohbet_baslik").exact_size(48.0).frame(egui::Frame::new().inner_margin(egui::Margin::symmetric(14, 0)).stroke(egui::Stroke::new(1.0, CIZGI()))).show(ui, |ui| {
-            ui.horizontal_centered(|ui| {
-                ui.label(tema::k(app.m(M::SohbetBasligi), 14.5));
-                let (durum, renk) = match app.sohbet_durumu {
-                    Some(SohbetDurumu::Bagli) => (app.m(M::SohbetBagli), VURGU()),
-                    Some(SohbetDurumu::Koptu) => (app.m(M::SohbetKoptu), UYARI()),
-                    Some(SohbetDurumu::Engellendi) => (app.m(M::SohbetEngellendi), CANLI),
-                    _ => (app.m(M::SohbetBaglaniyor), SOLUK()),
-                };
-                let (r, _) = ui.allocate_exact_size(egui::vec2(8.0, 8.0), egui::Sense::hover());
-                ui.painter().circle_filled(r.center(), 3.5, renk);
-                ui.add(egui::Label::new(egui::RichText::new(durum).size(11.5).color(renk)).truncate());
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    if ikon::dugme(ui, Ikon::Kapat, 28.0, app.m(M::SohbetiGizle)).clicked() {
-                        app.ayarlar.sohbet_paneli_acik = false;
-                        app.ayarlari_kaydet_sessiz();
-                    }
-                    bilgi_dugmesi(app, ui);
+        egui::Panel::top("sohbet_baslik")
+            .exact_size(48.0)
+            .frame(egui::Frame::new().inner_margin(egui::Margin::symmetric(14, 0)).stroke(egui::Stroke::new(1.0, CIZGI())))
+            .show(ui, |ui| {
+                ui.horizontal_centered(|ui| {
+                    ui.label(tema::k(app.m(M::SohbetBasligi), 14.5));
+                    let (durum, renk) = match app.sohbet_durumu {
+                        Some(SohbetDurumu::Bagli) => (app.m(M::SohbetBagli), VURGU()),
+                        Some(SohbetDurumu::Koptu) => (app.m(M::SohbetKoptu), UYARI()),
+                        Some(SohbetDurumu::Engellendi) => (app.m(M::SohbetEngellendi), CANLI),
+                        _ => (app.m(M::SohbetBaglaniyor), SOLUK()),
+                    };
+                    let (r, _) = ui.allocate_exact_size(egui::vec2(8.0, 8.0), egui::Sense::hover());
+                    ui.painter().circle_filled(r.center(), 3.5, renk);
+                    ui.add(egui::Label::new(egui::RichText::new(durum).size(11.5).color(renk)).truncate());
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        if ikon::dugme(ui, Ikon::Kapat, 28.0, app.m(M::SohbetiGizle)).clicked() {
+                            app.ayarlar.sohbet_paneli_acik = false;
+                            app.ayarlari_kaydet_sessiz();
+                        }
+                        bilgi_dugmesi(app, ui);
+                    });
                 });
             });
-        });
         // Mesaj yazma alanı: yuvarlatılmış kutu (odakta vurgu çizgisi), içinde metin ve sağ altta gönder
         // düğmesi. Uzun mesaj en çok 4 satıra kadar büyür; Enter gönderir (Kick sohbeti tek satırlıdır,
         // satır sonları boşluğa çevrilir). Giriş yokken kutu kilitli, altında tek satır açıklama + giriş.
-        egui::Panel::bottom("mesaj_alani").frame(egui::Frame::new().fill(PANEL()).inner_margin(egui::Margin { left: 12, right: 12, top: 10, bottom: 12 }).stroke(egui::Stroke::new(1.0, CIZGI()))).show(ui, |ui| {
-            mesaj_alani(app, ui);
-        });
+        egui::Panel::bottom("mesaj_alani")
+            .frame(
+                egui::Frame::new()
+                    .fill(PANEL())
+                    .inner_margin(egui::Margin { left: 12, right: 12, top: 10, bottom: 12 })
+                    .stroke(egui::Stroke::new(1.0, CIZGI())),
+            )
+            .show(ui, |ui| {
+                mesaj_alani(app, ui);
+            });
 
         tema::kaydirma(ui, egui::ScrollArea::vertical().stick_to_bottom(true).auto_shrink([false, false]), |ui| {
             ui.add_space(6.0);
@@ -160,7 +170,8 @@ pub fn goster(app: &mut Uygulama, ui: &mut egui::Ui) {
                                     Some(crate::app::ResimDurumu::Hazir(d)) => {
                                         let [w, h] = d.resolution();
                                         let olcek = 26.0 / h.max(1) as f32;
-                                        ui.add(egui::Image::from_texture(egui::load::SizedTexture::new(d.id(), egui::vec2(w as f32 * olcek, 26.0)))).on_hover_text(ad);
+                                        ui.add(egui::Image::from_texture(egui::load::SizedTexture::new(d.id(), egui::vec2(w as f32 * olcek, 26.0))))
+                                            .on_hover_text(ad);
                                     }
                                     durum => {
                                         if durum.is_none() {
@@ -287,7 +298,8 @@ fn kilit_karti(app: &mut Uygulama, ui: &mut egui::Ui, kilit: &Kilit) {
                         });
                     } else if let Some(e) = eylem {
                         ui.add_space(6.0);
-                        let d = egui::Button::new(tema::y(app.m(e), 13.0).color(Color32::BLACK)).fill(VURGU()).corner_radius(8.0).min_size(egui::vec2(0.0, 28.0));
+                        let d =
+                            egui::Button::new(tema::y(app.m(e), 13.0).color(Color32::BLACK)).fill(VURGU()).corner_radius(8.0).min_size(egui::vec2(0.0, 28.0));
                         if ui.add(d).clicked() {
                             if e == M::KickteTakipEt {
                                 // Uygulamadaki "Takip Et" düğmesiyle aynı yol (Kick hesabı yoksa giriş kartı)
@@ -347,29 +359,34 @@ fn mesaj_alani(app: &mut Uygulama, ui: &mut egui::Ui) {
             let yazi = egui::FontId::proportional(14.0);
             let metin_g = ui.available_width() - dugme_g - 8.0;
             let satir_h = ui.fonts_mut(|f| f.row_height(&yazi));
-            let satir = if app.mesaj.is_empty() { 1 } else { ui.fonts_mut(|f| f.layout(app.mesaj.clone(), yazi.clone(), Color32::WHITE, metin_g)).rows.len().clamp(1, 4) };
+            let satir = if app.mesaj.is_empty() {
+                1
+            } else {
+                ui.fonts_mut(|f| f.layout(app.mesaj.clone(), yazi.clone(), Color32::WHITE, metin_g)).rows.len().clamp(1, 4)
+            };
             let kutu_h = satir as f32 * satir_h + 14.0;
-            let metin_h = ui.add_enabled_ui(etkin, |ui| {
-                let kutu = egui::TextEdit::multiline(&mut app.mesaj)
-                    .id(kutu_id)
-                    .hint_text(egui::RichText::new(ipucu).color(SOLUK()))
-                    .char_limit(MESAJ_SINIRI)
-                    .frame(egui::Frame::NONE)
-                    .desired_rows(1)
-                    .desired_width(metin_g)
-                    .font(yazi.clone())
-                    .margin(egui::Margin { left: 0, right: 0, top: 8, bottom: 6 });
-                // En çok 4 satır; daha uzunsa kutu içinde kaydırılır
-                egui::ScrollArea::vertical()
-                    .max_height(kutu_h)
-                    .min_scrolled_height(kutu_h)
-                    .id_salt("mesaj_kaydir")
-                    .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden)
-                    .show(ui, |ui| ui.add(kutu))
-                    .inner_rect
-                    .height()
-            })
-            .inner;
+            let metin_h = ui
+                .add_enabled_ui(etkin, |ui| {
+                    let kutu = egui::TextEdit::multiline(&mut app.mesaj)
+                        .id(kutu_id)
+                        .hint_text(egui::RichText::new(ipucu).color(SOLUK()))
+                        .char_limit(MESAJ_SINIRI)
+                        .frame(egui::Frame::NONE)
+                        .desired_rows(1)
+                        .desired_width(metin_g)
+                        .font(yazi.clone())
+                        .margin(egui::Margin { left: 0, right: 0, top: 8, bottom: 6 });
+                    // En çok 4 satır; daha uzunsa kutu içinde kaydırılır
+                    egui::ScrollArea::vertical()
+                        .max_height(kutu_h)
+                        .min_scrolled_height(kutu_h)
+                        .id_salt("mesaj_kaydir")
+                        .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden)
+                        .show(ui, |ui| ui.add(kutu))
+                        .inner_rect
+                        .height()
+                })
+                .inner;
             // Gönder düğmesi metin kutusunun yüksekliğinde bir sütunda, alta hizalı (kutu büyüyünce aşağıda
             // kalır). Sütun yüksekliği sabitlenir; yoksa alt düzen panelin tüm yüksekliğini kaplar.
             ui.allocate_ui_with_layout(egui::vec2(dugme_g, metin_h.max(dugme_g)), egui::Layout::bottom_up(egui::Align::Center), |ui| {
@@ -428,7 +445,15 @@ fn mesaj_alani(app: &mut Uygulama, ui: &mut egui::Ui) {
             } else {
                 ui.label(egui::RichText::new(app.m(M::HesapsizIzleme)).size(12.0).color(SOLUK()));
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    if ui.add(egui::Button::new(tema::y(app.m(M::GirisYapKisa), 13.0).color(Color32::BLACK)).fill(VURGU()).corner_radius(8.0).min_size(egui::vec2(0.0, 30.0))).clicked() {
+                    if ui
+                        .add(
+                            egui::Button::new(tema::y(app.m(M::GirisYapKisa), 13.0).color(Color32::BLACK))
+                                .fill(VURGU())
+                                .corner_radius(8.0)
+                                .min_size(egui::vec2(0.0, 30.0)),
+                        )
+                        .clicked()
+                    {
                         app.giris_yap();
                     }
                 });

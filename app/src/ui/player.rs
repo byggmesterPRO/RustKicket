@@ -381,48 +381,63 @@ fn ayar_menusu(app: &mut Uygulama, ctx: &egui::Context, dugme: egui::Rect) {
     let mut secim: Option<String> = None;
     let mut ses_modu = app.ayarlar.ses_modu;
     let mut mod_degisti = false;
-    let alan = egui::Area::new(egui::Id::unique("oynatici_ayar_menusu")).order(egui::Order::Foreground).pivot(egui::Align2::RIGHT_BOTTOM).fixed_pos(egui::pos2(dugme.right(), dugme.top() - 8.0)).show(ctx, |ui| {
-        egui::Frame::new().fill(Color32::from_rgba_unmultiplied(18, 20, 23, 245)).corner_radius(10.0).stroke(egui::Stroke::new(1.0, tema::CIZGI())).inner_margin(egui::Margin::same(6)).show(ui, |ui| {
-            // Sabit genişlik: satırlar `available_width` kullandığı için alan sınırsız genişlemesin
-            ui.set_width(220.0);
-            ui.spacing_mut().item_spacing.y = 2.0;
-            // 1) Ses modu
-            if anahtar_satiri(ui, Ikon::Kulaklik, app.m(M::SesModuBaslik), &mut ses_modu).changed() {
-                mod_degisti = true;
-            }
-            // Ayırıcı (egui separator yerine elle: tam genişlik, ince)
-            ui.add_space(4.0);
-            let (r, _) = ui.allocate_exact_size(egui::vec2(ui.available_width(), 1.0), egui::Sense::hover());
-            ui.painter().rect_filled(r, 0.0, tema::CIZGI());
-            ui.add_space(6.0);
-            // 2) Kalite
-            ui.label(tema::y(app.m(M::KaliteMenusu), 12.0).color(SOLUK()));
-            ui.add_space(2.0);
-            let gecerli = app.secili_varyant().map(|v| v.ad.clone());
-            let kaliteler = app.kaliteler.clone();
-            ui.add_enabled_ui(!app.ayarlar.ses_modu, |ui| {
-                for v in &kaliteler {
-                    let secili = !app.ayarlar.ses_modu && gecerli.as_deref() == Some(v.ad.as_str());
-                    let ad = v.gorunen_ad();
-                    let yazi = if secili { tema::y(ad, 13.5).color(VURGU()) } else { egui::RichText::new(ad).size(13.5) };
-                    let c = ui.add_sized([ui.available_width(), 30.0], egui::Button::new(yazi).selected(secili).fill(if secili { YUZEY_UST() } else { Color32::TRANSPARENT }));
-                    if c.clicked() {
-                        secim = Some(v.ad.clone());
+    let alan = egui::Area::new(egui::Id::unique("oynatici_ayar_menusu"))
+        .order(egui::Order::Foreground)
+        .pivot(egui::Align2::RIGHT_BOTTOM)
+        .fixed_pos(egui::pos2(dugme.right(), dugme.top() - 8.0))
+        .show(ctx, |ui| {
+            egui::Frame::new()
+                .fill(Color32::from_rgba_unmultiplied(18, 20, 23, 245))
+                .corner_radius(10.0)
+                .stroke(egui::Stroke::new(1.0, tema::CIZGI()))
+                .inner_margin(egui::Margin::same(6))
+                .show(ui, |ui| {
+                    // Sabit genişlik: satırlar `available_width` kullandığı için alan sınırsız genişlemesin
+                    ui.set_width(220.0);
+                    ui.spacing_mut().item_spacing.y = 2.0;
+                    // 1) Ses modu
+                    if anahtar_satiri(ui, Ikon::Kulaklik, app.m(M::SesModuBaslik), &mut ses_modu).changed() {
+                        mod_degisti = true;
                     }
-                }
-            });
-            if app.ayarlar.ses_modu {
-                ui.add_space(2.0);
-                ui.add(egui::Label::new(tema::y(app.m(M::SesModundaKaliteYok), 12.0).color(SOLUK())).wrap());
-            }
+                    // Ayırıcı (egui separator yerine elle: tam genişlik, ince)
+                    ui.add_space(4.0);
+                    let (r, _) = ui.allocate_exact_size(egui::vec2(ui.available_width(), 1.0), egui::Sense::hover());
+                    ui.painter().rect_filled(r, 0.0, tema::CIZGI());
+                    ui.add_space(6.0);
+                    // 2) Kalite
+                    ui.label(tema::y(app.m(M::KaliteMenusu), 12.0).color(SOLUK()));
+                    ui.add_space(2.0);
+                    let gecerli = app.secili_varyant().map(|v| v.ad.clone());
+                    let kaliteler = app.kaliteler.clone();
+                    ui.add_enabled_ui(!app.ayarlar.ses_modu, |ui| {
+                        for v in &kaliteler {
+                            let secili = !app.ayarlar.ses_modu && gecerli.as_deref() == Some(v.ad.as_str());
+                            let ad = v.gorunen_ad();
+                            let yazi = if secili { tema::y(ad, 13.5).color(VURGU()) } else { egui::RichText::new(ad).size(13.5) };
+                            let c = ui.add_sized(
+                                [ui.available_width(), 30.0],
+                                egui::Button::new(yazi).selected(secili).fill(if secili { YUZEY_UST() } else { Color32::TRANSPARENT }),
+                            );
+                            if c.clicked() {
+                                secim = Some(v.ad.clone());
+                            }
+                        }
+                    });
+                    if app.ayarlar.ses_modu {
+                        ui.add_space(2.0);
+                        ui.add(egui::Label::new(tema::y(app.m(M::SesModundaKaliteYok), 12.0).color(SOLUK())).wrap());
+                    }
+                });
         });
-    });
     if mod_degisti {
         app.ses_modu_ayarla(ctx, ses_modu);
     }
     if let Some(s) = secim {
         app.kalite_sec(ctx, s);
-    } else if ctx.input(|i| i.pointer.any_click()) && !alan.response.contains_pointer() && !dugme.contains(ctx.input(|i| i.pointer.interact_pos()).unwrap_or_default()) {
+    } else if ctx.input(|i| i.pointer.any_click())
+        && !alan.response.contains_pointer()
+        && !dugme.contains(ctx.input(|i| i.pointer.interact_pos()).unwrap_or_default())
+    {
         app.kalite_menusu = false;
     }
 }
@@ -525,7 +540,12 @@ fn cevrimdisi_karti(app: &mut Uygulama, ui: &mut egui::Ui, w: f32) {
     let (r, _) = ui.allocate_exact_size(egui::vec2(w, h), egui::Sense::hover());
     let p = ui.painter();
     p.rect_filled(r, 12.0, YUZEY());
-    tema::dikey_gecis(&p.with_clip_rect(r.shrink(1.0)), egui::Rect::from_min_max(egui::pos2(r.left(), r.center().y), r.right_bottom()), Color32::TRANSPARENT, Color32::from_black_alpha(40));
+    tema::dikey_gecis(
+        &p.with_clip_rect(r.shrink(1.0)),
+        egui::Rect::from_min_max(egui::pos2(r.left(), r.center().y), r.right_bottom()),
+        Color32::TRANSPARENT,
+        Color32::from_black_alpha(40),
+    );
     let v2 = app.v2.clone();
     let ad = v2.as_ref().map(|v| v.ad.clone()).filter(|a| !a.is_empty()).unwrap_or_else(|| if k.ad.is_empty() { k.slug.clone() } else { k.ad.clone() });
     let doku = k.avatar.clone().or_else(|| v2.as_ref().and_then(|v| v.avatar.clone())).and_then(|u| app.resim(&u, ResimTuru::Avatar));
@@ -602,7 +622,12 @@ fn kanal_bilgisi(app: &mut Uygulama, ui: &mut egui::Ui) {
         ui.vertical(|ui| {
             ui.set_width(sol_g);
             ui.spacing_mut().item_spacing.y = 4.0;
-            let ad = v2.as_ref().map(|v| v.ad.clone()).filter(|a| !a.is_empty()).or_else(|| (!k.ad.is_empty()).then(|| k.ad.clone())).unwrap_or_else(|| k.slug.clone());
+            let ad = v2
+                .as_ref()
+                .map(|v| v.ad.clone())
+                .filter(|a| !a.is_empty())
+                .or_else(|| (!k.ad.is_empty()).then(|| k.ad.clone()))
+                .unwrap_or_else(|| k.slug.clone());
             ui.horizontal(|ui| {
                 ui.label(tema::k(&ad, 20.0));
                 if v2.as_ref().is_some_and(|v| v.onayli) {
@@ -644,7 +669,9 @@ fn kanal_bilgisi(app: &mut Uygulama, ui: &mut egui::Ui) {
                         hap(ui, "18+");
                     }
                     // Dil adını tekrar eden etiketler gösterilmez
-                    for e in v.etiketler.iter().filter(|e| dil.as_ref().is_none_or(|d| !e.eq_ignore_ascii_case(d) && e.to_lowercase() != d.to_lowercase())).take(3) {
+                    for e in
+                        v.etiketler.iter().filter(|e| dil.as_ref().is_none_or(|d| !e.eq_ignore_ascii_case(d) && e.to_lowercase() != d.to_lowercase())).take(3)
+                    {
                         hap(ui, e);
                     }
                 }
@@ -706,7 +733,11 @@ fn izleyici_sayisi(app: &Uygulama, ui: &mut egui::Ui, k: &SeciliKanal) {
 
 /// Sayı 3 dakikadır güncellenemediyse (bağlantı yok / uç bozuk) soluk: eski değer güncelmiş gibi durmasın
 fn izleyici_rengi(app: &Uygulama) -> Color32 {
-    if app.izleyici_bayat() { VURGU().gamma_multiply(0.45) } else { VURGU() }
+    if app.izleyici_bayat() {
+        VURGU().gamma_multiply(0.45)
+    } else {
+        VURGU()
+    }
 }
 
 /// Kick'in verdiği dil adını ("Turkish") koda çevir; kod geldiyse olduğu gibi
@@ -802,7 +833,9 @@ fn hakkinda(app: &mut Uygulama, ui: &mut egui::Ui) {
                         let gal = ui.fonts_mut(|f| f.layout_job(is));
                         p.galley(egui::pos2(kutu.left() + 27.0 + ad_g, kutu.center().y - gal.size().y / 2.0), gal, tema::METIN());
                     }
-                    let c = ui.interact(kutu, ui.scope_id().with(("sosyal", platform)), egui::Sense::click()).on_hover_text(crate::kick::resmi_olmayan::sosyal_adres(platform, deger));
+                    let c = ui
+                        .interact(kutu, ui.scope_id().with(("sosyal", platform)), egui::Sense::click())
+                        .on_hover_text(crate::kick::resmi_olmayan::sosyal_adres(platform, deger));
                     if c.hovered() {
                         ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
                     }
