@@ -62,6 +62,11 @@ Ayrı `.sha256` dosyası yüklenmez: özetler notlarda yazar, güncelleyici GitH
 (`digest`) kullanır. Tireli sürümler (`-rc.1`) ön sürüm olarak yayımlanır; uygulama
 bunları önermez. İlerleme: GitHub → Actions → Sürüm.
 
+**Yayımlanmış sürüme düzeltme eklemek** (önerilmez; o sürümü indirmiş olanlar yenisini almaz, yeni yama sürümü
+tercih edilir): değişiklik `CHANGELOG.md`'de o sürümün bölümüne yazılıp commit edilir, `git tag -f vX.Y.Z`,
+`git push origin main` ve `git push --force origin vX.Y.Z`. İş akışı Release'in zaten var olduğunu görür ve
+dosyalarla notları yerinde değiştirir.
+
 ## Güncelleme denetimi
 
 `app/src/guncelleme.rs`. Uygulama açıldıktan ~8 sn sonra, günde en çok bir kez (Ayarlar → Hakkında'dan kapatılabilir)

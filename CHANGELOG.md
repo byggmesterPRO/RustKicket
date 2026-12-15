@@ -10,16 +10,16 @@ New changes go under `## [Unreleased]`, in the matching section: **Added**, **Ch
 
 ## [Unreleased]
 
-### Fixed
-
-- Settings window, menus and some text no longer appear in light colors under a dark theme when Windows is set to
-  light mode.
-
 ## [0.4.0] — 2026-12-15
 
 ### Changed
 
 - Performance improvements.
+
+### Fixed
+
+- Settings window, menus and some text no longer appear in light colors under a dark theme when Windows is set to
+  light mode.
 
 ## [0.3.1] — 2026-12-14
 

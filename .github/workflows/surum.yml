@@ -91,6 +91,17 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $zip = "dagitim\RustKicket-$env:SURUM-windows-x64.zip"
           $setup = "dagitim\RustKicket-$env:SURUM-setup.exe"
-          $on = if ($env:SURUM -match '-') { '--prerelease' } else { '--latest' }
-          gh release create '${{ github.ref_name }}' $setup $zip --title "RustKicket $env:SURUM" --notes-file "$env:RUNNER_TEMP\notlar.md" --verify-tag $on
-          if ($LASTEXITCODE -ne 0) { throw 'Release oluşturulamadı' }
+          $etiket = '${{ github.ref_name }}'
+          # Etiket yeni bir işleme taşınıp yeniden gönderildiyse (aynı sürüme düzeltme eklendi) Release zaten vardır:
+          # dosyalar ve notlar yerinde değiştirilir. (gh release view yerine list: 5.1'de stderr 'Stop' ile durdurur)
+          $var = @(gh release list --limit 200 --json tagName --jq '.[].tagName') -contains $etiket
+          if ($var) {
+            gh release upload $etiket $setup $zip --clobber
+            if ($LASTEXITCODE -ne 0) { throw 'Release dosyaları güncellenemedi' }
+            gh release edit $etiket --title "RustKicket $env:SURUM" --notes-file "$env:RUNNER_TEMP\notlar.md"
+            if ($LASTEXITCODE -ne 0) { throw 'Release notları güncellenemedi' }
+          } else {
+            $on = if ($env:SURUM -match '-') { '--prerelease' } else { '--latest' }
+            gh release create $etiket $setup $zip --title "RustKicket $env:SURUM" --notes-file "$env:RUNNER_TEMP\notlar.md" --verify-tag $on
+            if ($LASTEXITCODE -ne 0) { throw 'Release oluşturulamadı' }
+          }
