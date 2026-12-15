@@ -73,25 +73,6 @@ New changes go under `## [Unreleased]`, in the matching section: **Added**, **Ch
   video files, preparing the video component can take up to a minute, and the interface waited for it. The window no
   longer freezes; it shows "Preparing the video component…" and the stream starts on its own when ready.
 
-## [0.2.1] — 2026-12-13
-
-### Fixed
-
-- The update check no longer stops when it hits GitHub's hourly request limit ("Server 403"): the latest version is
-  read from the GitHub releases page and the package is still verified with SHA-256 before installing. Release notes
-  are not shown in this case.
-
-## [0.2.0] — 2026-12-13
-
-### Changed
-
-- **BREAKING:** Cleaner app folder: the sign-in window's program moved into the `lib` folder, so `rustkicket.exe` is
-  the only program in the main folder. Version 0.1.0 does not recognise the new layout, so it cannot update itself to
-  this version; download and install it once from the Releases page on GitHub. Later updates work from inside the app
-  again.
-- The sign-in window's browser data is kept in `%LOCALAPPDATA%\RustKicket\giris-penceresi` instead of the app folder;
-  existing data is moved there on first launch and the Kick session is kept.
-
 ## [0.1.0] — 2026-12-13
 
 First release: Browse, watching streams, chat, sign-in with a Kick account, followed channels, 3 themes, 6 languages.
