@@ -216,8 +216,13 @@ pub fn tema_uygula(ctx: &egui::Context, tema: TemaTuru) {
     v.widgets.active.fg_stroke = Stroke::new(1.5, METIN());
     v.widgets.open.weak_bg_fill = YUZEY_UST();
     v.slider_trailing_fill = true;
-    ctx.set_visuals(v);
-    ctx.global_style_mut(|st| {
+    // egui varsayılanı Windows'un açık/koyu moduna uyar ve iki ayrı stil tutar. Yalnızca o anki stili değiştirmek,
+    // Windows açık moddayken (ör. yeni kurulu sanal makine) ilk karede açık stile geçilince ayarlar penceresinin ve
+    // menülerin egui'nin kendi açık renkleriyle çizilmesine yol açıyordu. Sistem modu izlenmez; iki stile de aynı
+    // palet yazılır.
+    ctx.set_theme(if pl.acik { egui::Theme::Light } else { egui::Theme::Dark });
+    ctx.all_styles_mut(|st| {
+        st.visuals = v.clone();
         st.animation_time = 0.08;
         st.spacing.item_spacing = egui::vec2(8.0, 8.0);
         st.spacing.button_padding = egui::vec2(12.0, 7.0);
