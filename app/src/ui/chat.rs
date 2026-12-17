@@ -54,27 +54,32 @@ fn resim_rozeti(ui: &mut egui::Ui, a: &Uygulama, url: &str, ipucu: &str) -> bool
 pub fn goster(app: &mut Uygulama, ui: &mut egui::Ui) {
     let cerceve = egui::Frame::new().fill(PANEL()).inner_margin(egui::Margin::symmetric(0, 0)).stroke(egui::Stroke::new(1.0, CIZGI()));
     egui::Panel::right("sohbet").resizable(true).default_size(340.0).size_range(280.0..=520.0).frame(cerceve).show(ui, |ui| {
-        // Başlık
+        // Başlık: solda daraltma düğmesi (sohbeti gizler) ve "Sohbet"; bağlantı durumu yalnızca bağlı değilken
+        // görünür (bağlıyken yazı yok); sağda sohbet kuralları düğmesi
         egui::Panel::top("sohbet_baslik")
-            .exact_size(48.0)
-            .frame(egui::Frame::new().inner_margin(egui::Margin::symmetric(14, 0)).stroke(egui::Stroke::new(1.0, CIZGI())))
+            .exact_size(44.0)
+            .frame(egui::Frame::new().inner_margin(egui::Margin { left: 8, right: 10, top: 0, bottom: 0 }).stroke(egui::Stroke::new(1.0, CIZGI())))
             .show(ui, |ui| {
                 ui.horizontal_centered(|ui| {
-                    ui.label(tema::k(app.m(M::SohbetBasligi), 14.5));
-                    let (durum, renk) = match app.sohbet_durumu {
-                        Some(SohbetDurumu::Bagli) => (app.m(M::SohbetBagli), VURGU()),
-                        Some(SohbetDurumu::Koptu) => (app.m(M::SohbetKoptu), UYARI()),
-                        Some(SohbetDurumu::Engellendi) => (app.m(M::SohbetEngellendi), CANLI),
-                        _ => (app.m(M::SohbetBaglaniyor), SOLUK()),
+                    ui.spacing_mut().item_spacing.x = 6.0;
+                    if ikon::dugme(ui, Ikon::PaneliDaralt, 28.0, app.m(M::SohbetiGizle)).clicked() {
+                        app.ayarlar.sohbet_paneli_acik = false;
+                        app.ayarlari_kaydet_sessiz();
+                    }
+                    ui.label(tema::k(app.m(M::SohbetBasligi), 14.0));
+                    let durum = match app.sohbet_durumu {
+                        Some(SohbetDurumu::Bagli) => None,
+                        Some(SohbetDurumu::Koptu) => Some((app.m(M::SohbetKoptu), UYARI())),
+                        Some(SohbetDurumu::Engellendi) => Some((app.m(M::SohbetEngellendi), CANLI)),
+                        _ => Some((app.m(M::SohbetBaglaniyor), SOLUK())),
                     };
-                    let (r, _) = ui.allocate_exact_size(egui::vec2(8.0, 8.0), egui::Sense::hover());
-                    ui.painter().circle_filled(r.center(), 3.5, renk);
-                    ui.add(egui::Label::new(egui::RichText::new(durum).size(11.5).color(renk)).truncate());
+                    if let Some((durum, renk)) = durum {
+                        ui.add_space(2.0);
+                        let (r, _) = ui.allocate_exact_size(egui::vec2(6.0, 6.0), egui::Sense::hover());
+                        ui.painter().circle_filled(r.center(), 3.0, renk);
+                        ui.add(egui::Label::new(egui::RichText::new(durum).size(11.5).color(renk)).truncate());
+                    }
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        if ikon::dugme(ui, Ikon::Kapat, 28.0, app.m(M::SohbetiGizle)).clicked() {
-                            app.ayarlar.sohbet_paneli_acik = false;
-                            app.ayarlari_kaydet_sessiz();
-                        }
                         bilgi_dugmesi(app, ui);
                     });
                 });

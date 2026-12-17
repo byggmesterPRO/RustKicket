@@ -20,6 +20,8 @@ New changes go under `## [Unreleased]`, in the matching section: **Added**, **Ch
 
 - Browse → Categories has a new card design: the viewer count sits on the cover, with the category's tags below the
   name. The language filter was removed from this screen; it is still available inside each category.
+- The chat panel header is simpler: it is titled "Chat", the close (X) button is replaced by a collapse button on
+  the left, and the "Live" label is gone (the connection status only appears while the chat is not connected).
 
 ### Fixed
 

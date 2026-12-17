@@ -69,6 +69,8 @@ pub enum Ikon {
     Kopyala,
     /// Video: çerçeve içinde oynat üçgeni (Ayarlar → Video)
     Video,
+    /// Paneli daralt: sağa bakan ok ve ucunda dikey çizgi (→|, sohbeti gizle)
+    PaneliDaralt,
 }
 
 fn p(r: Rect, x: f32, y: f32) -> Pos2 {
@@ -377,6 +379,11 @@ pub fn ciz(painter: &egui::Painter, r: Rect, ikon: Ikon, renk: Color32) {
         Ikon::Video => {
             painter.rect_stroke(Rect::from_min_max(p(r, 0.1, 0.2), p(r, 0.9, 0.8)), 2.5, st, egui::StrokeKind::Middle);
             painter.add(Shape::convex_polygon(vec![p(r, 0.42, 0.36), p(r, 0.64, 0.5), p(r, 0.42, 0.64)], renk, Stroke::NONE));
+        }
+        Ikon::PaneliDaralt => {
+            painter.line_segment([p(r, 0.14, 0.5), p(r, 0.66, 0.5)], st);
+            painter.add(Shape::line(vec![p(r, 0.44, 0.28), p(r, 0.66, 0.5), p(r, 0.44, 0.72)], st));
+            painter.line_segment([p(r, 0.84, 0.22), p(r, 0.84, 0.78)], st);
         }
     }
 }
