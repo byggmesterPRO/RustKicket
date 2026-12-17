@@ -19,9 +19,9 @@
 </div>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/gorseller/vitrin-koyu.png">
-  <source media="(prefers-color-scheme: light)" srcset="docs/gorseller/vitrin-acik.png">
-  <img alt="RustKicket: عميل سطح مكتب خفيف وسريع لـ Kick يحترم خصوصيتك. بلا حساب، بلا قياس عن بُعد، مكتوب بالكامل بلغة Rust، مفتوح المصدر." src="docs/gorseller/vitrin-koyu.png" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/showcase-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/showcase-light.png">
+  <img alt="RustKicket: عميل سطح مكتب خفيف وسريع لـ Kick يحترم خصوصيتك. بلا حساب، بلا قياس عن بُعد، مكتوب بالكامل بلغة Rust، مفتوح المصدر." src="docs/images/showcase-dark.png" width="100%">
 </picture>
 
 > [!NOTE]
@@ -37,9 +37,9 @@
 ## الميزات
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/gorseller/ozellikler-koyu.png">
-  <source media="(prefers-color-scheme: light)" srcset="docs/gorseller/ozellikler-acik.png">
-  <img alt="الميزات: التصفح والمشاهدة وقراءة الدردشة والمفضلة المحلية والسمات واللغات الست تعمل دون حساب؛ أما إرسال الرسائل وقائمة المتابعة في Kick فتتطلب تسجيل دخول اختياريًا." src="docs/gorseller/ozellikler-koyu.png" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/features-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/features-light.png">
+  <img alt="الميزات: التصفح والمشاهدة وقراءة الدردشة والمفضلة المحلية والسمات واللغات الست تعمل دون حساب؛ أما إرسال الرسائل وقائمة المتابعة في Kick فتتطلب تسجيل دخول اختياريًا." src="docs/images/features-dark.png" width="100%">
 </picture>
 
 | المجال | ما يقدّمه | هل يلزم حساب؟ |
@@ -54,9 +54,9 @@
 | **اللغات** | English، Türkçe، Español، Português، Русский، العربية | لا |
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/gorseller/temalar-koyu.png">
-  <source media="(prefers-color-scheme: light)" srcset="docs/gorseller/temalar-acik.png">
-  <img alt="السمات واللغات: سمات أسود AMOLED وداكن وفاتح، حجم الواجهة من 70٪ إلى 130٪، ست لغات." src="docs/gorseller/temalar-koyu.png" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/themes-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/themes-light.png">
+  <img alt="السمات واللغات: سمات أسود AMOLED وداكن وفاتح، حجم الواجهة من 70٪ إلى 130٪، ست لغات." src="docs/images/themes-dark.png" width="100%">
 </picture>
 
 ## التثبيت
@@ -77,9 +77,9 @@
 ويمكن تفعيلهما أو إيقافهما في أي وقت.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/gorseller/hesap-koyu.png">
-  <source media="(prefers-color-scheme: light)" srcset="docs/gorseller/hesap-acik.png">
-  <img alt="خيارات الحساب: ضيف (افتراضي)، حساب Kick (اختياري) وتطبيق المطوّر الخاص بك (متقدم)، إضافة إلى كيفية تسجيل الدخول إلى Kick في نافذة منفصلة." src="docs/gorseller/hesap-koyu.png" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/account-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/account-light.png">
+  <img alt="خيارات الحساب: ضيف (افتراضي)، حساب Kick (اختياري) وتطبيق المطوّر الخاص بك (متقدم)، إضافة إلى كيفية تسجيل الدخول إلى Kick في نافذة منفصلة." src="docs/images/account-dark.png" width="100%">
 </picture>
 
 ### 1. دون حساب (افتراضي)
@@ -122,9 +122,9 @@
 ## الخصوصية والأمان
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/gorseller/gizlilik-koyu.png">
-  <source media="(prefers-color-scheme: light)" srcset="docs/gorseller/gizlilik-acik.png">
-  <img alt="الخصوصية والأمان: لا يتصل RustKicket إلا بخوادم Kick، دون تحليلات أو إعلانات أو تقارير أعطال أو أدوات تتبّع، وتتحقق اختبارات الخصوصية من ذلك في كل تشغيل." src="docs/gorseller/gizlilik-koyu.png" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/privacy-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/privacy-light.png">
+  <img alt="الخصوصية والأمان: لا يتصل RustKicket إلا بخوادم Kick، دون تحليلات أو إعلانات أو تقارير أعطال أو أدوات تتبّع، وتتحقق اختبارات الخصوصية من ذلك في كل تشغيل." src="docs/images/privacy-dark.png" width="100%">
 </picture>
 
 - **بلا قياس عن بُعد.** لا تحليلات ولا تقارير أعطال ولا إعلانات ولا شفرة تتبّع. كل تشغيل لـ `cargo test` يفحص
@@ -167,7 +167,7 @@ Kick:
 يثبّت هذا البرنامج النصي كل ما ينقص:
 
 ```powershell
-.\araclar\gelistirme-ortami-kur.ps1
+.\tools\setup-dev.ps1
 ```
 
 | الأمر | ماذا يفعل |
@@ -176,22 +176,22 @@ Kick:
 | `cargo test` | اختبارات الوحدات وفحص الخصوصية |
 | `cargo build --release` | `target\release\rustkicket.exe` |
 | `cargo build --release --no-default-features` | نسخة دون فيديو (لا تحتاج إلى GStreamer) |
-| `.\araclar\derle.ps1 -Test -Paket` | اختبار + بناء + حزمة توزيع (`dagitim\*.zip`) |
+| `.\tools\build.ps1 -Test -Paket` | اختبار + بناء + حزمة توزيع (`dist\*.zip`) |
 
 وثائق المطوّرين وتعليقات الشفرة المصدرية مكتوبة باللغة التركية.
-المزيد: [docs/GELISTIRME.md](docs/GELISTIRME.md) · بنية الشفرة: [docs/MIMARI.md](docs/MIMARI.md) ·
+المزيد: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) · بنية الشفرة: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) ·
 المساهمة: [CONTRIBUTING.md](CONTRIBUTING.md) · التغييرات: [CHANGELOG.md](CHANGELOG.md)
 
 ### بنية المشروع
 
 - `app/`: التطبيق الرئيسي (`src`: الشفرة، `tests`: الاختبارات، `assets`: الخطوط والأيقونة)
-- `giris/`: مساعد نافذة تسجيل الدخول (برنامج منفصل؛ لا يعمل إلا أثناء تسجيل الدخول)
-- `araclar/`: برامج نصية للبناء والتحزيم والقياس
+- `login-helper/`: مساعد نافذة تسجيل الدخول (برنامج منفصل؛ لا يعمل إلا أثناء تسجيل الدخول)
+- `tools/`: برامج نصية للبناء والتحزيم والقياس
 - `docs/`: الوثائق ونتائج الاختبارات
 
 ## الترخيص
 
 الشفرة المصدرية مرخّصة بموجب [MIT](LICENSE). وتخضع المكوّنات المضمّنة (GStreamer وFFmpeg والخطوط وغيرها) لتراخيصها
-الخاصة: [docs/UCUNCU-TARAF-LISANSLAR.md](docs/UCUNCU-TARAF-LISANSLAR.md).
+الخاصة: [docs/THIRD-PARTY-LICENSES.md](docs/THIRD-PARTY-LICENSES.md).
 
 </div>

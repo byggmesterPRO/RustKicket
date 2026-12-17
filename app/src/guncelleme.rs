@@ -205,7 +205,7 @@ struct Varlik {
     digest: Option<String>,
 }
 
-/// Paket dosyasının adı (`araclar/derle.ps1` ile aynı)
+/// Paket dosyasının adı (`tools/build.ps1` ile aynı)
 pub fn paket_adi(s: &Surum) -> String {
     format!("RustKicket-{s}-windows-x64.zip")
 }

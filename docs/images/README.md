@@ -1,26 +1,26 @@
 # RustKicket — README showcase images
 
 Five 4K (3840 × 2160) promotional images, each in a **dark** and a **light** variant, built from HTML/CSS in
-[`kaynak/`](kaynak/) using the app's own palette (`app/src/ui/tema.rs`) and font (Inter, `app/assets/fonts`).
+[`source/`](source/) using the app's own palette (`app/src/ui/tema.rs`) and font (Inter, `app/assets/fonts`).
 
 | # | File | Concept | Message |
 |---|---|---|---|
-| 1 | `vitrin-koyu.png` / `vitrin-acik.png` | **Hero / showcase** | Name, tagline, key promises, illustrative app window |
-| 2 | `ozellikler-*.png` | **Features grid** | 8 feature areas, tagged *No account* vs *Optional sign-in* |
-| 3 | `hesap-*.png` | **Account options** | Guest (default) → Kick account → own developer app, plus the sign-in flow |
-| 4 | `gizlilik-*.png` | **Privacy & security** | Connects to Kick only, zero telemetry, secrets in Credential Manager, the privacy test run |
-| 5 | `temalar-*.png` | **Themes & languages** | AMOLED Black / Dark / Light, 70–130 % scale, six languages |
+| 1 | `showcase-dark.png` / `showcase-light.png` | **Hero / showcase** | Name, tagline, key promises, illustrative app window |
+| 2 | `features-*.png` | **Features grid** | 8 feature areas, tagged *No account* vs *Optional sign-in* |
+| 3 | `account-*.png` | **Account options** | Guest (default) → Kick account → own developer app, plus the sign-in flow |
+| 4 | `privacy-*.png` | **Privacy & security** | Connects to Kick only, zero telemetry, secrets in Credential Manager, the privacy test run |
+| 5 | `themes-*.png` | **Themes & languages** | AMOLED Black / Dark / Light, 70–130 % scale, six languages |
 
 All channel names, chat lines and stream art are fictional. Kick's logo and branding are intentionally not used;
 the hero carries the line *"Independent open-source project, not affiliated with Kick."*
 
 ## Regenerate
 
-Edit the HTML in `kaynak/`, then:
+Edit the HTML in `source/`, then:
 
 ```powershell
-.\araclar\gorselleri-uret.ps1            # all images, 4K
-.\araclar\gorselleri-uret.ps1 -Olcek 1   # quick 1920×1080 preview
+.\tools\render-images.ps1            # all images, 4K
+.\tools\render-images.ps1 -Olcek 1   # quick 1920×1080 preview
 ```
 
 Uses Microsoft Edge or Google Chrome in headless mode; no internet needed. Open any page directly in a browser
@@ -32,9 +32,9 @@ GitHub picks the variant that matches the reader's theme:
 
 ```html
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/gorseller/vitrin-koyu.png">
-  <source media="(prefers-color-scheme: light)" srcset="docs/gorseller/vitrin-acik.png">
-  <img alt="RustKicket — a lightweight, fast and privacy-respecting desktop client for Kick" src="docs/gorseller/vitrin-koyu.png" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/showcase-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/showcase-light.png">
+  <img alt="RustKicket — a lightweight, fast and privacy-respecting desktop client for Kick" src="docs/images/showcase-dark.png" width="100%">
 </picture>
 ```
 
@@ -57,7 +57,7 @@ themes after the features table, account options under *Account options*, privac
 - **Type:** Inter Bold for headlines (−2.5 % tracking), Inter Regular for body; uppercase eyebrow labels with 0.12 em tracking.
 - **Layout:** 1920 × 1080 canvas rendered at 2×, 112 px side margins, 22 px card radius, faint 48 px grid with a soft green glow.
 - **Iconography:** 2 px single-stroke line icons in tinted rounded squares.
-- **Logo:** green rounded square with a black bold "R" (same as `app/assets/simge.png`).
+- **Logo:** green rounded square with a black bold "R" (same as `app/assets/icon.png`).
 
 ## AI image-generation prompts
 

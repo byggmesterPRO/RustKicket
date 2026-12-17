@@ -17,9 +17,9 @@
 </div>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/gorseller/vitrin-koyu.png">
-  <source media="(prefers-color-scheme: light)" srcset="docs/gorseller/vitrin-acik.png">
-  <img alt="RustKicket: a lightweight, fast and privacy-respecting desktop client for Kick. No account needed, zero telemetry, 100% Rust, open source." src="docs/gorseller/vitrin-koyu.png" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/showcase-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/showcase-light.png">
+  <img alt="RustKicket: a lightweight, fast and privacy-respecting desktop client for Kick. No account needed, zero telemetry, 100% Rust, open source." src="docs/images/showcase-dark.png" width="100%">
 </picture>
 
 > [!NOTE]
@@ -35,9 +35,9 @@
 ## Features
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/gorseller/ozellikler-koyu.png">
-  <source media="(prefers-color-scheme: light)" srcset="docs/gorseller/ozellikler-acik.png">
-  <img alt="Features: browse, watch, read chat, local favorites, themes and six languages work without an account; sending messages and the Kick follow list need an optional sign-in." src="docs/gorseller/ozellikler-koyu.png" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/features-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/features-light.png">
+  <img alt="Features: browse, watch, read chat, local favorites, themes and six languages work without an account; sending messages and the Kick follow list need an optional sign-in." src="docs/images/features-dark.png" width="100%">
 </picture>
 
 | Area | What you get | Account needed? |
@@ -52,9 +52,9 @@
 | **Languages** | English, Türkçe, Español, Português, Русский, العربية | No |
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/gorseller/temalar-koyu.png">
-  <source media="(prefers-color-scheme: light)" srcset="docs/gorseller/temalar-acik.png">
-  <img alt="Themes and languages: AMOLED Black, Dark and Light themes, 70–130% interface size, six languages." src="docs/gorseller/temalar-koyu.png" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/themes-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/themes-light.png">
+  <img alt="Themes and languages: AMOLED Black, Dark and Light themes, 70–130% interface size, six languages." src="docs/images/themes-dark.png" width="100%">
 </picture>
 
 ## Installation
@@ -75,9 +75,9 @@ RustKicket has three levels of use. The default needs no account; the other two 
 turned on or off at any time.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/gorseller/hesap-koyu.png">
-  <source media="(prefers-color-scheme: light)" srcset="docs/gorseller/hesap-acik.png">
-  <img alt="Account options: Guest (default), Kick account (optional) and your own developer app (advanced), plus how Kick sign-in works in a separate window." src="docs/gorseller/hesap-koyu.png" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/account-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/account-light.png">
+  <img alt="Account options: Guest (default), Kick account (optional) and your own developer app (advanced), plus how Kick sign-in works in a separate window." src="docs/images/account-dark.png" width="100%">
 </picture>
 
 ### 1. Without an account (default)
@@ -122,9 +122,9 @@ account.
 ## Privacy & security
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/gorseller/gizlilik-koyu.png">
-  <source media="(prefers-color-scheme: light)" srcset="docs/gorseller/gizlilik-acik.png">
-  <img alt="Privacy and security: RustKicket connects only to Kick's servers, with no analytics, ads, crash reports or trackers, and the privacy tests check this on every run." src="docs/gorseller/gizlilik-koyu.png" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/privacy-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/privacy-light.png">
+  <img alt="Privacy and security: RustKicket connects only to Kick's servers, with no analytics, ads, crash reports or trackers, and the privacy tests check this on every run." src="docs/images/privacy-dark.png" width="100%">
 </picture>
 
 - **No telemetry.** No analytics, crash reporting, ads or tracking code. Every `cargo test` run checks the
@@ -168,7 +168,7 @@ change need to be written, and addresses outside Kick are ignored:
 This script installs whatever is missing:
 
 ```powershell
-.\araclar\gelistirme-ortami-kur.ps1
+.\tools\setup-dev.ps1
 ```
 
 | Command | What it does |
@@ -177,22 +177,22 @@ This script installs whatever is missing:
 | `cargo test` | Unit tests and the privacy check |
 | `cargo build --release` | `target\release\rustkicket.exe` |
 | `cargo build --release --no-default-features` | Build without video (no GStreamer needed) |
-| `.\araclar\derle.ps1 -Test -Paket` | Test + build + distribution package (`dagitim\*.zip`) |
+| `.\tools\build.ps1 -Test -Paket` | Test + build + distribution package (`dist\*.zip`) |
 
 The developer documentation and source code comments are in Turkish.
-More: [docs/GELISTIRME.md](docs/GELISTIRME.md) · Code structure: [docs/MIMARI.md](docs/MIMARI.md) ·
+More: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) · Code structure: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) ·
 Contributing: [CONTRIBUTING.md](CONTRIBUTING.md) · Changelog: [CHANGELOG.md](CHANGELOG.md)
 
 ### Project layout
 
 ```
-app/        Main application (src: source, tests: tests, assets: fonts and icon)
-giris/      Sign-in window helper (separate program; runs only while signing in)
-araclar/    Build, packaging and measurement scripts
-docs/       Documentation and test results
+app/          Main application (src: source, tests: tests, assets: fonts and icon)
+login-helper/ Sign-in window helper (separate program; runs only while signing in)
+tools/        Build, packaging and measurement scripts
+docs/         Documentation and test results
 ```
 
 ## License
 
 The source code is licensed under [MIT](LICENSE). Bundled components (GStreamer, FFmpeg, fonts and others) are
-subject to their own licenses: [docs/UCUNCU-TARAF-LISANSLAR.md](docs/UCUNCU-TARAF-LISANSLAR.md).
+subject to their own licenses: [docs/THIRD-PARTY-LICENSES.md](docs/THIRD-PARTY-LICENSES.md).

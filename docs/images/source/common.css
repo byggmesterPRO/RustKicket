@@ -1,5 +1,5 @@
 /* RustKicket tanıtım görselleri: ortak tasarım dili.
-   Tuval 1920×1080 CSS pikseli; araclar\gorselleri-uret.ps1 2× ölçekle 3840×2160 (4K) PNG üretir.
+   Tuval 1920×1080 CSS pikseli; tools\render-images.ps1 2× ölçekle 3840×2160 (4K) PNG üretir.
    Renkler app/src/ui/tema.rs paletinden alınmıştır. */
 
 @font-face { font-family: "Inter"; font-weight: 400; src: url("../../../app/assets/fonts/Inter-Regular.ttf"); }

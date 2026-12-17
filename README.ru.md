@@ -17,9 +17,9 @@
 </div>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/gorseller/vitrin-koyu.png">
-  <source media="(prefers-color-scheme: light)" srcset="docs/gorseller/vitrin-acik.png">
-  <img alt="RustKicket: лёгкий, быстрый и уважающий конфиденциальность клиент Kick для компьютера. Без аккаунта, без телеметрии, 100% Rust, открытый исходный код." src="docs/gorseller/vitrin-koyu.png" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/showcase-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/showcase-light.png">
+  <img alt="RustKicket: лёгкий, быстрый и уважающий конфиденциальность клиент Kick для компьютера. Без аккаунта, без телеметрии, 100% Rust, открытый исходный код." src="docs/images/showcase-dark.png" width="100%">
 </picture>
 
 > [!NOTE]
@@ -35,9 +35,9 @@
 ## Возможности
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/gorseller/ozellikler-koyu.png">
-  <source media="(prefers-color-scheme: light)" srcset="docs/gorseller/ozellikler-acik.png">
-  <img alt="Возможности: обзор, просмотр, чтение чата, локальное избранное, темы и шесть языков работают без аккаунта; отправка сообщений и список подписок Kick требуют необязательного входа." src="docs/gorseller/ozellikler-koyu.png" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/features-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/features-light.png">
+  <img alt="Возможности: обзор, просмотр, чтение чата, локальное избранное, темы и шесть языков работают без аккаунта; отправка сообщений и список подписок Kick требуют необязательного входа." src="docs/images/features-dark.png" width="100%">
 </picture>
 
 | Раздел | Что есть | Нужен аккаунт? |
@@ -52,9 +52,9 @@
 | **Языки** | English, Türkçe, Español, Português, Русский, العربية | Нет |
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/gorseller/temalar-koyu.png">
-  <source media="(prefers-color-scheme: light)" srcset="docs/gorseller/temalar-acik.png">
-  <img alt="Темы и языки: темы Чёрная AMOLED, Тёмная и Светлая, масштаб интерфейса от 70 до 130%, шесть языков." src="docs/gorseller/temalar-koyu.png" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/themes-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/themes-light.png">
+  <img alt="Темы и языки: темы Чёрная AMOLED, Тёмная и Светлая, масштаб интерфейса от 70 до 130%, шесть языков." src="docs/images/themes-dark.png" width="100%">
 </picture>
 
 ## Установка
@@ -75,9 +75,9 @@ Windows 11 он уже установлен.
 можно включить или выключить в любой момент.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/gorseller/hesap-koyu.png">
-  <source media="(prefers-color-scheme: light)" srcset="docs/gorseller/hesap-acik.png">
-  <img alt="Варианты аккаунта: гость (по умолчанию), аккаунт Kick (необязательно) и своё приложение разработчика (дополнительно), а также как устроен вход в Kick в отдельном окне." src="docs/gorseller/hesap-koyu.png" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/account-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/account-light.png">
+  <img alt="Варианты аккаунта: гость (по умолчанию), аккаунт Kick (необязательно) и своё приложение разработчика (дополнительно), а также как устроен вход в Kick в отдельном окне." src="docs/images/account-dark.png" width="100%">
 </picture>
 
 ### 1. Без аккаунта (по умолчанию)
@@ -121,9 +121,9 @@ Windows 11 он уже установлен.
 ## Конфиденциальность и безопасность
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/gorseller/gizlilik-koyu.png">
-  <source media="(prefers-color-scheme: light)" srcset="docs/gorseller/gizlilik-acik.png">
-  <img alt="Конфиденциальность и безопасность: RustKicket подключается только к серверам Kick, без аналитики, рекламы, отчётов о сбоях и трекеров, а тесты конфиденциальности проверяют это при каждом запуске." src="docs/gorseller/gizlilik-koyu.png" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/privacy-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/privacy-light.png">
+  <img alt="Конфиденциальность и безопасность: RustKicket подключается только к серверам Kick, без аналитики, рекламы, отчётов о сбоях и трекеров, а тесты конфиденциальности проверяют это при каждом запуске." src="docs/images/privacy-dark.png" width="100%">
 </picture>
 
 - **Без телеметрии.** Нет аналитики, отчётов о сбоях, рекламы и кода отслеживания. Каждый запуск `cargo test`
@@ -168,7 +168,7 @@ Windows 11 он уже установлен.
 Этот скрипт установит всё недостающее:
 
 ```powershell
-.\araclar\gelistirme-ortami-kur.ps1
+.\tools\setup-dev.ps1
 ```
 
 | Команда | Что делает |
@@ -177,22 +177,22 @@ Windows 11 он уже установлен.
 | `cargo test` | Модульные тесты и проверка конфиденциальности |
 | `cargo build --release` | `target\release\rustkicket.exe` |
 | `cargo build --release --no-default-features` | Сборка без видео (GStreamer не нужен) |
-| `.\araclar\derle.ps1 -Test -Paket` | Тесты + сборка + пакет для распространения (`dagitim\*.zip`) |
+| `.\tools\build.ps1 -Test -Paket` | Тесты + сборка + пакет для распространения (`dist\*.zip`) |
 
 Документация для разработчиков и комментарии в исходном коде написаны на турецком языке.
-Подробнее: [docs/GELISTIRME.md](docs/GELISTIRME.md) · Структура кода: [docs/MIMARI.md](docs/MIMARI.md) ·
+Подробнее: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) · Структура кода: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) ·
 Участие: [CONTRIBUTING.md](CONTRIBUTING.md) · Изменения: [CHANGELOG.md](CHANGELOG.md)
 
 ### Структура проекта
 
 ```
-app/        Основное приложение (src: исходный код, tests: тесты, assets: шрифты и значок)
-giris/      Помощник окна входа (отдельная программа; работает только во время входа)
-araclar/    Скрипты сборки, упаковки и измерений
-docs/       Документация и результаты тестов
+app/          Основное приложение (src: исходный код, tests: тесты, assets: шрифты и значок)
+login-helper/ Помощник окна входа (отдельная программа; работает только во время входа)
+tools/        Скрипты сборки, упаковки и измерений
+docs/         Документация и результаты тестов
 ```
 
 ## Лицензия
 
 Исходный код распространяется по лицензии [MIT](LICENSE). Входящие в состав компоненты (GStreamer, FFmpeg, шрифты и
-другие) распространяются по собственным лицензиям: [docs/UCUNCU-TARAF-LISANSLAR.md](docs/UCUNCU-TARAF-LISANSLAR.md).
+другие) распространяются по собственным лицензиям: [docs/THIRD-PARTY-LICENSES.md](docs/THIRD-PARTY-LICENSES.md).

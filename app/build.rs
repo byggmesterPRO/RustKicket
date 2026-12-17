@@ -19,7 +19,7 @@ fn cikti(program: &str, args: &[&str]) -> String {
 
 fn main() {
     println!("cargo:rerun-if-changed=build.rs");
-    println!("cargo:rerun-if-changed=assets/simge.ico");
+    println!("cargo:rerun-if-changed=assets/icon.ico");
     // Yeni commit'te bilgi tazelensin (dosyalar yoksa cargo yok sayar)
     println!("cargo:rerun-if-changed=../.git/HEAD");
     println!("cargo:rerun-if-changed=../.git/refs/heads");
@@ -31,7 +31,7 @@ fn main() {
 
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {
         let mut kaynak = winresource::WindowsResource::new();
-        kaynak.set_icon("assets/simge.ico");
+        kaynak.set_icon("assets/icon.ico");
         kaynak.set("ProductName", "RustKicket");
         kaynak.set("FileDescription", "RustKicket");
         kaynak.set("OriginalFilename", "rustkicket.exe");

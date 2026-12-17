@@ -1,11 +1,11 @@
 ﻿# README tanıtım görsellerini 4K (3840×2160) PNG olarak üretir.
-# Kaynak: docs\gorseller\kaynak\*.html  →  Çıktı: docs\gorseller\<ad>-koyu.png ve <ad>-acik.png
+# Kaynak: docs\images\source\*.html  →  Çıktı: docs\images\<ad>-dark.png ve <ad>-light.png
 # Gerekenler: Microsoft Edge ya da Google Chrome (başsız çizim için). İnternet gerekmez.
 #
 # Kullanım:
-#   .\araclar\gorselleri-uret.ps1                 # hepsi, 4K
-#   .\araclar\gorselleri-uret.ps1 -Olcek 1        # hızlı önizleme (1920×1080)
-#   .\araclar\gorselleri-uret.ps1 -Sayfa 1-vitrin # tek sayfa
+#   .\tools\render-images.ps1                 # hepsi, 4K
+#   .\tools\render-images.ps1 -Olcek 1        # hızlı önizleme (1920×1080)
+#   .\tools\render-images.ps1 -Sayfa 1-showcase # tek sayfa
 
 param(
     [double]$Olcek = 2,
@@ -14,8 +14,8 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $kok = Split-Path -Parent $PSScriptRoot
-$kaynak = Join-Path $kok 'docs\gorseller\kaynak'
-$cikti = Join-Path $kok 'docs\gorseller'
+$kaynak = Join-Path $kok 'docs\images\source'
+$cikti = Join-Path $kok 'docs\images'
 
 $tarayicilar = @(
     "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe",
@@ -37,7 +37,8 @@ try {
     foreach ($s in $sayfalar) {
         $ad = $s.BaseName -replace '^\d+-', ''
         foreach ($tema in 'koyu', 'acik') {
-            $hedef = Join-Path $cikti "$ad-$tema.png"
+            $sonek = if ($tema -eq 'koyu') { 'dark' } else { 'light' }
+            $hedef = Join-Path $cikti "$ad-$sonek.png"
             $adres = ([Uri]$s.FullName).AbsoluteUri + "?tema=$tema"
             $argumanlar = @(
                 '--headless=new', '--disable-gpu', '--hide-scrollbars', '--no-first-run',

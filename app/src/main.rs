@@ -24,7 +24,7 @@ use eframe::egui;
 
 /// Pencere/görev çubuğu simgesi (gömülü PNG)
 fn simge() -> egui::IconData {
-    match image::load_from_memory(include_bytes!("../assets/simge.png")) {
+    match image::load_from_memory(include_bytes!("../assets/icon.png")) {
         Ok(img) => {
             let rgba = img.to_rgba8();
             let (width, height) = rgba.dimensions();

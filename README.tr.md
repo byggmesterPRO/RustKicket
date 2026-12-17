@@ -17,9 +17,9 @@
 </div>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/gorseller/vitrin-koyu.png">
-  <source media="(prefers-color-scheme: light)" srcset="docs/gorseller/vitrin-acik.png">
-  <img alt="RustKicket: Kick için hafif, hızlı ve gizliliğe saygılı masaüstü istemcisi. Hesap gerekmez, telemetri yok, tamamen Rust, açık kaynak." src="docs/gorseller/vitrin-koyu.png" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/showcase-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/showcase-light.png">
+  <img alt="RustKicket: Kick için hafif, hızlı ve gizliliğe saygılı masaüstü istemcisi. Hesap gerekmez, telemetri yok, tamamen Rust, açık kaynak." src="docs/images/showcase-dark.png" width="100%">
 </picture>
 
 > [!NOTE]
@@ -35,9 +35,9 @@
 ## Özellikler
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/gorseller/ozellikler-koyu.png">
-  <source media="(prefers-color-scheme: light)" srcset="docs/gorseller/ozellikler-acik.png">
-  <img alt="Özellikler: gözat, izle, sohbet okuma, yerel favoriler, temalar ve altı dil hesap gerektirmez; sohbete yazma ve Kick takip listesi isteğe bağlı giriş ister." src="docs/gorseller/ozellikler-koyu.png" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/features-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/features-light.png">
+  <img alt="Özellikler: gözat, izle, sohbet okuma, yerel favoriler, temalar ve altı dil hesap gerektirmez; sohbete yazma ve Kick takip listesi isteğe bağlı giriş ister." src="docs/images/features-dark.png" width="100%">
 </picture>
 
 | Alan | Neler var | Hesap gerekir mi? |
@@ -52,9 +52,9 @@
 | **Diller** | English, Türkçe, Español, Português, Русский, العربية | Hayır |
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/gorseller/temalar-koyu.png">
-  <source media="(prefers-color-scheme: light)" srcset="docs/gorseller/temalar-acik.png">
-  <img alt="Temalar ve diller: AMOLED Siyah, Siyah ve Beyaz tema, %70–%130 arayüz boyutu, altı dil." src="docs/gorseller/temalar-koyu.png" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/themes-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/themes-light.png">
+  <img alt="Temalar ve diller: AMOLED Siyah, Siyah ve Beyaz tema, %70–%130 arayüz boyutu, altı dil." src="docs/images/themes-dark.png" width="100%">
 </picture>
 
 ## Kurulum
@@ -76,9 +76,9 @@ RustKicket'in üç kullanım düzeyi vardır. Varsayılan düzey hesapsızdır; 
 istediğiniz zaman açılıp kapatılabilir.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/gorseller/hesap-koyu.png">
-  <source media="(prefers-color-scheme: light)" srcset="docs/gorseller/hesap-acik.png">
-  <img alt="Hesap seçenekleri: misafir (varsayılan), Kick hesabı (isteğe bağlı) ve kendi geliştirici uygulamanız (gelişmiş); ayrıca Kick girişinin ayrı pencerede nasıl yapıldığı." src="docs/gorseller/hesap-koyu.png" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/account-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/account-light.png">
+  <img alt="Hesap seçenekleri: misafir (varsayılan), Kick hesabı (isteğe bağlı) ve kendi geliştirici uygulamanız (gelişmiş); ayrıca Kick girişinin ayrı pencerede nasıl yapıldığı." src="docs/images/account-dark.png" width="100%">
 </picture>
 
 ### 1. Hesapsız kullanım (varsayılan)
@@ -120,9 +120,9 @@ Bu bilgileri **Ayarlar → Hesap** sekmesinden istediğiniz zaman silebilirsiniz
 ## Gizlilik ve güvenlik
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/gorseller/gizlilik-koyu.png">
-  <source media="(prefers-color-scheme: light)" srcset="docs/gorseller/gizlilik-acik.png">
-  <img alt="Gizlilik ve güvenlik: RustKicket yalnızca Kick'in sunucularına bağlanır; analitik, reklam, hata raporlama ve izleme yoktur, gizlilik testleri bunu her çalıştırmada denetler." src="docs/gorseller/gizlilik-koyu.png" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/privacy-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/privacy-light.png">
+  <img alt="Gizlilik ve güvenlik: RustKicket yalnızca Kick'in sunucularına bağlanır; analitik, reklam, hata raporlama ve izleme yoktur, gizlilik testleri bunu her çalıştırmada denetler." src="docs/images/privacy-dark.png" width="100%">
 </picture>
 
 - **Telemetri yok.** Analitik, hata raporlama, reklam ya da izleme kodu yoktur. `cargo test` her çalıştığında
@@ -167,7 +167,7 @@ yalnızca değişen alanlar yazılır, Kick dışındaki adresler yok sayılır:
 Eksik olanları şu betik kurar:
 
 ```powershell
-.\araclar\gelistirme-ortami-kur.ps1
+.\tools\setup-dev.ps1
 ```
 
 | Komut | Ne yapar |
@@ -176,21 +176,21 @@ Eksik olanları şu betik kurar:
 | `cargo test` | Birim testleri ve gizlilik denetimi |
 | `cargo build --release` | `target\release\rustkicket.exe` |
 | `cargo build --release --no-default-features` | Videosuz sürüm (GStreamer gerekmez) |
-| `.\araclar\derle.ps1 -Test -Paket` | Test + derleme + dağıtım paketi (`dagitim\*.zip`) |
+| `.\tools\build.ps1 -Test -Paket` | Test + derleme + dağıtım paketi (`dist\*.zip`) |
 
-Ayrıntılar: [docs/GELISTIRME.md](docs/GELISTIRME.md) · Kod yapısı: [docs/MIMARI.md](docs/MIMARI.md) ·
+Ayrıntılar: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) · Kod yapısı: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) ·
 Katkı: [CONTRIBUTING.md](CONTRIBUTING.md) · Değişiklikler: [CHANGELOG.md](CHANGELOG.md)
 
 ### Proje yapısı
 
 ```
-app/        Ana uygulama (src: kaynak, tests: testler, assets: yazı tipleri ve simge)
-giris/      Giriş penceresi yardımcısı (ayrı program; yalnızca giriş sırasında çalışır)
-araclar/    Derleme, paketleme ve ölçüm betikleri
-docs/       Belgeler ve test sonuçları
+app/          Ana uygulama (src: kaynak, tests: testler, assets: yazı tipleri ve simge)
+login-helper/ Giriş penceresi yardımcısı (ayrı program; yalnızca giriş sırasında çalışır)
+tools/        Derleme, paketleme ve ölçüm betikleri
+docs/         Belgeler ve test sonuçları
 ```
 
 ## Lisans
 
 Kaynak kod [MIT](LICENSE) lisanslıdır. Birlikte dağıtılan bileşenler (GStreamer, FFmpeg, yazı tipleri ve diğerleri)
-kendi lisanslarına tabidir: [docs/UCUNCU-TARAF-LISANSLAR.md](docs/UCUNCU-TARAF-LISANSLAR.md).
+kendi lisanslarına tabidir: [docs/THIRD-PARTY-LICENSES.md](docs/THIRD-PARTY-LICENSES.md).

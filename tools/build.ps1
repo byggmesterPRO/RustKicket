@@ -1,15 +1,15 @@
 ﻿# RustKicket — derleme, son kullanıcı paketi ve kurulum. (Uygulamayı AÇMAK için gerekmez; exe doğrudan çalışır.)
 #
-#   .\araclar\derle.ps1                 yalnızca derler (cargo build --release)
-#   .\araclar\derle.ps1 -Test           önce testleri çalıştırır
-#   .\araclar\derle.ps1 -Paket          dagitim\RustKicket-<sürüm>-windows-x64.zip dosyasını oluşturur
-#   .\araclar\derle.ps1 -Paket -Kur     uygulama\ klasörünü günceller; masaüstü kısayolu oradan açar
-#   .\araclar\derle.ps1 -Kurulum        zip'e ek olarak dagitim\RustKicket-<sürüm>-setup.exe kurulum sihirbazını
-#                                       oluşturur (Inno Setup 6 gerekir; tanım: araclar\kurulum.iss)
+#   .\tools\build.ps1                 yalnızca derler (cargo build --release)
+#   .\tools\build.ps1 -Test           önce testleri çalıştırır
+#   .\tools\build.ps1 -Paket          dist\RustKicket-<sürüm>-windows-x64.zip dosyasını oluşturur
+#   .\tools\build.ps1 -Paket -Kur     uygulama\ klasörünü günceller; masaüstü kısayolu oradan açar
+#   .\tools\build.ps1 -Kurulum        zip'e ek olarak dist\RustKicket-<sürüm>-setup.exe kurulum sihirbazını
+#                                       oluşturur (Inno Setup 6 gerekir; tanım: tools\installer.iss)
 #
 # Derleyici çıktısı hem ekrana hem raporlar\derleme\ klasörüne yazılır.
 # Her çalışmada birikenler temizlenir: 3 GB'ı geçen target\debug, 12 GB'ı geçen target\release (derlemeden önce),
-# dagitim\ içindeki eski sürüm dosyaları ve eski paket klasörleri.
+# dist\ içindeki eski sürüm dosyaları ve eski paket klasörleri.
 param(
     [switch] $Test,
     [switch] $Paket,
@@ -27,11 +27,11 @@ if ($Kur -or $Kurulum) { $Paket = $true }
 # ---- Araçlar
 $cargoBin = Join-Path $env:USERPROFILE '.cargo\bin'
 if (-not (Get-Command cargo -ErrorAction SilentlyContinue) -and (Test-Path $cargoBin)) { $env:Path = "$cargoBin;$env:Path" }
-if (-not (Get-Command cargo -ErrorAction SilentlyContinue)) { throw 'Rust bulunamadı. Önce araclar\gelistirme-ortami-kur.ps1 betiğini çalıştırın.' }
+if (-not (Get-Command cargo -ErrorAction SilentlyContinue)) { throw 'Rust bulunamadı. Önce tools\setup-dev.ps1 betiğini çalıştırın.' }
 
 $Gst = @($env:GSTREAMER_1_0_ROOT_MSVC_X86_64, "$env:LOCALAPPDATA\Programs\gstreamer\1.0\msvc_x86_64", "$env:ProgramFiles\gstreamer\1.0\msvc_x86_64", 'C:\gstreamer\1.0\msvc_x86_64') |
     Where-Object { $_ -and (Test-Path (Join-Path $_ 'lib\pkgconfig\gstreamer-1.0.pc')) } | Select-Object -First 1
-if (-not $Gst) { throw 'GStreamer geliştirme dosyaları bulunamadı. Önce araclar\gelistirme-ortami-kur.ps1 betiğini çalıştırın.' }
+if (-not $Gst) { throw 'GStreamer geliştirme dosyaları bulunamadı. Önce tools\setup-dev.ps1 betiğini çalıştırın.' }
 $env:Path = "$Gst\bin;$env:Path"
 $env:PKG_CONFIG = "$Gst\bin\pkg-config.exe"
 $env:PKG_CONFIG_PATH = "$Gst\lib\pkgconfig"
@@ -84,13 +84,13 @@ if (-not $Paket) { return }
 # ---- Son kullanıcı paketi: exe'ler + yalnızca gereken GStreamer dosyaları + lisanslar
 $Surum = [regex]::Match((Get-Content (Join-Path $Kok 'Cargo.toml') -Raw), '(?m)^version = "([^"]+)"').Groups[1].Value
 $Ad = "RustKicket-$Surum-windows-x64"
-$Dagitim = Join-Path $Kok 'dagitim'
+$Dagitim = Join-Path $Kok 'dist'
 $Hedef = Join-Path $Kok "target\paket\$Ad"
 New-Item -ItemType Directory -Force $Dagitim | Out-Null
 # Eski sürümlerin zip/setup dosyaları ve paket klasörleri silinir (yayımlanmış olanlar GitHub Releases'ta duruyor)
 Get-ChildItem $Dagitim -File -Filter 'RustKicket-*' | Where-Object { $_.Name -notlike "RustKicket-$Surum-*" } | ForEach-Object {
     Remove-Item -Force $_.FullName
-    Write-Host "Temizlik: dagitim\$($_.Name) silindi" -ForegroundColor DarkGray
+    Write-Host "Temizlik: dist\$($_.Name) silindi" -ForegroundColor DarkGray
 }
 if (Test-Path (Join-Path $Kok 'target\paket')) {
     Get-ChildItem (Join-Path $Kok 'target\paket') -Directory -Filter 'RustKicket-*' | Where-Object { $_.Name -ne $Ad } | Remove-Item -Recurse -Force
@@ -106,8 +106,8 @@ foreach ($e in 'rustkicket.exe', 'lib\rustkicket-giris.exe') {
     if ($icerik.IndexOf($env:USERPROFILE, [StringComparison]::OrdinalIgnoreCase) -ge 0) { throw "$e içinde kullanıcı klasörü yolu kaldı; dağıtılmamalı." }
 }
 Copy-Item (Join-Path $Kok 'LICENSE') "$Hedef\lisanslar\RustKicket.txt"
-Copy-Item (Join-Path $Kok 'docs\UCUNCU-TARAF-LISANSLAR.md') "$Hedef\lisanslar"
-Copy-Item (Join-Path $Kok 'docs\paket-beni-oku.txt') "$Hedef\BENI-OKU.txt"
+Copy-Item (Join-Path $Kok 'docs\THIRD-PARTY-LICENSES.md') "$Hedef\lisanslar"
+Copy-Item (Join-Path $Kok 'docs\package-readme.txt') "$Hedef\BENI-OKU.txt"
 Copy-Item (Join-Path $Kok 'app\assets\fonts\LICENSE-*.txt') "$Hedef\lisanslar"
 
 # Uygulamanın kullandığı eklentiler (app/src/video/mod.rs) ve yedekleri
@@ -175,7 +175,7 @@ if ($Kurulum) {
     Add-Type -AssemblyName System.Drawing
     $Gorsel = Join-Path $Kok 'target\paket\kurulum-gorsel'
     New-Item -ItemType Directory -Force $Gorsel | Out-Null
-    $simge = [Drawing.Image]::FromFile((Join-Path $Kok 'app\assets\simge.png'))
+    $simge = [Drawing.Image]::FromFile((Join-Path $Kok 'app\assets\icon.png'))
     $yesil = [Drawing.Color]::FromArgb(0x53, 0xFC, 0x18)
     try {
         foreach ($o in 1, 2) {
@@ -204,7 +204,7 @@ if ($Kurulum) {
     } finally { $simge.Dispose() }
     $kurulumExe = Join-Path $Dagitim "RustKicket-$Surum-setup.exe"
     if (Test-Path $kurulumExe) { Remove-Item -Force $kurulumExe }
-    & $iscc /Q "/DSurum=$Surum" "/DKaynak=$Hedef" "/DCikti=$Dagitim" "/DGorsel=$Gorsel" (Join-Path $PSScriptRoot 'kurulum.iss')
+    & $iscc /Q "/DSurum=$Surum" "/DKaynak=$Hedef" "/DCikti=$Dagitim" "/DGorsel=$Gorsel" (Join-Path $PSScriptRoot 'installer.iss')
     if ($LASTEXITCODE -ne 0 -or -not (Test-Path $kurulumExe)) { throw 'Kurulum dosyası oluşturulamadı' }
     Write-Host "Setup: $kurulumExe ($([math]::Round((Get-Item $kurulumExe).Length / 1MB, 1)) MB)" -ForegroundColor Green
 }

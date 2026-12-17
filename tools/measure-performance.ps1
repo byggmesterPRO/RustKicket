@@ -2,7 +2,7 @@
 # Uygulamayı açar, isteğe bağlı bir kanalı otomatik oynatır, her saniye bellek/CPU/iş parçacığı/tutamaç örnekler,
 # sonunda günlükteki "perf:" ve "canlı gecikme" satırlarıyla birlikte özet yazar.
 #
-#   .\performans-olc.ps1 -Exe <rustkicket.exe> -Sure 90 -Kanal ilk -Etiket once
+#   .\measure-performance.ps1 -Exe <rustkicket.exe> -Sure 90 -Kanal ilk -Etiket once
 #   -Kanal ""      : yalnızca Gözat (boşta)
 #   -Kanal ilk     : Gözat listesindeki ilk (en çok izlenen) yayın
 #   -Kanal <ad>    : o kanal

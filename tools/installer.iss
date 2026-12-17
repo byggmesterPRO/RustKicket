@@ -1,5 +1,5 @@
-﻿; RustKicket — Windows kurulum sihirbazı (Inno Setup 6). Elle derlenmez: araclar\derle.ps1 -Kurulum çağırır ve
-; şu tanımları verir: Surum (X.Y.Z), Kaynak (paket klasörü), Cikti (dagitim), Gorsel (sihirbaz görsellerinin klasörü).
+﻿; RustKicket — Windows kurulum sihirbazı (Inno Setup 6). Elle derlenmez: tools\build.ps1 -Kurulum çağırır ve
+; şu tanımları verir: Surum (X.Y.Z), Kaynak (paket klasörü), Cikti (dist), Gorsel (sihirbaz görsellerinin klasörü).
 ;
 ; - Yönetici izni İSTEMEZ: %LOCALAPPDATA%\Programs\RustKicket'e kurar (uygulama içi güncelleme bu klasöre yazabilsin;
 ;   app/src/guncelleme.rs → kurulum_klasoru). İlk kurulumda başka klasör seçilebilir; sonrakiler aynı yeri kullanır.
@@ -12,7 +12,7 @@
 ; - AppId değişmemeli: "Yüklü uygulamalar" kaydı ve app/src/sistem_bilgisi.rs → KALDIRMA_ANAHTARI buna bağlı.
 
 #ifndef Surum
-  #error "Surum tanımlı değil (araclar\derle.ps1 -Kurulum ile derleyin)"
+  #error "Surum tanımlı değil (tools\build.ps1 -Kurulum ile derleyin)"
 #endif
 
 #define Ad "RustKicket"
@@ -46,7 +46,7 @@ ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
 WizardStyle=modern
 WizardSizePercent=100
-SetupIconFile=..\app\assets\simge.ico
+SetupIconFile=..\app\assets\icon.ico
 WizardImageFile={#Gorsel}\buyuk-100.bmp,{#Gorsel}\buyuk-200.bmp
 WizardSmallImageFile={#Gorsel}\kucuk-100.bmp,{#Gorsel}\kucuk-200.bmp
 LicenseFile=..\LICENSE

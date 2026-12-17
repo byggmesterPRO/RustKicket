@@ -1,13 +1,13 @@
 ﻿# RustKicket — sürüm çıkarma (SemVer). Sürümü yükseltir, CHANGELOG.md'deki "Unreleased" bölümünü tarihli sürüm
 # bölümüne çevirir, "Sürüm X.Y.Z" commit'ini ve vX.Y.Z etiketini oluşturur. Etiket GitHub'a gönderilince
-# .github/workflows/surum.yml paketi derler ve GitHub Release'i bu notlarla yayımlar.
+# .github/workflows/release.yml paketi derler ve GitHub Release'i bu notlarla yayımlar.
 #
-#   .\araclar\surum.ps1 -Kuru                 ne yapılacağını gösterir, hiçbir şeyi değiştirmez
-#   .\araclar\surum.ps1                       düzeyi CHANGELOG'dan seçer (aşağıya bakın), commit + etiket
-#   .\araclar\surum.ps1 -Tur yama             zorla: yama | kucuk | buyuk
-#   .\araclar\surum.ps1 -Surum 1.0.0-rc.1     sürümü elle ver (ön sürüm de olur)
-#   .\araclar\surum.ps1 -Gonder               ayrıca main'i ve etiketi GitHub'a gönderir (yayımlamayı başlatır)
-#   .\araclar\surum.ps1 -Notlar 0.2.0 -Cikti notlar.md   o sürümün CHANGELOG bölümünü dosyaya yazar (iş akışı kullanır)
+#   .\tools\release.ps1 -Kuru                 ne yapılacağını gösterir, hiçbir şeyi değiştirmez
+#   .\tools\release.ps1                       düzeyi CHANGELOG'dan seçer (aşağıya bakın), commit + etiket
+#   .\tools\release.ps1 -Tur yama             zorla: yama | kucuk | buyuk
+#   .\tools\release.ps1 -Surum 1.0.0-rc.1     sürümü elle ver (ön sürüm de olur)
+#   .\tools\release.ps1 -Gonder               ayrıca main'i ve etiketi GitHub'a gönderir (yayımlamayı başlatır)
+#   .\tools\release.ps1 -Notlar 0.2.0 -Cikti notlar.md   o sürümün CHANGELOG bölümünü dosyaya yazar (iş akışı kullanır)
 #
 # Otomatik düzey (SemVer; CHANGELOG İngilizce): "**BREAKING:**" satırı → BÜYÜK (1.0.0 öncesinde KÜÇÜK); Added / Changed /
 # Removed → KÜÇÜK; yalnızca Fixed / Security → YAMA. Hiç etiket yoksa ilk sürüm Cargo.toml'daki sürümdür.

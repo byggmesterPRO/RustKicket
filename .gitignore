@@ -1,6 +1,6 @@
 # Derleme ve paket çıktıları
 target/
-/dagitim/
+/dist/
 /uygulama/
 /raporlar/
 *.log

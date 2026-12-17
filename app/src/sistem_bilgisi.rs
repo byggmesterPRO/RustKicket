@@ -12,7 +12,7 @@
 use crate::app::{Liste, Uygulama, VideoDurumu};
 use crate::kick::sohbet::SohbetDurumu;
 
-/// Kurulum dosyasının (araclar/kurulum.iss) uygulama kimliği; "Yüklü uygulamalar" kaydının anahtarı bundan oluşur
+/// Kurulum dosyasının (tools/installer.iss) uygulama kimliği; "Yüklü uygulamalar" kaydının anahtarı bundan oluşur
 #[cfg(windows)]
 const KALDIRMA_ANAHTARI: &str = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\{8F3C2A71-4E5B-4C1D-9A6E-2B7D5C1E9F40}_is1";
 

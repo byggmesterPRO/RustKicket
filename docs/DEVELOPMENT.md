@@ -3,7 +3,7 @@
 ## Ortam
 
 ```powershell
-.\araclar\gelistirme-ortami-kur.ps1
+.\tools\setup-dev.ps1
 ```
 
 Visual Studio Build Tools (C++), Rust (stable-msvc) ve GStreamer geliştirme dosyalarını winget ile kurar; kurulu olanı
@@ -17,15 +17,15 @@ atlar. GStreamer'ın `bin` klasörünü kullanıcı PATH'ine ekler (kaynak kodda
 | `cargo test` | Birim testleri ve gizlilik denetimi |
 | `cargo build --release` | Optimize, konsolsuz `target\release\rustkicket.exe` |
 | `cargo build --release --no-default-features` | Videosuz (GStreamer gerekmez) |
-| `.\araclar\derle.ps1 -Test -Paket` | Test + derleme + `dagitim\RustKicket-<sürüm>-windows-x64.zip` |
-| `.\araclar\derle.ps1 -Paket -Kur` | `uygulama\` klasörünü günceller, kısayolları oluşturur |
-| `.\araclar\performans-olc.ps1 -Exe <exe>` | Bellek/işlemci ölçümü |
+| `.\tools\build.ps1 -Test -Paket` | Test + derleme + `dist\RustKicket-<sürüm>-windows-x64.zip` |
+| `.\tools\build.ps1 -Paket -Kur` | `uygulama\` klasörünü günceller, kısayolları oluşturur |
+| `.\tools\measure-performance.ps1 -Exe <exe>` | Bellek/işlemci ölçümü |
 
 Derleyici çıktıları `raporlar\derleme\`, ölçümler `raporlar\olcumler\` klasörüne yazılır.
 
 ## Son kullanıcı paketi
 
-`derle.ps1 -Paket` yalnızca gerekenleri toplar: iki exe, kullanılan GStreamer eklentileri, bunların bağımlı DLL'leri
+`build.ps1 -Paket` yalnızca gerekenleri toplar: iki exe, kullanılan GStreamer eklentileri, bunların bağımlı DLL'leri
 (`dumpbin` ile bulunur), VC++ çalışma zamanı ve lisanslar. Koda yeni bir GStreamer öğesi eklenirse betikteki
 `$Eklentiler` listesine de eklenmelidir.
 
@@ -41,8 +41,8 @@ satır `**BREAKING:**` ile başlar. Sürümü elle değiştirmeyin; betik deği�
 **Sürüm çıkarırken:**
 
 ```powershell
-.\araclar\surum.ps1 -Kuru      # ne olacağını gösterir
-.\araclar\surum.ps1 -Gonder    # sürümü yükseltir, commit + vX.Y.Z etiketi, GitHub'a gönderir
+.\tools\release.ps1 -Kuru      # ne olacağını gösterir
+.\tools\release.ps1 -Gonder    # sürümü yükseltir, commit + vX.Y.Z etiketi, GitHub'a gönderir
 ```
 
 | CHANGELOG'daki madde | Otomatik düzey |
@@ -54,9 +54,9 @@ satır `**BREAKING:**` ile başlar. Sürümü elle değiştirmeyin; betik deği�
 Düzey `-Tur yama|kucuk|buyuk`, sürüm `-Surum 1.0.0-rc.1` ile elle verilebilir. Hiç etiket yokken ilk sürüm
 `Cargo.toml`'daki sürümdür. Betik `main` dışında ve commit edilmemiş değişiklik varken çalışmaz.
 
-**GitHub tarafı (`.github/workflows/surum.yml`):** `vX.Y.Z` etiketi gelince etiket ile `Cargo.toml` sürümünün aynı
+**GitHub tarafı (`.github/workflows/release.yml`):** `vX.Y.Z` etiketi gelince etiket ile `Cargo.toml` sürümünün aynı
 olduğunu denetler, sabit sürümlü GStreamer'ı (özeti doğrulanarak) ve gerekirse Inno Setup'ı kurar,
-`derle.ps1 -Test -Paket -Kurulum` çalıştırır ve GitHub Release'i oluşturur: başlık `RustKicket X.Y.Z`, notlar
+`build.ps1 -Test -Paket -Kurulum` çalıştırır ve GitHub Release'i oluşturur: başlık `RustKicket X.Y.Z`, notlar
 `CHANGELOG.md`'deki o sürümün bölümü, ekler `RustKicket-X.Y.Z-setup.exe` ve `RustKicket-X.Y.Z-windows-x64.zip`.
 Ayrı `.sha256` dosyası yüklenmez: özetler notlarda yazar, güncelleyici GitHub'ın her dosya için verdiği özeti
 (`digest`) kullanır. Tireli sürümler (`-rc.1`) ön sürüm olarak yayımlanır; uygulama

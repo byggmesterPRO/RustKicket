@@ -50,7 +50,7 @@ const YASAKLI_PAKETLER: &[&str] = &[
 ];
 
 /// Kaynak kodda geçmemesi gereken izleme / analitik / hata raporlama sunucuları.
-/// (giris/src/main.rs bunları ENGELLEMEK için `~NOTFOUND` satırlarında anar; o satırlar sayılmaz.)
+/// (login-helper/src/main.rs bunları ENGELLEMEK için `~NOTFOUND` satırlarında anar; o satırlar sayılmaz.)
 const YASAKLI_SUNUCULAR: &[&str] = &[
     "google-analytics.com",
     "googletagmanager.com",
@@ -115,7 +115,7 @@ fn rs_dosyalari(klasor: &Path, sonuc: &mut Vec<PathBuf>) {
 
 fn kaynaklar() -> Vec<(PathBuf, String)> {
     let mut v = Vec::new();
-    for k in ["app/src", "giris/src"] {
+    for k in ["app/src", "login-helper/src"] {
         rs_dosyalari(&kok().join(k), &mut v);
     }
     assert!(!v.is_empty(), "kaynak dosyası bulunamadı");

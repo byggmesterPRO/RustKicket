@@ -1,8 +1,8 @@
 [workspace]
 resolver = "2"
-members = ["app", "giris"]
+members = ["app", "login-helper"]
 # `cargo run` ana uygulamayı açar
-default-members = ["app", "giris"]
+default-members = ["app", "login-helper"]
 
 [workspace.package]
 version = "0.5.0"

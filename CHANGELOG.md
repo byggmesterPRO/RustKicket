@@ -6,7 +6,7 @@ All notable changes to RustKicket are documented in this file. The format follow
 
 New changes go under `## [Unreleased]`, in the matching section: **Added**, **Changed**, **Fixed**, **Removed**,
 **Security**. A line describing a change that breaks earlier behaviour starts with `**BREAKING:**`. Making a release:
-[docs/GELISTIRME.md](docs/GELISTIRME.md#sürüm-çıkarma).
+[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#sürüm-çıkarma).
 
 ## [Unreleased]
 

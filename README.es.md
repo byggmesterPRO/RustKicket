@@ -17,9 +17,9 @@
 </div>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/gorseller/vitrin-koyu.png">
-  <source media="(prefers-color-scheme: light)" srcset="docs/gorseller/vitrin-acik.png">
-  <img alt="RustKicket: un cliente de escritorio para Kick ligero, rápido y respetuoso con tu privacidad. Sin cuenta, sin telemetría, 100 % Rust, código abierto." src="docs/gorseller/vitrin-koyu.png" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/showcase-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/showcase-light.png">
+  <img alt="RustKicket: un cliente de escritorio para Kick ligero, rápido y respetuoso con tu privacidad. Sin cuenta, sin telemetría, 100 % Rust, código abierto." src="docs/images/showcase-dark.png" width="100%">
 </picture>
 
 > [!NOTE]
@@ -35,9 +35,9 @@
 ## Características
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/gorseller/ozellikler-koyu.png">
-  <source media="(prefers-color-scheme: light)" srcset="docs/gorseller/ozellikler-acik.png">
-  <img alt="Características: explorar, ver, leer el chat, favoritos locales, temas y seis idiomas funcionan sin cuenta; enviar mensajes y la lista de seguidos de Kick requieren un inicio de sesión opcional." src="docs/gorseller/ozellikler-koyu.png" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/features-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/features-light.png">
+  <img alt="Características: explorar, ver, leer el chat, favoritos locales, temas y seis idiomas funcionan sin cuenta; enviar mensajes y la lista de seguidos de Kick requieren un inicio de sesión opcional." src="docs/images/features-dark.png" width="100%">
 </picture>
 
 | Área | Qué incluye | ¿Requiere cuenta? |
@@ -52,9 +52,9 @@
 | **Idiomas** | English, Türkçe, Español, Português, Русский, العربية | No |
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/gorseller/temalar-koyu.png">
-  <source media="(prefers-color-scheme: light)" srcset="docs/gorseller/temalar-acik.png">
-  <img alt="Temas e idiomas: temas Negro AMOLED, Oscuro y Claro, tamaño de la interfaz del 70 al 130 %, seis idiomas." src="docs/gorseller/temalar-koyu.png" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/themes-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/themes-light.png">
+  <img alt="Temas e idiomas: temas Negro AMOLED, Oscuro y Claro, tamaño de la interfaz del 70 al 130 %, seis idiomas." src="docs/images/themes-dark.png" width="100%">
 </picture>
 
 ## Instalación
@@ -76,9 +76,9 @@ RustKicket tiene tres niveles de uso. El predeterminado no necesita cuenta; los 
 se pueden activar o desactivar en cualquier momento.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/gorseller/hesap-koyu.png">
-  <source media="(prefers-color-scheme: light)" srcset="docs/gorseller/hesap-acik.png">
-  <img alt="Opciones de cuenta: invitado (predeterminado), cuenta de Kick (opcional) y tu propia app de desarrollador (avanzado), además de cómo funciona el inicio de sesión de Kick en una ventana aparte." src="docs/gorseller/hesap-koyu.png" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/account-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/account-light.png">
+  <img alt="Opciones de cuenta: invitado (predeterminado), cuenta de Kick (opcional) y tu propia app de desarrollador (avanzado), además de cómo funciona el inicio de sesión de Kick en una ventana aparte." src="docs/images/account-dark.png" width="100%">
 </picture>
 
 ### 1. Sin cuenta (predeterminado)
@@ -122,9 +122,9 @@ Puedes eliminar estos datos en cualquier momento desde **Ajustes → Cuenta**; l
 ## Privacidad y seguridad
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/gorseller/gizlilik-koyu.png">
-  <source media="(prefers-color-scheme: light)" srcset="docs/gorseller/gizlilik-acik.png">
-  <img alt="Privacidad y seguridad: RustKicket solo se conecta a los servidores de Kick, sin analíticas, anuncios, informes de errores ni rastreadores, y las pruebas de privacidad lo comprueban en cada ejecución." src="docs/gorseller/gizlilik-koyu.png" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/privacy-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/privacy-light.png">
+  <img alt="Privacidad y seguridad: RustKicket solo se conecta a los servidores de Kick, sin analíticas, anuncios, informes de errores ni rastreadores, y las pruebas de privacidad lo comprueban en cada ejecución." src="docs/images/privacy-dark.png" width="100%">
 </picture>
 
 - **Sin telemetría.** Sin analíticas, informes de errores, anuncios ni código de seguimiento. Cada ejecución de
@@ -171,7 +171,7 @@ los campos que cambian, y las direcciones ajenas a Kick se ignoran:
 Este script instala lo que falte:
 
 ```powershell
-.\araclar\gelistirme-ortami-kur.ps1
+.\tools\setup-dev.ps1
 ```
 
 | Comando | Qué hace |
@@ -180,22 +180,22 @@ Este script instala lo que falte:
 | `cargo test` | Pruebas unitarias y comprobación de privacidad |
 | `cargo build --release` | `target\release\rustkicket.exe` |
 | `cargo build --release --no-default-features` | Versión sin vídeo (no necesita GStreamer) |
-| `.\araclar\derle.ps1 -Test -Paket` | Pruebas + compilación + paquete de distribución (`dagitim\*.zip`) |
+| `.\tools\build.ps1 -Test -Paket` | Pruebas + compilación + paquete de distribución (`dist\*.zip`) |
 
 La documentación para desarrolladores y los comentarios del código fuente están en turco.
-Más: [docs/GELISTIRME.md](docs/GELISTIRME.md) · Estructura del código: [docs/MIMARI.md](docs/MIMARI.md) ·
+Más: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) · Estructura del código: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) ·
 Contribuir: [CONTRIBUTING.md](CONTRIBUTING.md) · Cambios: [CHANGELOG.md](CHANGELOG.md)
 
 ### Estructura del proyecto
 
 ```
-app/        Aplicación principal (src: código, tests: pruebas, assets: fuentes e icono)
-giris/      Asistente de inicio de sesión (programa aparte; solo se ejecuta al iniciar sesión)
-araclar/    Scripts de compilación, empaquetado y medición
-docs/       Documentación y resultados de pruebas
+app/          Aplicación principal (src: código, tests: pruebas, assets: fuentes e icono)
+login-helper/ Asistente de inicio de sesión (programa aparte; solo se ejecuta al iniciar sesión)
+tools/        Scripts de compilación, empaquetado y medición
+docs/         Documentación y resultados de pruebas
 ```
 
 ## Licencia
 
 El código fuente tiene licencia [MIT](LICENSE). Los componentes incluidos (GStreamer, FFmpeg, fuentes y otros) se rigen
-por sus propias licencias: [docs/UCUNCU-TARAF-LISANSLAR.md](docs/UCUNCU-TARAF-LISANSLAR.md).
+por sus propias licencias: [docs/THIRD-PARTY-LICENSES.md](docs/THIRD-PARTY-LICENSES.md).
