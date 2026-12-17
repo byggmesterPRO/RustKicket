@@ -10,22 +10,9 @@ New changes go under `## [Unreleased]`, in the matching section: **Added**, **Ch
 
 ## [Unreleased]
 
-### Added
-
-- Browse → Categories now lists every category on Kick, not just the most popular ones: more load as you scroll
-  down, and the search box searches all of Kick's categories.
-- A category's page shows its follower count and tags, as on kick.com.
-
 ### Changed
 
-- Browse → Categories has a new card design: the viewer count sits on the cover, with the category's tags below the
-  name. The language filter was removed from this screen; it is still available inside each category.
-- The chat panel header is simpler: it is titled "Chat", the close (X) button is replaced by a collapse button on
-  the left, and the "Live" label is gone (the connection status only appears while the chat is not connected).
-
-### Fixed
-
-- Browse → Categories now shows the same viewer counts as kick.com.
+- Design improvements.
 
 ## [0.4.1] — 2026-12-15
 
