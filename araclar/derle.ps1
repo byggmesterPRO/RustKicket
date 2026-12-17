@@ -8,6 +8,8 @@
 #                                       oluşturur (Inno Setup 6 gerekir; tanım: araclar\kurulum.iss)
 #
 # Derleyici çıktısı hem ekrana hem raporlar\derleme\ klasörüne yazılır.
+# Her çalışmada birikenler temizlenir: 3 GB'ı geçen target\debug, 12 GB'ı geçen target\release (derlemeden önce),
+# dagitim\ içindeki eski sürüm dosyaları ve eski paket klasörleri.
 param(
     [switch] $Test,
     [switch] $Paket,
@@ -46,6 +48,18 @@ function Invoke-Cargo([string] $ad, [string] $komut) {
     if ($LASTEXITCODE -ne 0) { throw "cargo $ad başarısız (kod $LASTEXITCODE). Ayrıntı: $log" }
 }
 
+function Get-KlasorGB([string] $yol) {
+    if (-not (Test-Path $yol)) { return 0 }
+    [math]::Round(((Get-ChildItem $yol -Recurse -Force -File -ErrorAction SilentlyContinue | Measure-Object Length -Sum).Sum) / 1GB, 1)
+}
+# target\release bu derlemenin önbelleği: eski bağımlılık sürümleri birikip 12 GB'ı geçtiyse derlemeden ÖNCE silinir
+# (bu derleme baştan yapılır, birkaç dakika daha uzun sürer)
+$releaseGB = Get-KlasorGB (Join-Path $Kok 'target\release')
+if ($releaseGB -gt 12) {
+    Write-Host "Temizlik: target\release silindi ($releaseGB GB); derleme baştan yapılacak" -ForegroundColor DarkGray
+    Remove-Item -Recurse -Force (Join-Path $Kok 'target\release') -ErrorAction SilentlyContinue
+}
+
 Push-Location $Kok
 try {
     if ($Test) { Invoke-Cargo 'test' 'test --release --locked' }
@@ -53,6 +67,15 @@ try {
 } finally { Pop-Location }
 # En yeni 10 derleme günlüğü kalsın
 Get-ChildItem $Raporlar -Filter *.log | Sort-Object LastWriteTime -Descending | Select-Object -Skip 10 | Remove-Item -Force
+
+# ---- Birikmiş derleme dosyalarını temizle (cargo eskileri kendisi silmez; target\ onlarca GB'a çıkabiliyor)
+# target\debug: yalnızca elle çalıştırılan "cargo test" (hata ayıklama derlemesi) kullanır; 3 GB'ı geçince silinir
+# (bir sonraki "cargo test" onu birkaç dakikada yeniden oluşturur)
+$debugGB = Get-KlasorGB (Join-Path $Kok 'target\debug')
+if ($debugGB -gt 3) {
+    Remove-Item -Recurse -Force (Join-Path $Kok 'target\debug') -ErrorAction SilentlyContinue
+    Write-Host "Temizlik: target\debug silindi ($debugGB GB)" -ForegroundColor DarkGray
+}
 
 $Cikti = Join-Path $Kok 'target\release'
 Write-Host "Hazır: $Cikti\rustkicket.exe" -ForegroundColor Green
@@ -64,6 +87,14 @@ $Ad = "RustKicket-$Surum-windows-x64"
 $Dagitim = Join-Path $Kok 'dagitim'
 $Hedef = Join-Path $Kok "target\paket\$Ad"
 New-Item -ItemType Directory -Force $Dagitim | Out-Null
+# Eski sürümlerin zip/setup dosyaları ve paket klasörleri silinir (yayımlanmış olanlar GitHub Releases'ta duruyor)
+Get-ChildItem $Dagitim -File -Filter 'RustKicket-*' | Where-Object { $_.Name -notlike "RustKicket-$Surum-*" } | ForEach-Object {
+    Remove-Item -Force $_.FullName
+    Write-Host "Temizlik: dagitim\$($_.Name) silindi" -ForegroundColor DarkGray
+}
+if (Test-Path (Join-Path $Kok 'target\paket')) {
+    Get-ChildItem (Join-Path $Kok 'target\paket') -Directory -Filter 'RustKicket-*' | Where-Object { $_.Name -ne $Ad } | Remove-Item -Recurse -Force
+}
 if (Test-Path $Hedef) { Remove-Item -Recurse -Force $Hedef }
 New-Item -ItemType Directory -Force "$Hedef\lib\gstreamer-1.0", "$Hedef\lib\gio\modules", "$Hedef\lisanslar" | Out-Null
 
