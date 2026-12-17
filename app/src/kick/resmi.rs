@@ -47,16 +47,27 @@ pub struct Yayin {
     pub baslangic: Option<i64>,
 }
 
-/// Gözat → Kategoriler: o an canlı yayınlardan hesaplanan kategori özeti
-#[derive(Debug, Clone, PartialEq)]
+/// Gözat → Kategoriler: Kick'in kategori listesindeki bir kategori (ya da canlı yayınlardan hesaplanan özet)
+#[derive(Debug, Clone, PartialEq, Default)]
 pub struct KategoriOzet {
     pub id: u64,
     pub ad: String,
+    /// Kick'teki adres adı (ör. `just-chatting`); bilinmiyorsa boş
+    pub slug: String,
     pub resim: Option<String>,
     pub izleyici: u64,
     pub yayin_sayisi: u32,
-    /// Dil filtresi açıkken Kick'in kendi (tüm dillerdeki) izleyici sayısı; filtresizken `izleyici` zaten odur
-    pub kick_toplam: Option<u64>,
+    /// Kick'in etiketleri (ör. IRL, Casual)
+    pub etiketler: Vec<String>,
+    /// Takipçi sayısı (yalnızca kategori sayfası açılınca alınır)
+    pub takipci: Option<u64>,
+}
+
+/// Kategoriler sekmesinin bir sayfası; `devam`: Kick'te sonraki sayfa var mı
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct KategoriSayfasi {
+    pub liste: Vec<KategoriOzet>,
+    pub devam: bool,
 }
 
 /// Gözat sıralaması (Kick'in sunduğu ve yerelde yapılabilen sıralamalar)
@@ -98,9 +109,7 @@ pub fn kategori_ozetleri(liste: &[Yayin]) -> Vec<KategoriOzet> {
             id: y.kategori_id,
             ad: y.kategori.clone(),
             resim: y.kategori_resmi.clone(),
-            izleyici: 0,
-            yayin_sayisi: 0,
-            kick_toplam: None,
+            ..Default::default()
         });
         k.izleyici += y.izleyici;
         k.yayin_sayisi += 1;
@@ -373,32 +382,16 @@ impl Istemci {
         Ok(liste)
     }
 
-    /// Popüler kategoriler. Dil filtresi yoksa Kick'in kendi kategori listesi (sayılar kick.com ile aynı); filtre
-    /// varsa ya da o liste alınamazsa o an canlı yayınlardan (sıralı ilk 100 + v2'den 1000) izleyici toplamıyla.
-    /// Resmî API kategori izleyici sayısını vermediği için Kick'in herkese açık kategori listesi kullanılır.
-    pub async fn populer_kategoriler(&self, diller: &[String]) -> Result<Vec<KategoriOzet>, Hata> {
-        if !self.kimlikli() {
-            return crate::kick::anonim::populer_kategoriler(&self.http, diller).await;
-        }
-        if diller.is_empty() {
-            if let Some(l) = crate::kick::anonim::kick_kategori_listesi(&self.http).await {
-                return Ok(l);
-            }
-        }
-        let mut liste = Vec::new();
-        if diller.is_empty() {
-            if let Ok(v) = self.get("/v1/livestreams", &[("sort", "viewer_count".into()), ("limit", "100".into())]).await {
-                liste.extend(Self::yayinlari_ayir(&v));
-            }
-        }
-        match self.v2_yayinlar(diller, None).await {
-            Ok(l) => liste.extend(l),
-            Err(e) if liste.is_empty() => return Err(e),
-            Err(_) => {}
-        }
-        let mut ozet = kategori_ozetleri(&liste);
-        crate::kick::anonim::kick_bilgisiyle_tamamla(&self.http, &mut ozet).await;
-        Ok(ozet)
+    /// Kategoriler sekmesi: Kick'in kendi kategori listesi (kick.com/browse/categories ile aynı sıra ve sayılar),
+    /// `sayfa` 1'den başlar; `arama` doluysa Kick'in aramasından. Resmî API kategori izleyici sayısını vermediği için
+    /// hesaplı kullanımda da Kick'in herkese açık listesi kullanılır.
+    pub async fn kategoriler(&self, sayfa: u32, arama: &str) -> Result<KategoriSayfasi, Hata> {
+        crate::kick::anonim::kategoriler(&self.http, sayfa, arama).await
+    }
+
+    /// Kategori sayfasının başlığı için ayrıntı (takipçi, etiketler, güncel izleyici)
+    pub async fn kategori_ayrintisi(&self, k: &KategoriOzet) -> Result<KategoriOzet, Hata> {
+        crate::kick::anonim::kategori_ayrintisi(&self.http, k).await
     }
 
     /// Birden çok kanal adını (en fazla 50) çözümle — takip listesine toplu ekleme için

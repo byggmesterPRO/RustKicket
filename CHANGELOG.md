@@ -10,10 +10,20 @@ New changes go under `## [Unreleased]`, in the matching section: **Added**, **Ch
 
 ## [Unreleased]
 
+### Added
+
+- Browse → Categories now lists every category on Kick, not just the most popular ones: more load as you scroll
+  down, and the search box searches all of Kick's categories.
+- A category's page shows its follower count and tags, as on kick.com.
+
+### Changed
+
+- Browse → Categories looks like kick.com: the viewer count sits on the cover, with the category's tags below the
+  name. The language filter was removed from this screen; it is still available inside each category.
+
 ### Fixed
 
-- Browse → Categories now shows the same viewer counts as kick.com. With a language filter on, each category
-  shows the viewers in the chosen languages and, below it, Kick's total across all languages.
+- Browse → Categories now shows the same viewer counts as kick.com.
 
 ## [0.4.1] — 2026-12-15
 

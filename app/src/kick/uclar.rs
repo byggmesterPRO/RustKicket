@@ -39,8 +39,12 @@ pub struct Uclar {
     pub canli_kayit: String,
     /// web.kick.com: yayının izleyici sayısı (Kick kanal sayfasının 60 sn'de bir sorduğu uç). `{id}` = yayın uuid'si
     pub izleyici_sayisi: String,
-    /// Kategori listesi (kapak resimleri)
+    /// Kategori listesi (sayfalı; ad, izleyici, etiketler, kapak)
     pub kategoriler: String,
+    /// Tek kategori (takipçi sayısı, etiketler). `{slug}` = kategorinin adres adı
+    pub kategori: String,
+    /// Kick araması (kanallar, kategoriler); `searched_word` parametresiyle
+    pub arama: String,
     /// Kanalın sohbet ayarları (takipçi/abone/emote/yavaş mod; hesap gerekmez)
     pub sohbet_ayarlari: String,
     /// Oturum açmış kullanıcının kanalla ilişkisi (takip, abonelik, yasak; oturum anahtarıyla)
@@ -64,6 +68,8 @@ impl Default for Uclar {
             canli_kayit: "/api/v1/channels/{slug}/livestream".into(),
             izleyici_sayisi: "/api/v1/livestreams/{id}/viewer-count".into(),
             kategoriler: "/api/v1/subcategories".into(),
+            kategori: "/api/v1/subcategories/{slug}".into(),
+            arama: "/api/search".into(),
             sohbet_ayarlari: "/api/v2/channels/{slug}/chatroom".into(),
             kanal_iliskisi: "/api/v2/channels/{slug}/me".into(),
             ek_basliklar: BTreeMap::new(),

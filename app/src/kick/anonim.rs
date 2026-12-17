@@ -11,9 +11,8 @@
 //!
 //! Dürüst User-Agent; tarayıcı taklidi, çerez, Cloudflare/Kasada aşma YOK. Engellenirse `Hata::Engellendi`.
 
-use crate::kick::resmi::{kategori_ozetleri, sirala, Hata, Kanal, KategoriOzet, Yayin, YayinSorgusu};
+use crate::kick::resmi::{kategori_ozetleri, sirala, Hata, Kanal, KategoriOzet, KategoriSayfasi, Yayin, YayinSorgusu};
 use serde_json::Value;
-use std::collections::HashMap;
 use std::time::{Duration, Instant};
 
 use crate::kick::uclar::uclar;
@@ -166,127 +165,120 @@ async fn yayin_sayfalari(http: &reqwest::Client, diller: &[String], kategori: Op
     Ok(hepsi)
 }
 
-/// Popüler kategoriler. Dil filtresi yoksa Kick'in kendi kategori listesi (kick.com/browse/categories ile aynı
-/// sayılar: tüm dillerdeki izleyici). Dil filtresi varsa Kick o dile göre sayı vermediği için o dillerdeki canlı
-/// yayınlardan hesaplanır; kapak ve Kick'in tüm dillerdeki sayısı (`kick_toplam`) Kick'in listesinden eklenir.
-pub async fn populer_kategoriler(http: &reqwest::Client, diller: &[String]) -> Result<Vec<KategoriOzet>, Hata> {
-    if diller.is_empty() {
-        if let Some(l) = kick_kategori_listesi(http).await {
-            return Ok(l);
-        }
+/// Kick bu uçta en çok 32'lik sayfa veriyor (izleyiciye göre sıralı; sonda izleyicisizler)
+const KATEGORI_SAYFASI: usize = 32;
+
+/// Kategoriler sekmesi. Arama yoksa Kick'in kategori listesinin `sayfa`'sı (kick.com/browse/categories ile aynı sıra ve
+/// sayılar: tüm dillerdeki izleyici; aşağı kaydırdıkça sonraki sayfa). Arama varsa Kick'in aramasının kategorileri.
+/// Sayfalar `TAZE` süresince bellekte tutulur (sekme değiştirmek yeni istek göndermez); Kick sınır koyarsa `ESKI` süresine
+/// kadar eski sayfa, o da yoksa ilk sayfa yerine canlı yayınlardan hesaplanan liste gösterilir.
+pub async fn kategoriler(http: &reqwest::Client, sayfa: u32, arama: &str) -> Result<KategoriSayfasi, Hata> {
+    let arama = arama.trim();
+    if !arama.is_empty() {
+        let adres = uclar().site_adresi(&uclar().arama, "", 0);
+        let v = json_al(http, &adres, &[("searched_word", arama.chars().take(60).collect())]).await?;
+        let liste = v.get("categories").map(kategori_dizisi).unwrap_or_default();
+        return Ok(KategoriSayfasi { liste, devam: false });
     }
-    // Canlı Yayınlar sekmesiyle aynı liste (ön bellekten; sekme değiştirmek yeni istek göndermez)
-    let liste = yayin_listesi(http, diller, None).await?;
-    let mut ozet = kategori_ozetleri(&liste);
-    kick_bilgisiyle_tamamla(http, &mut ozet).await;
-    Ok(ozet)
+    let sayfa = sayfa.max(1);
+    type Bellek = Vec<(u32, Instant, KategoriSayfasi)>;
+    static SAYFALAR: std::sync::Mutex<Bellek> = std::sync::Mutex::new(Vec::new());
+    let bellekte = |en_eski: Duration| {
+        let l = SAYFALAR.lock().unwrap_or_else(|e| e.into_inner());
+        l.iter().find(|(s, t, _)| *s == sayfa && t.elapsed() < en_eski).map(|(_, _, k)| k.clone())
+    };
+    if let Some(k) = bellekte(TAZE) {
+        return Ok(k);
+    }
+    let adres = uclar().site_adresi(&uclar().kategoriler, "", 0);
+    let sorgu = [("limit", KATEGORI_SAYFASI.to_string()), ("page", sayfa.to_string())];
+    match json_al(http, &adres, &sorgu).await {
+        Ok(v) => {
+            let k = kategori_sayfasi(&v);
+            let mut l = SAYFALAR.lock().unwrap_or_else(|e| e.into_inner());
+            l.retain(|(s, t, _)| *s != sayfa && t.elapsed() < ESKI);
+            l.push((sayfa, Instant::now(), k.clone()));
+            if l.len() > 40 {
+                l.sort_by_key(|(_, t, _)| std::cmp::Reverse(*t));
+                l.truncate(40);
+            }
+            Ok(k)
+        }
+        Err(e @ (Hata::TooManyRequests | Hata::Ag(_) | Hata::Sunucu(_) | Hata::Engellendi)) => {
+            if let Some(k) = bellekte(ESKI) {
+                tracing::info!("kategori sayfası alınamadı ({e:?}); ön bellekteki gösteriliyor");
+                return Ok(k);
+            }
+            if sayfa > 1 {
+                return Err(e);
+            }
+            // Kick'in listesi alınamadı: Canlı Yayınlar sekmesinin listesinden hesaplanır (eksik ama boş değil)
+            let liste = yayin_listesi(http, &[], None).await.map_err(|_| e)?;
+            Ok(KategoriSayfasi { liste: kategori_ozetleri(&liste), devam: false })
+        }
+        Err(e) => Err(e),
+    }
 }
 
-/// Kick'in kategori listesinden bir öğe (`kick.com/api/v1/subcategories`: id, name, viewers, banner)
-#[derive(Debug, Clone, PartialEq)]
-struct KickKategori {
-    id: u64,
-    ad: String,
-    resim: Option<String>,
-    izleyici: u64,
+/// Kategori sayfası açılınca: Kick'teki takipçi sayısı, etiketler, kapak ve güncel izleyici. Adres adı (slug)
+/// bilinmiyorsa (yayın kartındaki kategoriye tıklandıysa) Kick'in aramasında kimliğiyle bulunur.
+pub async fn kategori_ayrintisi(http: &reqwest::Client, k: &KategoriOzet) -> Result<KategoriOzet, Hata> {
+    let mut slug = k.slug.clone();
+    if slug.is_empty() {
+        let bulunan = kategoriler(http, 1, &k.ad).await?.liste.into_iter().find(|x| x.id == k.id).ok_or(Hata::Bulunamadi)?;
+        slug = bulunan.slug;
+    }
+    let slug = crate::kick::resmi_olmayan::guvenli_slug(&slug)?;
+    let adres = uclar().site_adresi(&uclar().kategori, &slug, 0);
+    let v = json_al(http, &adres, &[]).await?;
+    kick_kategorisi(&v).ok_or(Hata::Bulunamadi)
 }
 
-/// Kick'in kategori listesi (izleyiciye göre ilk 96) kick.com'daki gibi. Alınamazsa ya da çok eskiyse None.
-pub async fn kick_kategori_listesi(http: &reqwest::Client) -> Option<Vec<KategoriOzet>> {
-    let (l, yas) = kick_kategorileri(http).await;
-    if l.is_empty() || yas.is_none_or(|y| y > ESKI) {
+fn kategori_sayfasi(v: &Value) -> KategoriSayfasi {
+    let liste = v.get("data").map(kategori_dizisi).unwrap_or_default();
+    let son = v.get("last_page").and_then(|x| x.as_u64());
+    let simdiki = v.get("current_page").and_then(|x| x.as_u64());
+    let devam = match (simdiki, son) {
+        (Some(s), Some(l)) => s < l,
+        _ => liste.len() >= KATEGORI_SAYFASI,
+    };
+    KategoriSayfasi { liste, devam }
+}
+
+fn kategori_dizisi(v: &Value) -> Vec<KategoriOzet> {
+    let mut gorulen = std::collections::HashSet::new();
+    v.as_array().map(|a| a.iter().filter_map(kick_kategorisi).filter(|k| gorulen.insert(k.id)).collect()).unwrap_or_default()
+}
+
+/// Kick'in kategori öğesi (`/api/v1/subcategories`, `/api/v1/subcategories/{slug}`, `/api/search` → categories):
+/// id, name, slug, tags, viewers, followers_count (yalnızca tek kategoride), banner{responsive|srcset, url}
+fn kick_kategorisi(k: &Value) -> Option<KategoriOzet> {
+    let id = k.get("id").and_then(|x| x.as_u64()).filter(|i| *i > 0)?;
+    let ad = k.get("name").and_then(|x| x.as_str()).unwrap_or_default().trim().to_string();
+    if ad.is_empty() {
         return None;
     }
-    let mut v: Vec<KategoriOzet> = l
-        .into_iter()
-        .filter(|k| k.izleyici > 0)
-        .map(|k| KategoriOzet { id: k.id, ad: k.ad, resim: k.resim, izleyici: k.izleyici, yayin_sayisi: 0, kick_toplam: None })
-        .collect();
-    v.sort_by(|a, b| b.izleyici.cmp(&a.izleyici).then_with(|| a.ad.cmp(&b.ad)));
-    Some(v)
-}
-
-/// Yayınlardan hesaplanan (dil filtreli) özetlere kapak ve Kick'in tüm dillerdeki izleyici sayısını ekler
-pub async fn kick_bilgisiyle_tamamla(http: &reqwest::Client, ozet: &mut [KategoriOzet]) {
-    let (l, yas) = kick_kategorileri(http).await;
-    let sayilar_guncel = yas.is_some_and(|y| y <= ESKI);
-    let harita: HashMap<u64, &KickKategori> = l.iter().map(|k| (k.id, k)).collect();
-    for k in ozet.iter_mut() {
-        let Some(kk) = harita.get(&k.id) else { continue };
-        if k.resim.is_none() {
-            k.resim = kk.resim.clone();
-        }
-        if sayilar_guncel && kk.izleyici > 0 {
-            k.kick_toplam = Some(kk.izleyici);
-        }
-    }
-}
-
-/// Kick'in kategori listesi ön belleği. İzleyici sayıları canlı yayın listesiyle aynı sürede (`TAZE`) yenilenir;
-/// alınamazsa 2 dakika yeniden denenmez, eski liste (kapaklar) silinmez. Dönen süre: listenin yaşı (hiç alınamadıysa None).
-async fn kick_kategorileri(http: &reqwest::Client) -> (Vec<KickKategori>, Option<Duration>) {
-    struct Bellek {
-        alindi: Option<Instant>,
-        denendi: Instant,
-        liste: Vec<KickKategori>,
-    }
-    static BELLEK: std::sync::Mutex<Option<Bellek>> = std::sync::Mutex::new(None);
-    let durum = |b: &Bellek| (b.liste.clone(), b.alindi.map(|t| t.elapsed()));
-    if let Some(b) = BELLEK.lock().unwrap_or_else(|e| e.into_inner()).as_ref() {
-        let taze = b.alindi.is_some_and(|t| t.elapsed() < TAZE);
-        let yeni_basarisiz = b.alindi.is_none_or(|t| b.denendi > t) && b.denendi.elapsed() < Duration::from_secs(120);
-        if taze || yeni_basarisiz {
-            return durum(b);
-        }
-    }
-    let yeni = kick_kategorileri_al(http).await;
-    let mut o = BELLEK.lock().unwrap_or_else(|e| e.into_inner());
-    let simdi = Instant::now();
-    match o.as_mut() {
-        Some(b) if yeni.is_empty() => b.denendi = simdi,
-        _ if yeni.is_empty() => *o = Some(Bellek { alindi: None, denendi: simdi, liste: Vec::new() }),
-        _ => *o = Some(Bellek { alindi: Some(simdi), denendi: simdi, liste: yeni }),
-    }
-    o.as_ref().map(durum).unwrap_or_default()
-}
-
-/// Kick bu uçta en çok 32'lik sayfa veriyor: ilk 3 sayfa (96 kategori, izleyiciye göre sıralı)
-async fn kick_kategorileri_al(http: &reqwest::Client) -> Vec<KickKategori> {
-    let mut hepsi: Vec<KickKategori> = Vec::new();
-    let adres = uclar().site_adresi(&uclar().kategoriler, "", 0);
-    for sayfa in 1..=3 {
-        let Ok(v) = json_al(http, &adres, &[("limit", "32".into()), ("page", sayfa.to_string())]).await else { break };
-        let l = kick_kategori_sayfasi(&v);
-        let n = l.len();
-        for k in l {
-            if !hepsi.iter().any(|h| h.id == k.id) {
-                hepsi.push(k);
-            }
-        }
-        if n < 32 {
-            break;
-        }
-    }
-    hepsi
-}
-
-fn kick_kategori_sayfasi(v: &Value) -> Vec<KickKategori> {
-    let Some(a) = v.get("data").and_then(|d| d.as_array()) else { return Vec::new() };
-    a.iter()
-        .filter_map(|k| {
-            let id = k.get("id").and_then(|x| x.as_u64()).filter(|i| *i > 0)?;
-            let ham =
-                ["/banner/responsive", "/banner/src", "/banner/url", "/banner"].iter().find_map(|p| k.pointer(p).and_then(|x| x.as_str())).unwrap_or_default();
-            // srcset'te en büyük ilk gelir; kapak 180×240'a küçültüldüğü için daha küçüğü yeter
-            let adres = ham.split(',').map(|p| p.trim()).find(|p| p.ends_with(" 285w")).or_else(|| ham.split(',').next()).unwrap_or_default();
-            Some(KickKategori {
-                id,
-                ad: k.get("name").and_then(|x| x.as_str()).unwrap_or_default().trim().to_string(),
-                resim: crate::arkaplan::resim_adresi(adres).filter(|u| u.starts_with("http")),
-                izleyici: k.get("viewers").and_then(|x| x.as_u64()).unwrap_or(0),
-            })
-        })
-        .collect()
+    let ham = ["/banner/responsive", "/banner/srcset", "/banner/src", "/banner/url", "/banner"]
+        .iter()
+        .find_map(|p| k.pointer(p).and_then(|x| x.as_str()).filter(|s| !s.is_empty()))
+        .unwrap_or_default();
+    // srcset'te en büyük ilk gelir; kapak küçültülerek çizildiği için 285 genişlik yeter
+    let adres = ham.split(',').map(|p| p.trim()).find(|p| p.ends_with(" 285w")).or_else(|| ham.split(',').next()).unwrap_or_default();
+    let etiketler = k
+        .get("tags")
+        .and_then(|t| t.as_array())
+        .map(|a| a.iter().filter_map(|x| x.as_str()).map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).take(6).collect())
+        .unwrap_or_default();
+    Some(KategoriOzet {
+        id,
+        ad,
+        slug: k.get("slug").and_then(|x| x.as_str()).unwrap_or_default().to_string(),
+        resim: crate::arkaplan::resim_adresi(adres).filter(|u| u.starts_with("http")),
+        izleyici: k.get("viewers").and_then(|x| x.as_u64()).unwrap_or(0),
+        yayin_sayisi: 0,
+        etiketler,
+        takipci: k.get("followers_count").and_then(|x| x.as_u64()),
+    })
 }
 
 /// Kanal adından kanal (arama / ada göre ekleme)
@@ -449,16 +441,27 @@ mod testler {
     #[test]
     fn kick_kategori_listesi_ayristirma() {
         // kick.com/api/v1/subcategories?limit=32&page=1 yanıtının biçimi (2026-12-17; sayılar kick.com/browse/categories ile aynı)
-        let v = json!({"current_page":1,"data":[
-            {"id":15,"name":"Just Chatting","viewers":380239,"banner":{"responsive":"https://files.kick.com/images/subcategories/15/banner/responsives/a___banner_501_501.webp 501w, https://files.kick.com/images/subcategories/15/banner/responsives/a___banner_285_285.webp 285w","url":"https://files.kick.com/images/subcategories/15/banner/x.webp"}},
-            {"id":8,"name":"Grand Theft Auto V (GTA)","viewers":152559,"banner":null},
+        let v = json!({"current_page":1,"last_page":576,"data":[
+            {"id":15,"name":"Just Chatting","slug":"just-chatting","tags":["IRL","Casual"],"viewers":380239,"banner":{"responsive":"https://files.kick.com/images/subcategories/15/banner/responsives/a___banner_501_501.webp 501w, https://files.kick.com/images/subcategories/15/banner/responsives/a___banner_285_285.webp 285w","url":"https://files.kick.com/images/subcategories/15/banner/x.webp"}},
+            {"id":8,"name":"Grand Theft Auto V (GTA)","slug":"grand-theft-auto-v","viewers":152559,"banner":null},
+            {"id":8,"name":"tekrar","viewers":1},
             {"id":0,"name":"bozuk","viewers":5}],"per_page":"32","total":18424});
-        let l = kick_kategori_sayfasi(&v);
+        let s = kategori_sayfasi(&v);
+        assert!(s.devam);
+        let l = s.liste;
         assert_eq!(l.len(), 2);
-        assert_eq!((l[0].id, l[0].ad.as_str(), l[0].izleyici), (15, "Just Chatting", 380239));
+        assert_eq!((l[0].id, l[0].ad.as_str(), l[0].slug.as_str(), l[0].izleyici), (15, "Just Chatting", "just-chatting", 380239));
+        assert_eq!(l[0].etiketler, vec!["IRL".to_string(), "Casual".to_string()]);
         assert!(l[0].resim.as_deref().unwrap().contains("285_285"));
-        assert_eq!((l[1].id, l[1].izleyici, l[1].resim.is_none()), (8, 152559, true));
-        assert!(kick_kategori_sayfasi(&json!({"message":"x"})).is_empty());
+        assert_eq!((l[1].id, l[1].izleyici, l[1].resim.is_none(), l[1].takipci), (8, 152559, true, None));
+        assert!(!kategori_sayfasi(&json!({"current_page":576,"last_page":576,"data":[]})).devam);
+        assert!(kategori_sayfasi(&json!({"message":"x"})).liste.is_empty());
+        // Tek kategori (kick.com/api/v1/subcategories/just-chatting): takipçi ve srcset
+        let k = kick_kategorisi(&json!({"id":15,"name":"Just Chatting","slug":"just-chatting","viewers":359288,"followers_count":4145076,
+            "banner":{"srcset":"https://files.kick.com/images/subcategories/15/banner/responsives/a___banner_285_285.webp 285w"}}))
+        .unwrap();
+        assert_eq!((k.takipci, k.izleyici), (Some(4145076), 359288));
+        assert!(k.resim.is_some());
     }
 
     #[test]

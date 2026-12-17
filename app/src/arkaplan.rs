@@ -24,10 +24,14 @@ pub enum Komut {
     },
     /// Sol paneldeki önerilen kanallar (tüm dillerde en çok izlenen)
     Onerilen,
+    /// Kategoriler sekmesinin bir sayfası (1'den) ya da arama sonucu
     Kategoriler {
-        diller: Vec<String>,
+        sayfa: u32,
+        arama: String,
         no: u64,
     },
+    /// Kategori sayfasının başlığı için takipçi, etiketler, güncel izleyici
+    KategoriAyrintisi(crate::kick::resmi::KategoriOzet),
     /// Takip listesine toplu ekleme: kanal adlarını çözümle. `hesap`: isteği yapan hesap (yanıt geldiğinde başka
     /// hesaba geçilmiş ya da çıkış yapılmışsa sonuç yok sayılır)
     KanallariBul {
@@ -179,8 +183,10 @@ pub enum Olay {
     Onerilen(Vec<Yayin>),
     Kategoriler {
         no: u64,
-        sonuc: Result<Vec<crate::kick::resmi::KategoriOzet>, Hata>,
+        sayfa: u32,
+        sonuc: Result<crate::kick::resmi::KategoriSayfasi, Hata>,
     },
+    KategoriAyrintisi(Result<crate::kick::resmi::KategoriOzet, Hata>),
     KanallarBulundu {
         hesap: String,
         sonuc: Result<Vec<crate::kick::resmi::Kanal>, Hata>,
@@ -341,14 +347,24 @@ impl Isci {
                                     })
                                 });
                             }
-                            Komut::Kategoriler { diller, no } => {
+                            Komut::Kategoriler { sayfa, arama, no } => {
                                 let ist = istemci.clone();
                                 arkada!(async move {
-                                    let r = ist.populer_kategoriler(&diller).await;
+                                    let r = ist.kategoriler(sayfa, &arama).await;
                                     if let Err(e) = &r {
-                                        tracing::warn!("kategoriler alınamadı: {e:?}");
+                                        tracing::warn!("kategoriler alınamadı (sayfa {sayfa}): {e:?}");
                                     }
-                                    Some(Olay::Kategoriler { no, sonuc: r })
+                                    Some(Olay::Kategoriler { no, sayfa, sonuc: r })
+                                });
+                            }
+                            Komut::KategoriAyrintisi(k) => {
+                                let ist = istemci.clone();
+                                arkada!(async move {
+                                    let r = ist.kategori_ayrintisi(&k).await;
+                                    if let Err(e) = &r {
+                                        tracing::info!("kategori ayrıntısı alınamadı: {e:?}");
+                                    }
+                                    Some(Olay::KategoriAyrintisi(r))
                                 });
                             }
                             Komut::KanallariBul { hesap, sluglar } => {

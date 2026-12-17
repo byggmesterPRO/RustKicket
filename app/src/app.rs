@@ -160,6 +160,12 @@ pub struct Uygulama {
     pub dil_menusu: bool,
     pub dil_arama: String,
     pub kat_arama: String,
+    /// Kategori araması en son ne zaman değişti (yazmayı bitirince Kick'e sorulur)
+    pub kat_arama_zamani: Option<Instant>,
+    /// Kategoriler listesi: yüklenen son sayfa, Kick'te devamı var mı, sonraki sayfa yükleniyor mu
+    pub kat_sayfa: u32,
+    pub kat_devam: bool,
+    pub kat_ek_yukleniyor: bool,
     /// Takip listesinde tümünü göster
     pub takip_hepsi: bool,
     pub ayar_sekmesi: crate::ui::settings::AyarSekmesi,
@@ -355,6 +361,10 @@ impl Uygulama {
             dil_menusu: false,
             dil_arama: String::new(),
             kat_arama: String::new(),
+            kat_arama_zamani: None,
+            kat_sayfa: 0,
+            kat_devam: false,
+            kat_ek_yukleniyor: false,
             takip_hepsi: false,
             // Test kancası: RUSTKICKET_TEST_AYAR=gorunum|hakkinda → ayarlar o sekmede açık başlar
             ayar_sekmesi: match std::env::var("RUSTKICKET_TEST_AYAR").as_deref() {
@@ -649,7 +659,11 @@ impl Uygulama {
         let diller = self.ayarlar.gozat_diller.clone();
         if self.sekme == GozatSekme::Kategoriler && self.kategori_secili.is_none() {
             self.kategoriler = KategoriListesi::Yukleniyor;
-            self.isci.gonder(Komut::Kategoriler { diller, no });
+            self.kat_sayfa = 0;
+            self.kat_devam = false;
+            self.kat_ek_yukleniyor = false;
+            self.kat_arama_zamani = None;
+            self.isci.gonder(Komut::Kategoriler { sayfa: 1, arama: self.kat_arama.trim().to_string(), no });
         } else {
             self.liste = Liste::Yukleniyor;
             let sorgu = YayinSorgusu { diller, kategori: self.kategori_secili.as_ref().map(|k| k.id), siralama: self.siralama };
@@ -666,7 +680,43 @@ impl Uygulama {
         }
     }
 
+    /// Kategoriler listesinin sonuna gelindi: Kick'ten sonraki sayfayı iste (aynı anda tek istek)
+    pub fn kategoriler_devam(&mut self) {
+        if !self.kat_devam || self.kat_ek_yukleniyor || !matches!(self.kategoriler, KategoriListesi::Hazir(_)) {
+            return;
+        }
+        self.kat_ek_yukleniyor = true;
+        self.isci.gonder(Komut::Kategoriler { sayfa: self.kat_sayfa + 1, arama: String::new(), no: self.istek_no });
+    }
+
+    /// Kick'ten kategori sayfası geldi: ilk sayfa listeyi değiştirir, sonrakiler sona eklenir (aynı kategori iki kez
+    /// görünmez: Kick'in sıralaması sayfalar arasında kayabilir)
+    fn kategori_sayfasi_geldi(&mut self, sayfa: u32, sonuc: Result<crate::kick::resmi::KategoriSayfasi, Hata>) {
+        if sayfa > 1 {
+            self.kat_ek_yukleniyor = false;
+        }
+        match (sonuc, &mut self.kategoriler) {
+            (Ok(s), KategoriListesi::Hazir(l)) if sayfa > 1 => {
+                let var: HashSet<u64> = l.iter().map(|k| k.id).collect();
+                l.extend(s.liste.into_iter().filter(|k| !var.contains(&k.id)));
+                self.kat_sayfa = sayfa;
+                self.kat_devam = s.devam;
+            }
+            (Ok(s), _) => {
+                self.kategoriler = KategoriListesi::Hazir(s.liste);
+                self.kat_sayfa = sayfa;
+                self.kat_devam = s.devam;
+            }
+            // Sonraki sayfa alınamadı: liste kalır, aşağı kaydırınca bir daha denenmez (Yenile baştan alır)
+            (Err(_), KategoriListesi::Hazir(_)) if sayfa > 1 => self.kat_devam = false,
+            (Err(h), _) => self.kategoriler = KategoriListesi::Hata(h),
+        }
+    }
+
     pub fn kategori_sec(&mut self, k: Option<KategoriOzet>) {
+        if let Some(k) = &k {
+            self.isci.gonder(Komut::KategoriAyrintisi(k.clone()));
+        }
         self.kategori_secili = k;
         if self.sayfa != Sayfa::Kesfet {
             self.sayfaya_git(Sayfa::Kesfet);
@@ -683,7 +733,7 @@ impl Uygulama {
         };
         if let Some((id, resim)) = bilinen.or_else(listeden) {
             self.sekme = GozatSekme::Kategoriler;
-            self.kategori_sec(Some(KategoriOzet { id, ad: ad.to_string(), resim, izleyici: 0, yayin_sayisi: 0, kick_toplam: None }));
+            self.kategori_sec(Some(KategoriOzet { id, ad: ad.to_string(), resim, ..Default::default() }));
         } else {
             // Kimlik bilinmiyor: Kategoriler sekmesinde adıyla aranır
             self.kat_arama = ad.to_string();
@@ -2163,12 +2213,14 @@ impl Uygulama {
             match o {
                 Olay::Yayinlar { no, .. } | Olay::Kategoriler { no, .. } if no != self.istek_no => {}
                 Olay::Onerilen(l) => self.onerilen = l,
-                Olay::Kategoriler { sonuc, .. } => {
-                    self.kategoriler = match sonuc {
-                        Ok(k) => KategoriListesi::Hazir(k),
-                        Err(h) => KategoriListesi::Hata(h),
-                    };
+                Olay::Kategoriler { sayfa, sonuc, .. } => self.kategori_sayfasi_geldi(sayfa, sonuc),
+                Olay::KategoriAyrintisi(Ok(yeni)) => {
+                    if let Some(k) = self.kategori_secili.as_mut().filter(|k| k.id == yeni.id) {
+                        let resim = k.resim.take();
+                        *k = KategoriOzet { resim: yeni.resim.or(resim), ..yeni };
+                    }
                 }
+                Olay::KategoriAyrintisi(Err(_)) => {}
                 Olay::TakipCekildi { hesap, sonuc } => {
                     self.takip_cekiliyor = false;
                     match sonuc {
