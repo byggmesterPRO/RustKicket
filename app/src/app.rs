@@ -683,7 +683,7 @@ impl Uygulama {
         };
         if let Some((id, resim)) = bilinen.or_else(listeden) {
             self.sekme = GozatSekme::Kategoriler;
-            self.kategori_sec(Some(KategoriOzet { id, ad: ad.to_string(), resim, izleyici: 0, yayin_sayisi: 0 }));
+            self.kategori_sec(Some(KategoriOzet { id, ad: ad.to_string(), resim, izleyici: 0, yayin_sayisi: 0, kick_toplam: None }));
         } else {
             // Kimlik bilinmiyor: Kategoriler sekmesinde adıyla aranır
             self.kat_arama = ad.to_string();

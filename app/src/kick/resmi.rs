@@ -55,6 +55,8 @@ pub struct KategoriOzet {
     pub resim: Option<String>,
     pub izleyici: u64,
     pub yayin_sayisi: u32,
+    /// Dil filtresi açıkken Kick'in kendi (tüm dillerdeki) izleyici sayısı; filtresizken `izleyici` zaten odur
+    pub kick_toplam: Option<u64>,
 }
 
 /// Gözat sıralaması (Kick'in sunduğu ve yerelde yapılabilen sıralamalar)
@@ -98,6 +100,7 @@ pub fn kategori_ozetleri(liste: &[Yayin]) -> Vec<KategoriOzet> {
             resim: y.kategori_resmi.clone(),
             izleyici: 0,
             yayin_sayisi: 0,
+            kick_toplam: None,
         });
         k.izleyici += y.izleyici;
         k.yayin_sayisi += 1;
@@ -370,11 +373,17 @@ impl Istemci {
         Ok(liste)
     }
 
-    /// Popüler kategoriler: o an canlı yayınlardan (sıralı ilk 100 + v2'den 1000) izleyici toplamıyla.
-    /// Resmî API kategori izleyici sayısını listede vermediği için yerelde hesaplanır.
+    /// Popüler kategoriler. Dil filtresi yoksa Kick'in kendi kategori listesi (sayılar kick.com ile aynı); filtre
+    /// varsa ya da o liste alınamazsa o an canlı yayınlardan (sıralı ilk 100 + v2'den 1000) izleyici toplamıyla.
+    /// Resmî API kategori izleyici sayısını vermediği için Kick'in herkese açık kategori listesi kullanılır.
     pub async fn populer_kategoriler(&self, diller: &[String]) -> Result<Vec<KategoriOzet>, Hata> {
         if !self.kimlikli() {
             return crate::kick::anonim::populer_kategoriler(&self.http, diller).await;
+        }
+        if diller.is_empty() {
+            if let Some(l) = crate::kick::anonim::kick_kategori_listesi(&self.http).await {
+                return Ok(l);
+            }
         }
         let mut liste = Vec::new();
         if diller.is_empty() {
@@ -387,7 +396,9 @@ impl Istemci {
             Err(e) if liste.is_empty() => return Err(e),
             Err(_) => {}
         }
-        Ok(kategori_ozetleri(&liste))
+        let mut ozet = kategori_ozetleri(&liste);
+        crate::kick::anonim::kick_bilgisiyle_tamamla(&self.http, &mut ozet).await;
+        Ok(ozet)
     }
 
     /// Birden çok kanal adını (en fazla 50) çözümle — takip listesine toplu ekleme için

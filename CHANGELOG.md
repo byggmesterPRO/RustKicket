@@ -10,6 +10,11 @@ New changes go under `## [Unreleased]`, in the matching section: **Added**, **Ch
 
 ## [Unreleased]
 
+### Fixed
+
+- Browse → Categories now shows the same viewer counts as kick.com. With a language filter on, each category
+  shows the viewers in the chosen languages and, below it, Kick's total across all languages.
+
 ## [0.4.1] — 2026-12-15
 
 ### Fixed

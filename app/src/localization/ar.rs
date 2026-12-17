@@ -76,6 +76,7 @@ pub fn ceviri(m: M) -> &'static str {
         M::OnbellekTemizlendi => "تم مسح الذاكرة المؤقتة",
         M::Canli => "مباشر",
         M::Izleyici => "مشاهد",
+        M::TumDillerde => "بكل اللغات",
         M::YayinYok => "لا توجد بثوث لعرضها الآن.",
         M::KimlikGerekliBaslik => "تلزم بيانات اعتماد Kick لعرض البثوث المباشرة",
         M::KimlikGerekliAciklama => "أدخل مرة واحدة في الإعدادات Client ID و Client Secret لتطبيق مطوّر Kick. يُحفظ الـ Secret بأمان في مدير بيانات الاعتماد في Windows.",

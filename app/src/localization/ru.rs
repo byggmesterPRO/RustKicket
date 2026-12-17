@@ -76,6 +76,7 @@ pub fn ceviri(m: M) -> &'static str {
         M::OnbellekTemizlendi => "Кэш очищен",
         M::Canli => "В ЭФИРЕ",
         M::Izleyici => "зрителей",
+        M::TumDillerde => "на всех языках",
         M::YayinYok => "Сейчас нет трансляций для показа.",
         M::KimlikGerekliBaslik => "Для просмотра трансляций нужны ваши учётные данные Kick",
         M::KimlikGerekliAciklama => "Один раз укажите в настройках Client ID и Client Secret вашего приложения разработчика Kick. Secret надёжно хранится в диспетчере учётных данных Windows.",

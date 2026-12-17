@@ -224,6 +224,7 @@ metinler! {
     OnbellekTemizlendi => ("Önbellek temizlendi", "Cache cleared"),
     Canli => ("CANLI", "LIVE"),
     Izleyici => ("izleyici", "viewers"),
+    TumDillerde => ("tüm dillerde", "all languages"),
     YayinYok => ("Şu an listelenecek canlı yayın yok.", "No live streams to show right now."),
     KimlikGerekliBaslik => ("Canlı yayınları görmek için Kick bilgileriniz gerekiyor", "Your Kick credentials are needed to see live streams"),
     KimlikGerekliAciklama => ("Ayarlar'a Kick geliştirici uygulamanızın Client ID ve Client Secret değerlerini bir kez girin. Secret, Windows Kimlik Bilgisi Yöneticisi'nde güvenle saklanır.", "Enter your Kick developer app's Client ID and Client Secret in Settings once. The secret is stored securely in Windows Credential Manager."),

@@ -611,11 +611,13 @@ fn kategoriler(app: &mut Uygulama, ui: &mut egui::Ui) {
             } else {
                 tema::kaydirma(ui, egui::ScrollArea::vertical().auto_shrink([false, false]), |ui| {
                     let (sutun, g) = olcu(ui.available_width() - 2.0, 150.0);
+                    // Dil filtresi açıkken Kick'in tüm dillerdeki sayısı üçüncü satırda (kartlar aynı boyda kalsın)
+                    let toplam_satiri = l.iter().any(|k| k.kick_toplam.is_some());
                     for satir in l.chunks(sutun) {
                         ui.horizontal(|ui| {
                             ui.spacing_mut().item_spacing.x = ARALIK;
                             for k in satir {
-                                if kategori_karti(app, ui, k, g) {
+                                if kategori_karti(app, ui, k, g, toplam_satiri) {
                                     secilen = Some((*k).clone());
                                 }
                             }
@@ -634,9 +636,10 @@ fn kategoriler(app: &mut Uygulama, ui: &mut egui::Ui) {
     }
 }
 
-fn kategori_karti(app: &mut Uygulama, ui: &mut egui::Ui, k: &KategoriOzet, g: f32) -> bool {
+fn kategori_karti(app: &mut Uygulama, ui: &mut egui::Ui, k: &KategoriOzet, g: f32, toplam_satiri: bool) -> bool {
     let resim_y = g * 4.0 / 3.0;
-    let (rect, cevap) = ui.allocate_exact_size(egui::vec2(g, resim_y + 48.0), egui::Sense::click());
+    let alt_y = if toplam_satiri { 64.0 } else { 48.0 };
+    let (rect, cevap) = ui.allocate_exact_size(egui::vec2(g, resim_y + alt_y), egui::Sense::click());
     if !ui.is_rect_visible(rect) {
         return false;
     }
@@ -676,5 +679,13 @@ fn kategori_karti(app: &mut Uygulama, ui: &mut egui::Ui, k: &KategoriOzet, g: f3
             .show_tooltip_when_elided(false)
             .selectable(false),
     );
+    if let Some(t) = k.kick_toplam {
+        a.add(
+            egui::Label::new(egui::RichText::new(format!("{}: {}", app.m(M::TumDillerde), tema::kisa_sayi(t))).size(11.5).color(SOLUK()))
+                .truncate()
+                .show_tooltip_when_elided(false)
+                .selectable(false),
+        );
+    }
     cevap.clicked()
 }

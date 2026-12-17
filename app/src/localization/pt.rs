@@ -76,6 +76,7 @@ pub fn ceviri(m: M) -> &'static str {
         M::OnbellekTemizlendi => "Cache limpo",
         M::Canli => "AO VIVO",
         M::Izleyici => "espectadores",
+        M::TumDillerde => "todos os idiomas",
         M::YayinYok => "Nenhuma live para mostrar agora.",
         M::KimlikGerekliBaslik => "Suas credenciais do Kick são necessárias para ver as lives",
         M::KimlikGerekliAciklama => "Informe uma vez, em Configurações, o Client ID e o Client Secret do seu app de desenvolvedor Kick. O secret fica guardado com segurança no Gerenciador de Credenciais do Windows.",
