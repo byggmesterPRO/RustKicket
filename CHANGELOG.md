@@ -18,7 +18,7 @@ New changes go under `## [Unreleased]`, in the matching section: **Added**, **Ch
 
 ### Changed
 
-- Browse → Categories looks like kick.com: the viewer count sits on the cover, with the category's tags below the
+- Browse → Categories has a new card design: the viewer count sits on the cover, with the category's tags below the
   name. The language filter was removed from this screen; it is still available inside each category.
 
 ### Fixed

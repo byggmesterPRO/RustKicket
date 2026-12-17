@@ -694,23 +694,18 @@ fn kategoriler(app: &mut Uygulama, ui: &mut egui::Ui) {
     }
 }
 
-/// Kategori kartının resim altındaki yüksekliği (ad + etiketler) ve üstteki yığın katmanı
+/// Kategori kartının resim altındaki yüksekliği (ad + etiketler)
 const KART_ALTI: f32 = 66.0;
-const KATMAN: f32 = 7.0;
 
-/// Kick'teki kategori kartı: arkada yığın katmanı, 3:4 kapak, sol üstte "● izleyici", altta ad ve etiketler
+/// Kategori kartı: 3:4 kapak, sol üstte "● izleyici", altta ad ve etiketler
 fn kategori_karti(app: &mut Uygulama, ui: &mut egui::Ui, k: &KategoriOzet, g: f32) -> bool {
     let resim_y = g * 4.0 / 3.0;
-    let (rect, cevap) = ui.allocate_exact_size(egui::vec2(g, KATMAN + resim_y + KART_ALTI), egui::Sense::click());
+    let (rect, cevap) = ui.allocate_exact_size(egui::vec2(g, resim_y + KART_ALTI), egui::Sense::click());
     if !ui.is_rect_visible(rect) {
         return false;
     }
     let ustunde = cevap.hovered();
-    let r = egui::Rect::from_min_size(rect.min + egui::vec2(0.0, KATMAN), egui::vec2(g, resim_y));
-    let p = ui.painter();
-    // Arkadaki iki ince katman (Kick'in yığın görünümü)
-    p.rect_filled(egui::Rect::from_min_max(egui::pos2(r.left() + 12.0, rect.top()), egui::pos2(r.right() - 12.0, r.top() + 8.0)), 5.0, YUZEY());
-    p.rect_filled(egui::Rect::from_min_max(egui::pos2(r.left() + 6.0, rect.top() + 3.5), egui::pos2(r.right() - 6.0, r.top() + 8.0)), 5.0, tema::YUZEY_UST());
+    let r = egui::Rect::from_min_size(rect.min, egui::vec2(g, resim_y));
     match k.resim.as_deref().and_then(|u| app.resim(u, ResimTuru::Kapak)) {
         Some(d) => {
             egui::Image::from_texture(egui::load::SizedTexture::from_handle(&d)).corner_radius(6.0).paint_at(ui, r);
