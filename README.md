@@ -10,6 +10,7 @@
 ![Language](https://img.shields.io/badge/language-Rust-B7410E?logo=rust)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Telemetry](https://img.shields.io/badge/telemetry-none-brightgreen)
+[![Listed on Rustyard](https://rustyard.store/badge.svg)](https://rustyard.store/apps/rustkicket/)
 
 [Features](#features) · [Installation](#installation) · [Account options](#account-options-optional) ·
 [Privacy & security](#privacy--security) · [Building](#building-from-source)
